@@ -128,7 +128,7 @@ function SubtreeColumn({
   )
 }
 
-export function StatsSummary({ stats, state, lang }: { stats: Stats; state: BuildState; lang: Lang }) {
+export function StatsSummary({ stats, lang }: { stats: Stats; lang: Lang }) {
   const rows: Array<[string, string]> = [
     [tx(lang, 'Здоровье', 'Health'), `${stats.hp}`],
     [tx(lang, 'Броня', 'Armor'), `${stats.armor}`],
@@ -150,7 +150,7 @@ export function StatsSummary({ stats, state, lang }: { stats: Stats; state: Buil
         ? `${stats.berserkerRanged}% / ${stats.berserkerMelee}%`
         : '—',
     ],
-    [tx(lang, 'Риск обнаружения', 'Detection risk'), `${state.detection}`],
+    [tx(lang, 'Риск обнаружения', 'Detection risk'), `${stats.detection}`],
   )
 
   return (
@@ -309,7 +309,7 @@ export function SkillTreeView({
         )}
 
         <div className="panel-rule" />
-        <StatsSummary stats={stats} state={state} lang={lang} />
+        <StatsSummary stats={stats} lang={lang} />
       </aside>
     </div>
   )

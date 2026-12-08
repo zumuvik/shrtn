@@ -30,7 +30,7 @@ export function ShareView({
     [tx(lang, 'Крит', 'Crit'), `${stats.critChance}%`],
     [tx(lang, 'Уклон', 'Dodge'), `${stats.dodge}%`],
     [tx(lang, 'Берсерк (стрелк./ближ.)', 'Berserker (ranged/melee)'), `${stats.berserkerRanged}% / ${stats.berserkerMelee}%`],
-    [tx(lang, 'Риск обнаружения', 'Detection risk'), `${state.detection}`],
+    [tx(lang, 'Риск обнаружения', 'Detection risk'), `${stats.detection}`],
     [tx(lang, 'Перк', 'Perk deck'), lang === 'ru' ? stats.perk.name.ru : stats.perk.name.en],
     [tx(lang, 'Тип брони', 'Armor type'), lang === 'ru' ? stats.armorDef.name.ru : stats.armorDef.name.en],
   ]

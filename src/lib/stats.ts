@@ -21,6 +21,8 @@ export interface Stats {
   armor: number
   critChance: number
   dodge: number
+  /** Detection risk derived from armor concealment and skills/perks. */
+  detection: number
   /** Effective movement speed after armor, skills and Yakuza scaling. */
   speed: number
   /** Yakuza movement-speed bonus in percent (0 when the deck is inactive). */
@@ -54,11 +56,55 @@ export interface Stats {
   warnings: string[]
 }
 
+/**
+ * Concealment of a typical loud weapon set (primary + secondary + melee).
+ * The in-game scale starts at 119 (risk 3), so this baseline together with the
+ * Two-Piece Suit (30) lands on 122 and a Lightweight Ballistic Vest on 118.
+ */
+export const WEAPON_SET_CONCEALMENT = 92
+
+/** Concealment → detection risk anchors from the in-game table (descending risk). */
+const DETECTION_ANCHORS: Array<[concealment: number, risk: number]> = [
+  [91, 75],
+  [95, 55],
+  [100, 43],
+  [105, 23],
+  [110, 16],
+  [114, 10],
+  [118, 4],
+  [119, 3],
+]
+
+/** Total concealment: weapon set + armor + Inner Pockets / Blending In. */
+export function totalConcealment(state: BuildState): number {
+  const armor = ARMOR_BY_ID[state.armor] ?? ARMOR_BY_ID.suit
+  const innerPocketsAced = getLevel(state, 'inner-pockets') === 2
+  const concealBonus =
+    (state.perkCards >= 4 ? 1 : 0) + (armor.id !== 'suit' && innerPocketsAced ? 4 : 0)
+  return WEAPON_SET_CONCEALMENT + armor.concealment + concealBonus
+}
+
+/** Interpolates the in-game concealment table; range 3 (suit) – 75 (loud gear). */
+export function detectionRisk(state: BuildState): number {
+  const concealment = totalConcealment(state)
+  if (concealment >= DETECTION_ANCHORS[DETECTION_ANCHORS.length - 1][0]) return 3
+  if (concealment <= DETECTION_ANCHORS[0][0]) return 75
+  for (let i = 0; i < DETECTION_ANCHORS.length - 1; i += 1) {
+    const [c0, r0] = DETECTION_ANCHORS[i]
+    const [c1, r1] = DETECTION_ANCHORS[i + 1]
+    if (concealment <= c1) {
+      const t = (concealment - c0) / (c1 - c0)
+      return Math.round(r0 + (r1 - r0) * t)
+    }
+  }
+  return 3
+}
+
 /** Low Blow: 3% crit per 3 (basic) or 1 (aced) detection risk under 35, capped at 30%. */
 export function lowBlowCrit(state: BuildState): { chance: number; aced: boolean } {
   const level = getLevel(state, 'low-blow')
   if (level === 0) return { chance: 0, aced: false }
-  const delta = Math.max(0, 35 - state.detection)
+  const delta = Math.max(0, 35 - detectionRisk(state))
   const raw = level === 2 ? delta * 3 : Math.floor(delta / 3) * 3
   return { chance: Math.min(30, raw), aced: level === 2 }
 }
@@ -66,7 +112,7 @@ export function lowBlowCrit(state: BuildState): { chance: number; aced: boolean 
 export function sneakyBastardDodge(state: BuildState): number {
   const level = getLevel(state, 'sneaky-bastard')
   if (level === 0) return 0
-  const delta = Math.max(0, 35 - state.detection)
+  const delta = Math.max(0, 35 - detectionRisk(state))
   const raw = level === 2 ? delta : Math.floor(delta / 3)
   return Math.min(10, raw)
 }
@@ -168,6 +214,7 @@ export function computeStats(state: BuildState, points: number): Stats {
     armor,
     critChance,
     dodge,
+    detection: detectionRisk(state),
     speed,
     speedBonusPct: yakuza.speedPct,
     armorRecoveryBonus,

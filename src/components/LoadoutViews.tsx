@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ARMORS, EQUIPMENT, PERK_BY_ID, PERKS, THROWABLES, THROWABLE_BY_ID, type PerkDef } from '../data/perks'
 import { getLevel } from '../lib/build'
 import { deployableImage, deployableStats, equipmentLocked, hasSecondSlot } from '../lib/equipment'
-import { armorBreakdown, lowBlowCrit, sneakyBastardDodge, type ArmorStatKey, type Stats } from '../lib/stats'
+import { armorBreakdown, type ArmorStatKey, type Stats } from '../lib/stats'
 import type { BuildState, Lang } from '../lib/types'
 import { PerkCardIcon } from './PerkCardIcon'
 import { StatsSummary } from './SkillTreeView'
@@ -158,7 +158,7 @@ export function PerksView({
         </div>
 
         <div className="perks-insp-stats">
-          <StatsSummary stats={stats} state={state} lang={lang} />
+          <StatsSummary stats={stats} lang={lang} />
         </div>
       </aside>
     </div>
@@ -374,9 +374,9 @@ export function EquipmentView({
       : requiredPerk.name.en
     : ''
 
-  const lowBlow = lowBlowCrit(state)
-  const sneaky = sneakyBastardDodge(state)
   const berserkerTaken = stats.berserkerRanged > 0 || stats.berserkerMelee > 0
+  // The HP slider only matters for Berserker and Yakuza scaling.
+  const showParams = berserkerTaken || stats.yakuza.active
 
   const toggleSecond = () => {
     if (!secondSlot) return
@@ -490,7 +490,7 @@ export function EquipmentView({
                       {info.altCount !== null ? `/${info.altCount}` : ''}
                     </span>
                     <img
-                      className="equip-render"
+                      className={cx('equip-render', item.id === 'spy-camera' && 'is-compact')}
                       src={deployableImage(state, item)}
                       alt=""
                       draggable={false}
@@ -720,98 +720,41 @@ export function EquipmentView({
           </section>
 
           <section className="equip-panel equip-build-panel">
-            <div className="equip-params">
-              <h3>{tx(lang, 'Параметры билда', 'Build parameters')}</h3>
+            {showParams && (
+              <div className="equip-params">
+                <h3>{tx(lang, 'Параметры билда', 'Build parameters')}</h3>
 
-              <div className="param">
-                <div className="param-head">
-                  <label htmlFor="detection">{tx(lang, 'Риск обнаружения', 'Detection risk')}</label>
-                  <span>{state.detection}</span>
+                <div className="param">
+                  <div className="param-head">
+                    <label htmlFor="hp">{tx(lang, 'Текущее здоровье', 'Current health')}</label>
+                    <span>{state.hpPercent}%</span>
+                  </div>
+                  <input
+                    id="hp"
+                    type="range"
+                    min={1}
+                    max={100}
+                    value={state.hpPercent}
+                    onChange={(e) => onChange({ hpPercent: Number(e.target.value) })}
+                  />
+                  <div className="param-presets">
+                    {[1, 30, 100].map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        className={cx(state.hpPercent === value && 'is-active')}
+                        onClick={() => onChange({ hpPercent: value })}
+                      >
+                        {value}%
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <input
-                  id="detection"
-                  type="range"
-                  min={3}
-                  max={75}
-                  value={state.detection}
-                  onChange={(e) => onChange({ detection: Number(e.target.value) })}
-                />
-                <div className="param-presets">
-                  {[3, 23, 75].map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className={cx(state.detection === value && 'is-active')}
-                      onClick={() => onChange({ detection: value })}
-                    >
-                      {value}
-                    </button>
-                  ))}
-                </div>
-                <p className="param-caption">
-                  {lowBlow.chance > 0
-                    ? tx(lang, `«Ниже пояса»: +${lowBlow.chance}% крит`, `Low Blow: +${lowBlow.chance}% crit`)
-                    : tx(lang, '«Ниже пояса» не взят — крит от риска 0%', 'Low Blow not taken — 0% crit from risk')}
-                  <br />
-                  {sneaky > 0
-                    ? tx(lang, `«Подлый ублюдок»: +${sneaky}% уклон`, `Sneaky Bastard: +${sneaky}% dodge`)
-                    : tx(lang, '«Подлый ублюдок» не взят — уклон 0%', 'Sneaky Bastard not taken — 0% dodge')}
-                </p>
               </div>
+            )}
 
-              <div className="param">
-                <div className="param-head">
-                  <label htmlFor="hp">{tx(lang, 'Текущее здоровье', 'Current health')}</label>
-                  <span>{state.hpPercent}%</span>
-                </div>
-                <input
-                  id="hp"
-                  type="range"
-                  min={1}
-                  max={100}
-                  value={state.hpPercent}
-                  onChange={(e) => onChange({ hpPercent: Number(e.target.value) })}
-                />
-                <div className="param-presets">
-                  {[1, 30, 100].map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className={cx(state.hpPercent === value && 'is-active')}
-                      onClick={() => onChange({ hpPercent: value })}
-                    >
-                      {value}%
-                    </button>
-                  ))}
-                </div>
-                <p className="param-caption">
-                  {stats.yakuza.active && (
-                    <>
-                      <span className="param-line">
-                        {tx(
-                          lang,
-                          `Якудза (${state.hpPercent}% ХП): +${stats.yakuza.speedPct}% скорость, +${stats.yakuza.armorRecoveryPct}% восст. брони`,
-                          `Yakuza (${state.hpPercent}% HP): +${stats.yakuza.speedPct}% speed, +${stats.yakuza.armorRecoveryPct}% armor recovery`,
-                        )}
-                      </span>
-                      {berserkerTaken && <br />}
-                    </>
-                  )}
-                  {berserkerTaken
-                    ? tx(
-                        lang,
-                        `Берсерк: +${stats.berserkerRanged}% стрелковое / +${stats.berserkerMelee}% ближний бой`,
-                        `Berserker: +${stats.berserkerRanged}% ranged / +${stats.berserkerMelee}% melee`,
-                      )
-                    : !stats.yakuza.active
-                      ? tx(lang, '«Берсерк» и «Якудза» не активны', 'Berserker and Yakuza are inactive')
-                      : null}
-                </p>
-              </div>
-            </div>
-
-            <div className="equip-live-stats">
-              <StatsSummary stats={stats} state={state} lang={lang} />
+            <div className={cx('equip-live-stats', showParams && 'has-divider')}>
+              <StatsSummary stats={stats} lang={lang} />
             </div>
           </section>
           </div>

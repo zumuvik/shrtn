@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { ARMOR_BY_ID } from '../data/perks'
-import { armorBreakdown, computeStats, yakuzaBonuses } from './stats'
+import {
+  armorBreakdown,
+  computeStats,
+  detectionRisk,
+  lowBlowCrit,
+  sneakyBastardDodge,
+  totalConcealment,
+  yakuzaBonuses,
+} from './stats'
 import { EMPTY_BUILD, type BuildState } from './types'
 
 const yakuza = (hpPercent: number, perkCards = 9, skills: Record<string, 1 | 2> = {}): BuildState => ({
@@ -61,5 +69,61 @@ describe('Yakuza health scaling', () => {
     const state = { ...yakuza(1), perk: 'rogue' }
     expect(yakuzaBonuses(state)).toMatchObject({ active: false, speedPct: 0, armorRecoveryPct: 0 })
     expect(computeStats(state, 0).armorRecoveryBonus).toBe(0)
+  })
+})
+
+describe('derived detection risk', () => {
+  const withArmor = (armor: string, extra: Partial<BuildState> = {}): BuildState => ({
+    ...EMPTY_BUILD,
+    armor,
+    ...extra,
+  })
+
+  it('keeps suits and light vests at the lowest risk', () => {
+    expect(detectionRisk(withArmor('suit'))).toBe(3)
+    expect(detectionRisk(withArmor('lbv'))).toBeLessThanOrEqual(4)
+    expect(detectionRisk(withArmor('lbv'))).toBeGreaterThanOrEqual(3)
+  })
+
+  it('raises the risk as the armor gets heavier', () => {
+    const risks = ['suit', 'lbv', 'ballistic-vest', 'hbv', 'flak-jacket', 'ctv', 'ictv'].map(
+      (armor) => detectionRisk(withArmor(armor)),
+    )
+    for (let i = 1; i < risks.length; i += 1) {
+      expect(risks[i]).toBeGreaterThanOrEqual(risks[i - 1])
+    }
+    expect(risks[risks.length - 1]).toBeGreaterThan(40)
+  })
+
+  it('adds Inner Pockets and the tier-4 perk card to concealment', () => {
+    const base = totalConcealment(withArmor('lbv', { perkCards: 3 }))
+    const withCards = totalConcealment(withArmor('lbv', { perkCards: 4 }))
+    const withPockets = totalConcealment(
+      withArmor('lbv', { perkCards: 3, skills: { 'inner-pockets': 2 } }),
+    )
+    expect(withCards - base).toBe(1)
+    expect(withPockets - base).toBe(4)
+    // Inner Pockets does not help the suit.
+    expect(
+      totalConcealment(withArmor('suit', { skills: { 'inner-pockets': 2 } })),
+    ).toBe(totalConcealment(withArmor('suit')))
+  })
+
+  it('ignores the legacy stored detection value', () => {
+    const state = withArmor('flak-jacket', { detection: 3 })
+    expect(detectionRisk(state)).toBe(detectionRisk({ ...state, detection: 75 }))
+    expect(computeStats(state, 0).detection).toBe(detectionRisk(state))
+  })
+
+  it('feeds Low Blow and Sneaky Bastard from the derived risk', () => {
+    const state = withArmor('suit', {
+      detection: 75,
+      skills: { 'low-blow': 2, 'sneaky-bastard': 2 },
+    })
+    expect(lowBlowCrit(state).chance).toBe(30)
+    expect(sneakyBastardDodge(state)).toBe(10)
+    const heavy = { ...state, armor: 'ictv' }
+    expect(lowBlowCrit(heavy).chance).toBeLessThan(30)
+    expect(sneakyBastardDodge(heavy)).toBeLessThan(10)
   })
 })
