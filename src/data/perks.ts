@@ -632,7 +632,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 3,
     damage: 1600,
-    cooldown: 1.5,
     splash: 5,
     description: {
       en: "1600 damage in a 5 m blast.",
@@ -645,7 +644,6 @@ export const THROWABLES: ThrowableDef[] = [
     image: "/assets/throwables/concussion.png",
     kind: "throwable",
     capacity: 6,
-    cooldown: 1.5,
     splash: 15,
     description: {
       en: "No damage: stuns and blinds enemies within 15 m.",
@@ -659,7 +657,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 3,
     damage: 30,
-    cooldown: 1.5,
     splash: 3.5,
     description: {
       en: "30 impact damage and a 3.5 m blast; the fire patch burns for 15 s, damaging every 0.5 s.",
@@ -673,7 +670,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 3,
     damage: 1600,
-    cooldown: 1.5,
     splash: 5,
     description: {
       en: "1600 damage in a 5 m blast, stat-identical to the Frag.",
@@ -687,7 +683,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 3,
     damage: 1600,
-    cooldown: 1.5,
     splash: 5,
     description: {
       en: "The same 1600 damage and 5 m blast as the Frag; only the model differs.",
@@ -701,7 +696,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 6,
     damage: 30,
-    cooldown: 1.5,
     splash: 5,
     description: {
       en: "30 damage in a 5 m blast; sets enemies on fire but leaves no fire on the ground.",
@@ -715,7 +709,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 3,
     damage: 1600,
-    cooldown: 1.5,
     splash: 5,
     description: {
       en: "1600 damage in a 5 m blast, otherwise identical to the Frag.",
@@ -729,7 +722,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 2,
     damage: 1000,
-    cooldown: 1.5,
     splash: 2,
     description: {
       en: "1000 damage in a 2 m blast, then a poison cloud that lasts 20 s and ticks every 0.3 s.",
@@ -743,7 +735,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 3,
     damage: 1200,
-    cooldown: 1.5,
     splash: 5,
     description: {
       en: "1200 damage in a 5 m blast; sticks to the first surface and blows after 2.5 s (10 s if it hits nothing).",
@@ -757,7 +748,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 4,
     damage: 600,
-    cooldown: 1.5,
     splash: 10,
     description: {
       en: "600 damage and an electric shock to enemies within 10 m.",
@@ -771,7 +761,7 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 6,
     damage: 280,
-    cooldown: 1.5,
+    cooldown: 2,
     splash: 1,
     description: {
       en: "280 damage in a small 1 m silent blast.",
@@ -785,7 +775,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 10,
     damage: 100,
-    cooldown: 1.5,
     description: {
       en: "100 damage plus poison (25 over 6 s), silent; can be picked back up.",
       ru: "100 урона плюс яд (25 за 6 с), бесшумные; можно подбирать.",
@@ -798,7 +787,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 3,
     damage: 3250,
-    cooldown: 1.5,
     description: {
       en: "3250 damage; the spear sticks into surfaces and can be picked back up.",
       ru: "3250 урона; копьё застревает в поверхностях, его можно подобрать.",
@@ -811,7 +799,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 6,
     damage: 1100,
-    cooldown: 1.5,
     description: {
       en: "1100 damage, silent; can be picked back up.",
       ru: "1100 урона, бесшумный; можно подбирать.",
@@ -824,7 +811,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 6,
     damage: 1100,
-    cooldown: 1.5,
     description: {
       en: "1100 damage; same stats as the Throwing Knife.",
       ru: "1100 урона; по статам как метательный нож.",
@@ -837,7 +823,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 21,
     damage: 40,
-    cooldown: 1.5,
     description: {
       en: "40 damage per card, 21 cards, no poison.",
       ru: "40 урона за карту, 21 карта, без яда.",
@@ -850,6 +835,7 @@ export const THROWABLES: ThrowableDef[] = [
     perk: "hacker",
     kind: "gadget",
     capacity: 2,
+    cooldown: 100,
     reusable: true,
     description: {
       en: "Hacker gadget: a smaller ECM with 2 charges and infinite uses. Disables pagers and electronics, and can feedback in loud.",
@@ -863,6 +849,7 @@ export const THROWABLES: ThrowableDef[] = [
     perk: "stoic",
     kind: "gadget",
     capacity: 1,
+    cooldown: 10,
     reusable: true,
     description: {
       en: "Stoic gadget: cancels the pending damage-over-time left by the deck (75% of hits over 12 s); a maxed deck converts 50% of it into health. 10 s cooldown.",
@@ -876,6 +863,7 @@ export const THROWABLES: ThrowableDef[] = [
     perk: "leech",
     kind: "gadget",
     capacity: 1,
+    cooldown: 40,
     reusable: true,
     description: {
       en: "Leech gadget: heals 40%, disables armor for 6 s and splits health into 20% chunks that regenerate after 2 kills. You cannot go into bleedout while it lasts.",
@@ -889,6 +877,7 @@ export const THROWABLES: ThrowableDef[] = [
     perk: "kingpin",
     kind: "gadget",
     capacity: 1,
+    cooldown: 30,
     reusable: true,
     description: {
       en: "Kingpin gadget: for 6 s every 4 damage taken restores 3 HP (4 HP below 50% health). Regenerates in 30 s.",
@@ -902,6 +891,7 @@ export const THROWABLES: ThrowableDef[] = [
     perk: "sicario",
     kind: "gadget",
     capacity: 1,
+    cooldown: 60,
     reusable: true,
     description: {
       en: "Sicario gadget: a smoke cloud where the crew dodges 50% of bullets and enemies lose 50% accuracy. 60 s cooldown, shortened by kills.",
@@ -915,6 +905,7 @@ export const THROWABLES: ThrowableDef[] = [
     perk: "tag-team",
     kind: "gadget",
     capacity: 1,
+    cooldown: 60,
     reusable: true,
     description: {
       en: "Tag Team gadget: links you with an ally within 18 m for 12 s — kills by either of you heal both. 60 s cooldown.",
