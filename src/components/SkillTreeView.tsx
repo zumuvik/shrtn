@@ -138,10 +138,11 @@ export function StatsSummary({ stats, state, lang }: { stats: Stats; state: Buil
       tx(lang, 'Скорость', 'Speed'),
       `${stats.speed.toFixed(1)}${stats.speedBonusPct > 0 ? ` (+${stats.speedBonusPct}%)` : ''}`,
     ],
+    [
+      tx(lang, 'Восст. брони', 'Armor recovery'),
+      stats.armorRecoveryBonus > 0 ? `+${stats.armorRecoveryBonus}%` : '—',
+    ],
   ]
-  if (stats.armorRecoveryBonus > 0) {
-    rows.push([tx(lang, 'Восст. брони', 'Armor recovery'), `+${stats.armorRecoveryBonus}%`])
-  }
   rows.push(
     [
       tx(lang, 'Берсерк', 'Berserker'),

@@ -415,8 +415,9 @@ export function EquipmentView({
       </div>
 
       <div className="equip-layout">
-        <div className="equip-main">
-          <section className="equip-panel">
+        <div className="equip-panel equip-main">
+          <div className="equip-scroll">
+            <section className="equip-panel">
             <div className="equip-section-head">
               <div>
                 <h3>{tx(lang, 'Экипировка', 'Equipment')}</h3>
@@ -587,9 +588,11 @@ export function EquipmentView({
               })}
             </div>
           </section>
+          </div>
         </div>
 
-        <aside className="equip-side">
+        <aside className="equip-panel equip-side">
+          <div className="equip-scroll">
           <section className="equip-panel equip-inspector">
             <span className="equip-kicker">
               {tx(lang, 'Инспектор снаряжения', 'Equipment inspector')}
@@ -808,6 +811,7 @@ export function EquipmentView({
               <StatsSummary stats={stats} state={state} lang={lang} />
             </div>
           </section>
+          </div>
         </aside>
       </div>
     </div>
