@@ -1,0 +1,192 @@
+package main
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"net/http"
+	"strings"
+	"time"
+)
+
+type api struct {
+	store *Store
+}
+
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+func writeError(w http.ResponseWriter, status int, message string) {
+	writeJSON(w, status, map[string]string{"error": message})
+}
+
+func (a *api) list(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, a.store.List())
+}
+
+func newID() string {
+	var raw [8]byte
+	if _, err := rand.Read(raw[:]); err != nil {
+		return "b" + hex.EncodeToString([]byte(time.Now().Format(time.RFC3339Nano)))
+	}
+	return "b" + hex.EncodeToString(raw[:])
+}
+
+func trimMax(s string, max int) string {
+	s = strings.TrimSpace(s)
+	if len(s) > max {
+		s = s[:max]
+	}
+	return s
+}
+
+func sanitizeBuild(in BuildState) BuildState {
+	out := BuildState{
+		Skills:    map[string]int{},
+		Perk:      trimMax(in.Perk, 40),
+		Armor:     trimMax(in.Armor, 40),
+		Equipment: trimMax(in.Equipment, 40),
+		Throwable: trimMax(in.Throwable, 40),
+		Detection: in.Detection,
+		HPPercent: in.HPPercent,
+		Infamy:    in.Infamy,
+	}
+	if out.Perk == "" {
+		out.Perk = "rogue"
+	}
+	if out.Armor == "" {
+		out.Armor = "suit"
+	}
+	if out.Detection < 3 || out.Detection > 75 {
+		out.Detection = 3
+	}
+	if out.HPPercent < 0 || out.HPPercent > 100 {
+		out.HPPercent = 100
+	}
+	count := 0
+	for id, level := range in.Skills {
+		if count >= 200 {
+			break
+		}
+		if level < 0 || level > 2 || strings.TrimSpace(id) == "" || len(id) > 64 {
+			continue
+		}
+		out.Skills[trimMax(id, 64)] = level
+		count++
+	}
+	return out
+}
+
+func (a *api) create(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 256<<10)
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+
+	var in Build
+	if err := decoder.Decode(&in); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON body")
+		return
+	}
+
+	name := trimMax(in.Name, 80)
+	if name == "" {
+		writeError(w, http.StatusBadRequest, "name is required")
+		return
+	}
+	style := strings.ToLower(strings.TrimSpace(in.Style))
+	if style != "loud" && style != "stealth" {
+		style = "loud"
+	}
+
+	difficulties := make([]string, 0, 2)
+	for _, d := range in.Difficulties {
+		d = strings.ToUpper(strings.TrimSpace(d))
+		if d != "DW" && d != "DSOD" {
+			continue
+		}
+		if len(difficulties) == 2 {
+			break
+		}
+		duplicate := false
+		for _, existing := range difficulties {
+			duplicate = duplicate || existing == d
+		}
+		if !duplicate {
+			difficulties = append(difficulties, d)
+		}
+	}
+	if len(difficulties) == 0 {
+		difficulties = []string{"DSOD"}
+	}
+
+	tags := make([]string, 0, 8)
+	for _, tag := range in.Tags {
+		tag = trimMax(tag, 24)
+		if tag == "" || len(tags) >= 8 {
+			continue
+		}
+		tags = append(tags, tag)
+	}
+	weapons := make([]string, 0, 6)
+	for _, weapon := range in.Weapons {
+		weapon = trimMax(weapon, 40)
+		if weapon == "" || len(weapons) >= 6 {
+			continue
+		}
+		weapons = append(weapons, weapon)
+	}
+
+	build := Build{
+		ID:           newID(),
+		Name:         name,
+		Author:       trimMax(in.Author, 40),
+		Description:  trimMax(in.Description, 600),
+		Style:        style,
+		Difficulties: difficulties,
+		Tags:         tags,
+		Weapons:      weapons,
+		Build:        sanitizeBuild(in.Build),
+		CreatedAt:    time.Now().UTC(),
+	}
+	if build.Author == "" {
+		build.Author = "anon"
+	}
+
+	created, err := a.store.Add(build)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to persist build")
+		return
+	}
+	writeJSON(w, http.StatusCreated, created)
+}
+
+func (a *api) like(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if id == "" {
+		writeError(w, http.StatusBadRequest, "missing id")
+		return
+	}
+	build, ok := a.store.Like(id)
+	if !ok {
+		writeError(w, http.StatusNotFound, "build not found")
+		return
+	}
+	writeJSON(w, http.StatusOK, build)
+}
+
+func (a *api) view(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if id == "" {
+		writeError(w, http.StatusBadRequest, "missing id")
+		return
+	}
+	build, ok := a.store.View(id)
+	if !ok {
+		writeError(w, http.StatusNotFound, "build not found")
+		return
+	}
+	writeJSON(w, http.StatusOK, build)
+}

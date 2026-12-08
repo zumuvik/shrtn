@@ -1,0 +1,16 @@
+[Unit]
+Description=PD2 Skill Lab
+After=network.target
+
+[Service]
+Type=simple
+User=pd2
+WorkingDirectory=/opt/pd2-skills
+ExecStart=/opt/pd2-skills/bin/pd2-server -addr 127.0.0.1:8080 -data /var/lib/pd2-skills/builds.json -dist /opt/pd2-skills/dist
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/pd2-skills
+
+[Install]
+WantedBy=multi-user.target

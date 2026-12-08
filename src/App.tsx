@@ -1,0 +1,356 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { BuildsView } from './components/BuildsView'
+import { ArmorView, EquipmentView, PerksView } from './components/LoadoutViews'
+import { PublishDialog } from './components/PublishDialog'
+import { ShareView } from './components/ShareView'
+import { SkillTreeView } from './components/SkillTreeView'
+import { Toast, cx, tx } from './components/UI'
+import { SKILL_BY_ID, SUBTREE_BY_SKILL, tierThreshold } from './data/skills'
+import { listBuilds, likeBuild, publishBuild, viewBuild, type PublishPayload, type RemoteBuild } from './lib/api'
+import {
+  canSetInfamy,
+  cycleSkill,
+  getLevel,
+  normalizeLoadout,
+  resetAll,
+  resetTree,
+  sanitizeBuild,
+  setSkillLevel,
+  subtreePointsBelow,
+  totalPoints,
+} from './lib/build'
+import { buildShareUrl, encodeBuild, readBuildFromHash } from './lib/codec'
+import { computeStats } from './lib/stats'
+import type { BuildState, Lang, SkillLevel } from './lib/types'
+import { EMPTY_BUILD } from './lib/types'
+
+type Tab = 'skills' | 'perks' | 'armor' | 'equipment' | 'builds' | 'share'
+
+const LANG_KEY = 'pd2.skilllab.lang'
+
+const TABS: Array<[Tab, string, string]> = [
+  ['skills', 'Навыки', 'Skills'],
+  ['perks', 'Перки', 'Perks'],
+  ['armor', 'Броня', 'Armor'],
+  ['equipment', 'Снаряжение', 'Equipment'],
+  ['builds', 'Билды', 'Builds'],
+  ['share', 'Поделиться', 'Share'],
+]
+
+export default function App() {
+  const [lang, setLang] = useState<Lang>(() => {
+    const stored = localStorage.getItem(LANG_KEY)
+    return stored === 'en' ? 'en' : 'ru'
+  })
+  const [build, setBuild] = useState<BuildState>(() => sanitizeBuild(readBuildFromHash() ?? EMPTY_BUILD))
+  const [tab, setTab] = useState<Tab>('skills')
+  const [toast, setToast] = useState<string | null>(null)
+  const [remote, setRemote] = useState<RemoteBuild[]>([])
+  const [backendDown, setBackendDown] = useState(false)
+  const [publishOpen, setPublishOpen] = useState(false)
+  const [publishing, setPublishing] = useState(false)
+  const [publishError, setPublishError] = useState<string | null>(null)
+
+  const points = useMemo(() => totalPoints(build), [build])
+  const stats = useMemo(() => computeStats(build, points), [build, points])
+
+  useEffect(() => {
+    localStorage.setItem(LANG_KEY, lang)
+    document.documentElement.lang = lang
+  }, [lang])
+
+  // keep the shareable hash in sync, without adding history entries
+  useEffect(() => {
+    const code = encodeBuild(build)
+    const next = `${window.location.pathname}${window.location.search}#b=${code}`
+    window.history.replaceState(null, '', next)
+  }, [build])
+
+  useEffect(() => {
+    const onHash = () => {
+      const restored = readBuildFromHash()
+      if (restored) setBuild(sanitizeBuild(restored))
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  const loadRemote = useCallback(async () => {
+    try {
+      const list = await listBuilds()
+      setRemote(list.map((r) => ({ ...r, build: sanitizeBuild(r.build) })))
+      setBackendDown(false)
+    } catch {
+      setBackendDown(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadRemote()
+  }, [loadRemote])
+
+  const notify = useCallback((message: string) => setToast(message), [])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(null), 3200)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
+  const handleCycle = (id: string) => {
+    const result = cycleSkill(build, id)
+    if (result.ok) {
+      setBuild(result.state)
+      return
+    }
+    if (result.reason === 'points') {
+      notify(tx(lang, 'Не хватает очков: максимум 120.', 'Not enough points: 120 max.'))
+    } else if (result.reason === 'locked') {
+      const subtreeId = SUBTREE_BY_SKILL[id]
+      const tier = SKILL_BY_ID[id].tier
+      const required = tierThreshold(tier, build.infamy)
+      const invested = subtreePointsBelow(build, subtreeId, tier)
+      notify(
+        tx(
+          lang,
+          `Ряд закрыт: нужно ${required} очков в подветке (сейчас ${invested}).`,
+          `Tier locked: ${required} pts required in the subtree (now ${invested}).`,
+        ),
+      )
+    } else {
+      notify(tx(lang, 'Сначала снимите верхние навыки.', 'Remove the higher-tier skills first.'))
+    }
+  }
+
+  const handleDowngrade = (id: string) => {
+    const level = getLevel(build, id)
+    if (level === 0) return
+    const result = setSkillLevel(build, id, (level - 1) as SkillLevel)
+    if (result.ok) {
+      setBuild(result.state)
+      return
+    }
+    notify(
+      tx(
+        lang,
+        'Нельзя откатить: на этом навыке держится открытый верхний ряд.',
+        'Cannot downgrade: a higher tier depends on these points.',
+      ),
+    )
+  }
+
+  const handleCopy = async () => {
+    const url = buildShareUrl(build)
+    try {
+      await navigator.clipboard.writeText(url)
+      notify(tx(lang, 'Ссылка на билд скопирована.', 'Build link copied.'))
+    } catch {
+      notify(url)
+    }
+  }
+
+  const handleOpen = (next: BuildState, viewId?: string) => {
+    setBuild(sanitizeBuild(next))
+    setTab('skills')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (viewId) {
+      void viewBuild(viewId)
+        .then((updated) =>
+          setRemote((prev) => prev.map((r) => (r.id === updated.id ? { ...r, ...updated } : r))),
+        )
+        .catch(() => undefined)
+    }
+  }
+
+  const handleLike = async (id: string) => {
+    try {
+      const updated = await likeBuild(id)
+      setRemote((prev) => prev.map((r) => (r.id === updated.id ? { ...r, ...updated } : r)))
+    } catch {
+      notify(tx(lang, 'Не удалось поставить лайк (API недоступен).', 'Like failed (API offline).'))
+    }
+  }
+
+  const handlePublish = async (payload: PublishPayload) => {
+    setPublishing(true)
+    setPublishError(null)
+    try {
+      const created = await publishBuild(payload)
+      setRemote((prev) => [{ ...created, build: sanitizeBuild(created.build) }, ...prev])
+      setPublishOpen(false)
+      setTab('builds')
+      setBackendDown(false)
+      notify(tx(lang, 'Билд опубликован в каталоге.', 'Build published to the catalog.'))
+    } catch (err) {
+      setPublishError(
+        tx(
+          lang,
+          `Не удалось опубликовать: ${err instanceof Error ? err.message : 'ошибка сети'}. Проверьте, что Go-сервер запущен.`,
+          `Publish failed: ${err instanceof Error ? err.message : 'network error'}. Make sure the Go server is running.`,
+        ),
+      )
+    } finally {
+      setPublishing(false)
+    }
+  }
+
+  const openPublish = () => {
+    setPublishError(null)
+    setPublishOpen(true)
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="app-top">
+        <div className="top-frame">
+          <button type="button" className="brand" onClick={() => setTab('skills')}>
+            <span className="brand-mark" />
+            <span>
+              <span className="brand-title">PAYDAY 2</span>
+              <span className="brand-sub">skill lab</span>
+            </span>
+          </button>
+
+          <nav className="main-tabs" aria-label={tx(lang, 'Разделы', 'Sections')}>
+            {TABS.map(([id, ru, en]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTab(id)}
+                aria-current={tab === id ? 'page' : undefined}
+                className={cx('main-tab', tab === id && 'is-active')}
+              >
+                {tx(lang, ru, en)}
+              </button>
+            ))}
+          </nav>
+
+          <div className="top-tools">
+            <div className="top-points">
+              <span>{tx(lang, 'очки', 'points')}</span>
+              <strong>{points}</strong>
+              <em>/120</em>
+            </div>
+            <div className="lang-switch">
+              {(['ru', 'en'] as const).map((l) => (
+                <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="app-main">
+        {tab === 'skills' && (
+          <SkillTreeView
+            state={build}
+            lang={lang}
+            points={points}
+            stats={stats}
+            onCycle={handleCycle}
+            onDowngrade={handleDowngrade}
+            onResetTree={(treeId) => setBuild((prev) => resetTree(prev, treeId))}
+            onResetAllTrees={() => {
+              setBuild((prev) => normalizeLoadout({ ...prev, skills: {} }))
+              notify(
+                tx(
+                  lang,
+                  'Все деревья сброшены, снаряжение сохранено.',
+                  'All trees reset, loadout kept.',
+                ),
+              )
+            }}
+            onSetInfamy={(value) => {
+              if (canSetInfamy(build, value)) {
+                setBuild((prev) => normalizeLoadout({ ...prev, infamy: value }))
+              } else {
+                notify(
+                  tx(
+                    lang,
+                    'Нельзя отключить Infamy: в четвёртом ряду не хватит очков.',
+                    'Cannot disable Infamy: a tier-4 skill would lose its support.',
+                  ),
+                )
+              }
+            }}
+          />
+        )}
+
+        {tab === 'perks' && (
+          <PerksView
+            state={build}
+            lang={lang}
+            stats={stats}
+            onChange={(perk, perkCards) =>
+              setBuild((prev) => normalizeLoadout({ ...prev, perk, perkCards }))
+            }
+          />
+        )}
+
+        {tab === 'armor' && (
+          <ArmorView
+            state={build}
+            lang={lang}
+            onChange={(armor) => setBuild((prev) => normalizeLoadout({ ...prev, armor }))}
+          />
+        )}
+
+        {tab === 'equipment' && (
+          <EquipmentView
+            state={build}
+            lang={lang}
+            stats={stats}
+            onChange={(patch) => setBuild((prev) => normalizeLoadout({ ...prev, ...patch }))}
+          />
+        )}
+
+        {tab === 'builds' && (
+          <BuildsView
+            lang={lang}
+            remote={remote}
+            onOpen={handleOpen}
+            onLike={(id) => void handleLike(id)}
+            onPublishClick={openPublish}
+            backendDown={backendDown}
+          />
+        )}
+
+        {tab === 'share' && (
+          <ShareView
+            state={build}
+            lang={lang}
+            points={points}
+            stats={stats}
+            onCopy={() => void handleCopy()}
+            onPublish={openPublish}
+            onResetSkills={() => {
+              setBuild((prev) => normalizeLoadout({ ...prev, skills: {} }))
+              notify(tx(lang, 'Навыки сброшены, снаряжение сохранено.', 'Skills reset, loadout kept.'))
+            }}
+            onResetAll={() => {
+              setBuild(resetAll())
+              notify(tx(lang, 'Билд сброшен.', 'Build reset.'))
+            }}
+          />
+        )}
+      </main>
+
+      {publishOpen && (
+        <PublishDialog
+          lang={lang}
+          build={build}
+          points={points}
+          onClose={() => setPublishOpen(false)}
+          onSubmit={(payload) => void handlePublish(payload)}
+          submitting={publishing}
+          error={publishError}
+        />
+      )}
+
+      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+
+    </div>
+  )
+}

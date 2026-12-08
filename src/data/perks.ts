@@ -1,0 +1,905 @@
+export interface PerkCard {
+  tier: number
+  name: string
+  effect: string
+  nameRu?: string
+  effectRu?: string
+}
+
+export interface PerkDef {
+  id: string
+  name: { en: string; ru: string }
+  summary: { en: string; ru: string }
+  cards: PerkCard[]
+  /** Dodge percentage granted by the deck. Missing means 0. */
+  dodge?: number
+  dodgeVestsOnly?: boolean
+  suitDodge?: number
+  /** Max-health multiplier increase (0.2 = +20%). Missing means 0. */
+  hpPct?: number
+  /** Armor multiplier increase (0.35 = +35%). Missing means 0. */
+  armorPct?: number
+  vestArmorPct?: number
+  hpToArmor?: number
+  halveHp?: boolean
+  armorToHp?: boolean
+}
+
+export const PERKS: PerkDef[] = [
+  {
+    id: "crew-chief",
+    name: { en: "Crew Chief", ru: "Капо" },
+    summary: { en: "+20% health and +10% armor; crew bonuses from hostages.", ru: "+20% здоровья и +10% брони, командные бонусы за заложников." },
+    cards: [
+      { tier: 1, name: "Brute Strength", effect: "You grant 8% damage reduction for players in your group. This bonus is doubled for you when you are under 50% health.", nameRu: "Грубая сила", effectRu: "Ваша команда, включая вас, получает на 8% меньше урона. Если ваше здоровье ниже 50%, вы получаете на 16% меньше урона." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Marathon Man", effect: "You and your crew's stamina is increased by 50%.\nIncreases your shout distance by 25%.\nWhen you are within medium range of an enemy, you receive 8% less damage from enemies.", nameRu: "Марафонец", effectRu: "Выносливость всех членов команды, включая вас, увеличена на 50%. Дистанция вашего крика увеличена на 25%. \n Когда вы находитесь на средней дистанции к врагу, вы будете получать на 6% меньше урона." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Wolf Pack", effect: "Your crew will gain 10% more health.", nameRu: "Волчья стая", effectRu: "Здоровье вашей команды увеличено на 10%." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Testudo", effect: "You gain 10% more armor and your crew gains an additional 5% more armor.", nameRu: "Тестудо", effectRu: "Ваша броня становится прочнее на 10%. Броня напарников становится прочнее на 5%." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия с медицинскими сумками на 20%." },
+      { tier: 9, name: "Hostage Situation", effect: "You and your crew will gain 6% max health and 12% stamina for every hostage up to 4 times. You and your crew will gain 8% damage reduction for having one or more hostages.", nameRu: "Ситуация с заложниками", effectRu: "Здоровье всей команды, включая вас, а также выносливость, увеличиваются на 6% и 12% за каждого связанного заложника соответственно. Навык складывается вплоть до 4 захваченных заложников." },
+    ],
+    hpPct: 0.2,
+    armorPct: 0.1,
+  },
+  {
+    id: "muscle",
+    name: { en: "Muscle", ru: "Силовик" },
+    summary: { en: "+100% health and 3% regeneration every 5 s.", ru: "+100% здоровья и регенерация 3% каждые 5 с." },
+    cards: [
+      { tier: 1, name: "Brute Strength", effect: "You gain 10% more health.", nameRu: "Грубая сила", effectRu: "Здоровье увеличено на 10%." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Meat Shield", effect: "You are 15% more likely to be targeted when you are close to your crew members.\nYou gain an additional 10% more health.", nameRu: "Мясной щит", effectRu: "Вы становитесь на 15% более приоритетной целью." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Giant Strength", effect: "You gain an additional 20% more health.", nameRu: "Сила гиганта", effectRu: "Ваше здоровье увеличено ещё на 20%." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Disturbing the Peace", effect: "All firearms have a chance to spread panic among your enemies.\nPanic will make enemies go into short bursts of uncontrollable fear.", nameRu: "Нарушитель спокойствия", effectRu: "Теперь всё ваше оружие имеет шанс сеять панику среди врагов." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "800-pound Gorilla", effect: "You gain an additional 60% more health. You regenerate 3% of your life every 5 seconds.", nameRu: "Горилла в 800 фунтов", effectRu: "Ваше здоровье увеличено ещё на 40%. Вы будете восстанавливать 3% здоровья каждые 5 секунд." },
+    ],
+    hpPct: 1.0,
+  },
+  {
+    id: "armorer",
+    name: { en: "Armorer", ru: "Оружейник" },
+    summary: { en: "+35% armor and 2 s health immunity when armor breaks.", ru: "+35% брони и 2 с неуязвимости к здоровью при потере брони." },
+    cards: [
+      { tier: 1, name: "Type I Armor", effect: "You gain 10% more armor.", nameRu: "Броня: Тип I", effectRu: "Прочность брони увеличена на 10%." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Type II Armor", effect: "You gain an additional 10% more armor.", nameRu: "Броня: Тип II", effectRu: "Прочность брони увеличена ещё на 10%." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Type III Armor", effect: "You gain an additional 10% more armor.", nameRu: "Броня: Тип III", effectRu: "Прочность брони увеличена ещё на 10%." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Reinforced Armor", effect: "Your armor recovery rate is increased by 10%. When your armor gets depleted, you will be immune to health damage for 2 seconds. This effect cannot occur more often than once every 15 seconds.", nameRu: "Запасная броня", effectRu: "Скорость восстановления брони увеличена на 10%." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Liquid Armor", effect: "You gain an additional 5% more armor.\nReduces the armor recovery time for you and your crew by 10%.", nameRu: "Текучая броня", effectRu: "Броня становится прочнее на 5%. Броня всех членов команды, включая вас, восстанавливается быстрее на 10%." },
+    ],
+    armorPct: 0.35,
+  },
+  {
+    id: "rogue",
+    name: { en: "Rogue", ru: "Мошенник" },
+    summary: { en: "+45% dodge; 25% chance to pierce enemy armor.", ru: "+45% уклонения; 25% шанс пробить броню врага." },
+    cards: [
+      { tier: 1, name: "Subtle", effect: "Your chance to dodge is increased by 15%.", nameRu: "Коварный", effectRu: "Шанс увернуться увеличен на 15%." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Elusive", effect: "You are 15% less likely to be targeted when you are close to your crew members.", nameRu: "Неуловимый", effectRu: "Вы становитесь на 15% менее приоритетной целью." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Показатель скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Evasive", effect: "Your chance to dodge is increased by an additional 15%.", nameRu: "Уклоняющийся", effectRu: "Шанс увернуться увеличен на 15%." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Shadow Warrior", effect: "Your chance to dodge is increased by an additional 15%.", nameRu: "Воин в тени", effectRu: "Шанс увернуться увеличен на 15%." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Killer Instinct", effect: "All your weapons have a 25% chance to pierce enemy armor.\nThe time between swapping weapons is reduced for you by 80%.", nameRu: "Инстинкт убийцы", effectRu: "Шанс пробить вражескую броню (см. тяжёлый SWAT FBI) из любого оружия равен 25%. Уменьшает время переключения между оружием на 80%." },
+    ],
+    dodge: 45,
+  },
+  {
+    id: "crook",
+    name: { en: "Crook", ru: "Аферист" },
+    summary: { en: "+65% armor and up to +40% dodge in ballistic vests.", ru: "+65% брони и до +40% уклонения в бронежилетах." },
+    cards: [
+      { tier: 1, name: "Subtle", effect: "Your chance to dodge is increased by 15%.", nameRu: "Хитрец", effectRu: "Шанс увернуться увеличен на 15%." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Basic Composure", effect: "Your chance to dodge is increased by 5% for ballistic vests.\nYour armor is increased by 20% for ballistic vests.", nameRu: "Хладнокровие: Специалист", effectRu: "При ношении баллистических бронежилетов, шанс увернуться от вражеского огня увеличен на 5%." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Advanced Composure", effect: "Your chance to dodge is increased by 10% for ballistic vests.\nYour armor is increased by 20% for ballistic vests.", nameRu: "Хладнокровие: Мастер", effectRu: "При ношении баллистических бронежилетов, шанс увернуться от вражеского огня увеличен на 10%." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Expert Composure", effect: "Your chance to dodge is increased by 10% for ballistic vests.\nYour armor is increased by 25% for ballistic vests.", nameRu: "Хладнокровие: Эксперт", effectRu: "При ношении баллистических бронежилетов, шанс увернуться от вражеского огня увеличен на 10%." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Master Recovery", effect: "Your armor recovery rate is increased by 10%.", nameRu: "Мастерская броня", effectRu: "Скорость восстановления брони увеличена на 10%." },
+    ],
+    dodge: 40,
+    dodgeVestsOnly: true,
+    suitDodge: 15,
+    vestArmorPct: 0.65,
+  },
+  {
+    id: "hitman",
+    name: { en: "Hitman", ru: "Киллер" },
+    summary: { en: "Faster armor recovery and akimbo bonuses.", ru: "Ускоренное восстановление брони и бонусы для аккебо." },
+    cards: [
+      { tier: 1, name: "Basic Recovery", effect: "Your armor recovery rate is increased by 5%.", nameRu: "Базовая броня", effectRu: "Время восстановления брони уменьшено на 5%." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Ambidexterity", effect: "Dual wielded weapons have a -16 stability penalty.\nYour armor recovery rate is increased by an additional 10%.\nAmmo capacity for your akimbo weapons are increased by 50%", nameRu: "Амбидекстрия", effectRu: "Штраф к стабильности парного оружия снижен на 8. Количество переносимых боеприпасов для парного оружия увеличено на 50%. Время восстановления брони уменьшено на 10%. Данный перк складывается с навыком Парное оружие." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Показатель скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Advanced Recovery", effect: "Your armor recovery rate is increased by an additional 10%.", nameRu: "Прогрессивная броня", effectRu: "Время восстановления брони уменьшено на 10%." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Expert Recovery", effect: "Your armor recovery rate is increased by an additional 10%.", nameRu: "Современная броня", effectRu: "Время восстановления брони уменьшено на 10%." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия с медицинскими сумками на 20%." },
+      { tier: 9, name: "Tooth and Claw", effect: "Your armor recovery rate is increased by an additional 10%.\nYour armor will recover 1.5 seconds after being broken no matter what the situation.", nameRu: "Зубы и когти", effectRu: "Время восстановления брони уменьшено на 10%." },
+    ],
+  },
+  {
+    id: "burglar",
+    name: { en: "Burglar", ru: "Взломщик" },
+    summary: { en: "+30% dodge; faster lockpicking, pagers and body bagging.", ru: "+30% уклонения, быстрее взлом, пейджеры и упаковка тел." },
+    cards: [
+      { tier: 1, name: "Sneaky", effect: "Your chance to dodge is increased by 20%.", nameRu: "Хитрец", effectRu: "Шанс увернуться увеличен на 15%." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Bag of Tricks", effect: "Standing still and crouching decreases your chances to be targeted by 10%. You bag corpses 20% faster.", nameRu: "Козырь в рукаве", effectRu: "Если вы пригнулись и не двигаетесь, то вы на 10% менее приоритетная цель. Скорость упаковки трупов увеличена на 20%." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Luck of the Irish", effect: "Your chance to dodge is increased by an additional 5%. Your chance to be targeted while standing still and crouching is decreased by an additional 5%. You pick locks 20% faster.", nameRu: "Ирландская удача", effectRu: "Шанс увернуться увеличен на 5%. Если вы пригнулись и не двигаетесь, то вы еще на 5% менее приоритетная цель. Скорость взлома замков увеличена на 20% (не влияет на скорость взлома сейфов)." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Dutch Courage", effect: "Your chance to dodge is increased by an additional 5%. Your chance to be targeted while standing still and crouching is decreased by an additional 5%. You answer pagers 10% faster.", nameRu: "Датский кураж", effectRu: "Шанс увернуться увеличен на 5%. Если вы пригнулись и не двигаетесь, то вы еще на 5% менее приоритетная цель. Скорость ответа на пейджеры увеличена на 10%." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Breath of Fresh Air", effect: "Standing still and crouching increases your armor recovery rate by 20%.", nameRu: "Глоток свежего воздуха", effectRu: "Время восстановления брони уменьшено на 20%, если вы пригнулись и не двигаетесь." },
+    ],
+    dodge: 30,
+  },
+  {
+    id: "infiltrator",
+    name: { en: "Infiltrator", ru: "Интервент" },
+    summary: { en: "Close-range damage reduction and melee lifesteal.", ru: "Снижение урона вблизи и лечение от ударов ближнего боя." },
+    cards: [
+      { tier: 1, name: "OVERDOG", effect: "When you are surrounded by three enemies or more, you receive 12% less damage from enemies.\nYour second and each consecutive melee hit within 1 second of the last one will deal 10 times its normal damage.\nNote: Missing a melee strike resets the buff. The buff can be activated by hitting team AI and civilians as well. Effect does not restart, nor become active if an enemy is countered using Counterstrike.", nameRu: "OVERDOG", effectRu: "Когда вас окружают трое и более врагов, вы будете получать на 12% меньше урона. Второй и последующие удары оружием ближнего боя нанесут в 10 раз больше урона от нормального значения, если после последней атаки прошло не более 1 секунды." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Basic Close Combat", effect: "When you are within medium range of an enemy, you receive 8% less damage from enemies.", nameRu: "Специалист ближнего боя", effectRu: "Когда вы находитесь на средней дистанции к врагу, вы будете получать на 8% меньше урона." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Advanced Close Combat", effect: "When you are within medium range of an enemy, you receive an additional 8% less damage from enemies.\nWhen your melee damage boost is active, the time limit between successive hits is now 7 seconds.", nameRu: "Мастер ближнего боя", effectRu: "Когда вы находитесь на средней дистанции к врагу, вы будете получать ещё на 8% меньше урона." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Expert Close Combat", effect: "When you are within medium range of an enemy, you receive an additional 8% less damage from enemies.", nameRu: "Эксперт ближнего боя", effectRu: "Когда вы находитесь на средней дистанции к врагу, вы будете получать ещё на 8% меньше урона." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия с медицинскими сумками на 20%." },
+      { tier: 9, name: "Life Drain", effect: "Striking an enemy with your melee weapon regenerates 20% of your health. This cannot occur more than once every 10 seconds.", nameRu: "Похититель жизней", effectRu: "Вы восстановите 20% здоровья, если ударите врага оружием ближнего боя. Перк срабатывает только 1 раз за 10 секунд." },
+    ],
+  },
+  {
+    id: "sociopath",
+    name: { en: "Sociopath", ru: "Социопат" },
+    summary: { en: "+20% armor, armor and health on kills, panic.", ru: "+20% брони, броня и здоровье за убийства, паника." },
+    cards: [
+      { tier: 1, name: "OVERDOG", effect: "When you are surrounded by three enemies or more, you receive 12% less damage from enemies.\nYour second and each consecutive melee hit within 1 second of the last one will deal 10 times its normal damage.\nNote: Missing a melee strike resets the buff. The buff can be activated by hitting team AI and civilians as well. Effect does not restart, nor become active if an enemy is countered using Counterstrike.", nameRu: "OVERDOG", effectRu: "Когда вы находитесь на средней дистанции к врагу, вы будете получать на 12% меньше урона. Ваш второй и каждый последующий удар в ближнем бою с перерывом не более чем в 1 секунду, нанесёт в 10 раз больше урона от базового урона оружия." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Tension", effect: "Killing an enemy regenerates 30 armor.\nThis cannot occur more than once every 1 second.\nYou gain an additional 10% armor.", nameRu: "Tension", effectRu: "При убийстве противника вы восстановите 30 единиц брони. Перк срабатывает только один раз за 1 секунду." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Clean Hit", effect: "Killing an enemy with a melee weapon regenerates 10% health.\nThis cannot occur more than once every 1 second.\nWhen you are within medium range of an enemy you receive 8% less damage.", nameRu: "Clean Hit", effectRu: "При убийстве врага оружием ближнего боя вы восстановите 10% здоровья. Перк срабатывает только один раз за 1 секунду." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Overdose", effect: "Killing an enemy at medium range recovers 30 armor.\nThis cannot occur more than once every 1 second.\nYou gain an additional 10% armor.", nameRu: "Overdose", effectRu: "При убийстве противника вы восстановите 30 единиц брони. Перк срабатывает только один раз за 1 секунду." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Showdown", effect: "Killing an enemy at medium range has a 75% chance to spread panic among your enemies.\nPanic will make enemies go into short bursts of uncontrollable fear.\nThis cannot occur more than once every 1 second.", nameRu: "Show Down", effectRu: "При убийстве противника на средней дистанции вы будете сеять панику среди врагов с вероятностью 75%. Паника будет подавлять противника, заставляя его испытывать страх. Перк срабатывает только один раз за 1 секунду." },
+    ],
+    armorPct: 0.2,
+  },
+  {
+    id: "gambler",
+    name: { en: "Gambler", ru: "Шулер" },
+    summary: { en: "+40% health; ammo pickups heal the crew.", ru: "+40% здоровья; аптечки и патроны лечат команду." },
+    cards: [
+      { tier: 1, name: "Medical Supplies", effect: "Ammo packs you pick up also yield medical supplies and heals you for 16 to 24 health.\nCannot occur more than once every 3 seconds.\nIf the Gambler's current health is lower than another player's, the heal effect on the Gambler is increased by 20%. Stacks up to three times.", nameRu: "Медицинские припасы", effectRu: "Боеприпасы, оставленные врагами, будут содержать медицинские припасы. С их помощью вы сможете восстановить от 16 до 24 единиц здоровья. Перк срабатывает только один раз за 3 секунды." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Ammo Give Out", effect: "When you pick up ammo, you trigger an ammo pickup for 50% of normal pickup to other players in your team.\nCannot occur more than once every 5 seconds.\nYou gain 20% more health.", nameRu: "Раздача боеприпасов", effectRu: "Когда вы собираете боеприпасы, оставленные врагами, ваши напарники будут получать 50% от собранного вами количества. Перк срабатывает только один раз за 5 секунд." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Sharing Is Caring", effect: "When you get healed from picking up ammo packs, your teammates also get healed for 50% of the amount.\nYou gain 20% more health.", nameRu: "Забота о ближнем", effectRu: "Когда вы лечитесь с помощью боеприпасов, оставленных врагами, ваши напарники также будут получать 50% здоровья от собранного вами количества." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "More Healing 1", effect: "Increase health gained from ammo packs by additional 8.", nameRu: "Больше здоровья 1", effectRu: "Количество здоровья, получаемого из боеприасов, оставленных противниками, увеличено на 8." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "More Healing 2", effect: "Increase health gained from ammo packs by additional 8.", nameRu: "Больше здоровья 2", effectRu: "Количество здоровья, получаемого из боеприасов, оставленных противниками, увеличено ещё на 8." },
+    ],
+    hpPct: 0.4,
+  },
+  {
+    id: "grinder",
+    name: { en: "Grinder", ru: "Нападающий" },
+    summary: { en: "+40% health and healing from damage dealt.", ru: "+40% здоровья и лечение от нанесённого урона." },
+    cards: [
+      { tier: 1, name: "Histamine", effect: "Damaging an enemy heals 1 life points every 0.3 seconds for 3 seconds.\nThis effect stacks but cannot occur more than once every 1.5 seconds, and only while wearing the Two-piece Suit or Lightweight Ballistic Vest.", nameRu: "Гистамин", effectRu: "Нанося урон противникам, Вы будете восстанавливать 1 здоровья каждые 0.3 секунды в течение 3 секунд." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Adrenaline", effect: "Damaging an enemy now heals 2 life points every 0.3 seconds for 3 seconds.\nYou gain 20% more health.", nameRu: "Адреналин", effectRu: "Нанося урон противникам, Вы будете восстанавливать 2 здоровья каждые 0.3 секунды в течение 3 секунд." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Endorphins", effect: "Damaging an enemy now heals 3 life points every 0.3 seconds for 3 seconds.\nIncrease your chance to pierce enemy armor by 10%.", nameRu: "Эндорфины", effectRu: "Нанося урон противникам, Вы будете восстанавливать 3 здоровья каждые 0.3 секунды в течение 3 секунд." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Dopamine", effect: "Damaging an enemy now heals 4 life points every 0.3 seconds for 3 seconds.\nYou gain 20% more health.", nameRu: "Дофамин", effectRu: "Нанося урон противникам, Вы будете восстанавливать 4 здоровья каждые 0.3 секунды в течение 3 секунд." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Euphoria", effect: "Damaging an enemy now heals 4 life points every 0.3 seconds for 4.2 seconds.\nIncrease your chance to pierce enemy armor by 20%.", nameRu: "Эйфория", effectRu: "Нанося урон противникам, вы будете восстанавливать 4 здоровья каждые 0.3 секунды в течение 4.2 секунд." },
+    ],
+    hpPct: 0.4,
+  },
+  {
+    id: "yakuza",
+    name: { en: "Yakuza", ru: "Якудза" },
+    summary: { en: "Armor recovery and speed bonuses at low health.", ru: "Бонусы к восстановлению брони и скорости при низком здоровье." },
+    cards: [
+      { tier: 1, name: "Koi Irezumi", effect: "The lower your health, the more armor recovery rate you have. When your health is below 50%, you will gain up to 20% armor recovery rate.\nEntering this state negates third party regeneration effects. Bonuses scale linearly with health.", nameRu: "Татуировка Кои", effectRu: "Чем ниже ваше здоровье, тем быстрее восстанавливается ваша броня. Когда ваше здоровье ниже 25%, ваша броня будет восстанавливаться на 20% быстрее." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Hebi Irezumi", effect: "The lower your health, the more movement speed you gain. When your health is below 50%, you will gain up to 20% movement speed.", nameRu: "Татуировка змеи", effectRu: "Чем ниже ваше здоровье, тем быстрее вы передвигаетесь. Когда ваше здоровье ниже 25%, ваша скорость передвижения будет увеличена на 20%." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Tora Irezumi", effect: "The lower your health, the more armor recovery rate you have. When your health is below 50%, you will gain up to an additional 20% armor recovery rate.", nameRu: "Татуировка тигра", effectRu: "Чем ниже ваше здоровье, тем быстрее восстанавливается ваша броня. Когда ваше здоровье ниже 25%, ваша броня будет восстанавливаться еще на 20% быстрее." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Ryu Irezumi", effect: "The lower your health, the more armor recovery rate you have. When your health is below 50%, you will gain up to an additional 20% armor recovery rate.", nameRu: "Татуировка дракона", effectRu: "Чем ниже ваше здоровье, тем быстрее восстанавливается ваша броня. Когда ваше здоровье ниже 25%, ваша броня будет восстанавливаться еще на 20% быстрее." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Oni Irezumi", effect: "All berserker effects in this perk deck will start at 100% health instead of 50%.", nameRu: "Татуировка Они", effectRu: "Теперь все эффекты берсерка в этом наборе перков активируется не на 25% уровне здоровья, а на 50%." },
+    ],
+  },
+  {
+    id: "ex-president",
+    name: { en: "Ex-President", ru: "Экс-Президент" },
+    summary: { en: "+40% health, +15% dodge and stored healing.", ru: "+40% здоровья, +15% уклонения и накопление лечения." },
+    cards: [
+      { tier: 1, name: "Point Break", effect: "While your armor is up, you will store 4 health for every 1 enemy you or your crew kills.\nWhen your armor has been completely depleted and then starts to regenerate, you will gain health equal to the stored health amount.\nMaximum amount of stored health depends on your equipped armor.", nameRu: "На гребне волны", effectRu: "Пока ваша броня полностью целая, вы будете получать по 4 единицы дополнительного здоровья за каждого противника, убитого вами или вашей командой." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "The Emerging Force", effect: "Increases the amount of health stored from kills by 4.\nYou gain 10% more health.", nameRu: "Второе дыхание", effectRu: "Увеличивает количество дополнительного здоровья, получаемого за убийства, на 4." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Life of Ice", effect: "Increases the maximum health that can be stored by 50%.\nYou gain 10% more health.\nYour chance to dodge is increased by 10%.\nNote: It will actually increase dodge by 15%.", nameRu: "Ледяное сердце", effectRu: "Увеличивает количество дополнительного здоровья на 50%." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Awakening Earth", effect: "Increases the amount of health stored from kills by 4.\nYou gain 20% more health.", nameRu: "Пробуждение земли", effectRu: "Увеличивает количество дополнительного здоровья, получаемого за убийства, на 4." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "The Perfect Line", effect: "Killing an enemy speeds up your armor recovery time depending on how much armor you have. The more armor the less recovery speed gained per kill.\nArmor recovery speed is reset whenever your armor recovers.", nameRu: "Идеальный предел", effectRu: "Убийство противника ускоряет восстановление брони в зависимости от ее типа. Чем больше брони тем меньше ускорение восстановления  за убийство." },
+    ],
+    hpPct: 0.4,
+    dodge: 15,
+  },
+  {
+    id: "maniac",
+    name: { en: "Maniac", ru: "Маньяк" },
+    summary: { en: "Hysteria stacks absorb damage for you and the crew.", ru: "Поглощение урона за счёт стаков истерии для вас и команды." },
+    cards: [
+      { tier: 1, name: "Excitement", effect: "100% of damage you deal is converted into Hysteria Stacks, up to 240 every 4 seconds. Max amount of stacks is 600.\nHysteria Stacks", nameRu: "Возбуждение", effectRu: "Каждые 100% единиц нанесенного вами урона конвертируются в «Очки истерии» до 240 раз каждые 4 секунды. Максимальное количество «очков» — 600 единиц." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Outburst", effect: "Members of your crew also gains the effect of your Hysteria Stacks.", nameRu: "Волнение", effectRu: "Другие члены команды так же будут получать бонусы от ваших очков истерии." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Fervor", effect: "Change the decay of your Hysteria Stacks to 60% + 40 every 8 seconds.", nameRu: "Рвение", effectRu: "Очки истерии уменьшаются на 60% + 40 каждые 8 секунд." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Recklessness", effect: "Change the damage adsorption of your Hysteria Stacks on you and your crew to 1 damage absorption for every 25 stacks of Hysteria.", nameRu: "Безрассудство", effectRu: "Поглощение урона очками истерии для вас и вашей команды становится 1 за каждые 25 очков истерии." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Insanity", effect: "Damage absorption from Hysteria Stacks on you is increased by 100%.", nameRu: "Безумие", effectRu: "Поглощение урона от «Очков истерии» для вас увеличено на 100%." },
+    ],
+  },
+  {
+    id: "anarchist",
+    name: { en: "Anarchist", ru: "Анархист" },
+    summary: { en: "50% health becomes 120% armor; armor regenerates in combat.", ru: "50% здоровья переходит в 120% брони; броня восстанавливается в бою." },
+    cards: [
+      { tier: 1, name: "Blitzkrieg Bop", effect: "Instead of fully regenerating armor when out of combat, The Anarchist will continuously regenerate armor throughout the entire combat. Heavier armor regenerates more armor, but during longer intervals.\nWhen your armor gets depleted, you will be immune to health damage for 2 seconds. This effect cannot occur more often than once every 15 seconds.\nNote: Skills and perks that increases the armor recovery rate are disabled when using this perk deck.", nameRu: "Блицкриг-боп", effectRu: "Вместо полного восстановления брони вне боя, Анархист будет восстанавливать её в течение всего боя. Чем тяжелее броня, тем больше брони будет восстанавливаться, но за более длительный интервал времени." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Straight Edge", effect: "50% of your health is converted into 100% armor.", nameRu: "Чёткая грань", effectRu: "50% вашего здоровья конвертируется в дополнительные 100% брони." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Death or Glory", effect: "50% of your health is converted into 110% armor.", nameRu: "Смерть или слава", effectRu: "50% вашего здоровья конвертируется в дополнительные 110% брони." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Rise Above", effect: "50% of your health is converted into 120% armor.", nameRu: "Воспари", effectRu: "50% вашего здоровья конвертируется в дополнительные 120% брони." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя, метательное и гранатометы. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Lust for Life", effect: "Dealing damage will grant you 10 armor - this can only occur once every 1.5 seconds.\nNote: Despite saying 10, it has always granted 30 armor.", nameRu: "Жажда жизни", effectRu: "Нанося урон, вы получаете 10 брони. Это срабатывает каждые 1.5 секунды." },
+    ],
+    halveHp: true,
+    hpToArmor: 1.2,
+  },
+  {
+    id: "biker",
+    name: { en: "Biker", ru: "Байкер" },
+    summary: { en: "Health and armor on kills; bonuses at low pools.", ru: "Здоровье и броня за убийства; бонусы при низких полосах." },
+    cards: [
+      { tier: 1, name: "Prospect", effect: "Every time you and your crew performs a kill you will gain 5 health and 5 armor. This cannot occur more than 4 times every 4 seconds.", nameRu: "Перспективный", effectRu: "Каждый раз, когда вы или член вашей команды совершит убийство, вы получите 5 здоровья и 5 брони. Это не может произойти более 4 раз каждые 4 секунды." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Tail Gunner", effect: "Every 10% health missing will increase the amount of armor gained from kills by 1.", nameRu: "Сторонник", effectRu: "Каждые 10% потерянного здоровья, увеличат количество восстанавливаемой брони за убийства на  1." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Road Captain", effect: "Every 10% health missing will reduce the 4 second cooldown to kill regen by 0.1 second.", nameRu: "Дорожный капитан", effectRu: "Каждые 10% потерянного здоровья, уменьшат 4 секундную задержку восстановления на 0,1 секунду." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Sgt-at-Arms", effect: "Every 10% armor missing will increase the amount of health gained from kills by 1.", nameRu: "Старшина", effectRu: "Каждые 10% потерянной брони, увеличат количество восстанавливаемого здоровья за убийства на 1." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Prez", effect: "Every 10% armor missing will reduce the 4 second cooldown to kill regen by 0.1 second.", nameRu: "Президент", effectRu: "Каждые 10% потерянной брони, уменьшат 4 секундную задержку восстановления на 0,1 секунду." },
+    ],
+  },
+  {
+    id: "kingpin",
+    name: { en: "Kingpin", ru: "Вор в законе" },
+    summary: { en: "+80% health; the Injector heals and taunts.", ru: "+80% здоровья; инъектор лечит и провоцирует врагов." },
+    cards: [
+      { tier: 1, name: "Bad Guy Coming Through", effect: "Unlocks and equips the Kingpin Injector. Changing to another perk deck will make the Injector unavailable again. The Injector replaces your current throwable, is equipped in your throwable slot and can be switched out if desired.\nWhile in game you can use the throwable key to activate the Injector. Activating the Injector will heal you with 75% of all damage taken for 6 seconds.\nYou can still take damage during the effect. The Injector can only be used once every 30 seconds.\nUnlisted effect: Every kill reduces the cooldown by 1 second.", nameRu: "Сорвиголова", effectRu: "Разблокирует и экипирует инъектор Вора в законе. Выбор другого перка снова заблокирует инъектор. Инъектор заменяет ваше текущее метательное оружие, экипируется в слот для метательного оружия и по желанию может быть заменен." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Play Rough", effect: "You gain 10% more health.", nameRu: "Играй жестче", effectRu: "Вы получаете на 10% больше здоровья." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Public Enemy No.1", effect: "You gain 10% more health.\nEnemies nearby will prefer targeting you, whenever possible, while the Injector effect is active.", nameRu: "Нарушитель спокойствия", effectRu: "Вы будете более приоритетной целью для противников, во время действия инъектора: во время действия инъектора вы становитесь на 900% более приоритетной целью." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Balls vs. Bullets", effect: "You gain 20% more health.\nThe amount of health received during the Injector effect is increased by 25% while below 50% health.", nameRu: "Шары против пуль", effectRu: "Вы получаете еще на 20% больше здоровья." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Right to the Top", effect: "You gain 40% more health.\nFor every 5 points of health gained during the Injector effect while at maximum health, the recharge time of the injector is reduced by 1 second.\nNote: Actually activates every 50 points of health gained.", nameRu: "Мир у твоих ног", effectRu: "Вы получаете еще на 40% больше здоровья." },
+    ],
+    hpPct: 0.8,
+  },
+  {
+    id: "sicario",
+    name: { en: "Sicario", ru: "Сикарио" },
+    summary: { en: "+15% dodge, smoke bomb and armor on dodge.", ru: "+15% уклонения, дымовая шашка и броня после уклонения." },
+    cards: [
+      { tier: 1, name: "Smoker", effect: "Unlocks and equips the throwable Smoke Bomb. When deployed, the smoke bomb creates a smoke screen that lasts for 10 seconds. While standing inside the smoke screen, you and any of your allies automatically avoid 50% of all bullets. Any enemies that stand in the smoke will see their accuracy reduced by 50%. After the smoke screen dissipates, the Smoke Bomb is on a cooldown for 60 seconds, but killing enemies will reduce this cooldown by 1 second.", nameRu: "Дымовая завеса", effectRu: "Разблокирует и позволяет взять с собой дымовую шашку. Если вы смените набор перков на другой, дымовая шашка будет недоступна для использования." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Twitch", effect: "Every time the player gets shot, 20% dodge chance is gained. This effect is reset once the player dodges and will not occur for the next 4 second.", nameRu: "Момент удачи", effectRu: "Когда игрок получает ранение, прибавка к его шансу увернуться будет увеличена на 20%. Данный эффект сбросится в случае удачного уворота и он получит время восстановления 4 секунды." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Subtle", effect: "Your chance to dodge is increased by 15%.", nameRu: "Неуловимый", effectRu: "Шанс увернуться увеличен на 15%." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Agility Shield", effect: "Dodging will replenish your armor.", nameRu: "Броня ловкача", effectRu: "Удачный уворот восстановит вашу броню." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Unseen Shadow", effect: "All of your perk deck effects are increased by 100% while you are standing in the smoke screen. While any of your allies are standing in the smoke screen, they gain 10% dodge chance.\nDespite the wording, Unseen Shadow does not double the effects of Smoker, Helmet Popping, Blending In, Walk-in Closet, and Fast and Furious.", nameRu: "Невидимая тень", effectRu: "Все бонусы от вашего набора перков будут увеличены на 100%, пока вы стоите в дымовой завесе. Если кто-то из ваших напарников стоит в дыму, то они получают 10% шанс увернуться от выстрела." },
+    ],
+    dodge: 15,
+  },
+  {
+    id: "stoic",
+    name: { en: "Stoic", ru: "Стоик" },
+    summary: { en: "Armor becomes health; 75% of damage is delayed.", ru: "Броня переходит в здоровье; 75% урона откладывается." },
+    cards: [
+      { tier: 1, name: "Virtue", effect: "Unlocks and equips the Stoic's Hip Flask\nDamage is now reduced by 75%.  The remaining damage will be applied directly. The 75% reduced damage will be applied over-time (12 seconds) instead. You can use the throwable key to activate the Stoic Hip Flask and immediately negate any pending damage. The flask has a 10 second cooldown but time remaining will be lessened by 1 second per enemy killed.", nameRu: "Нравственность", effectRu: "Разблокирует и позволяет взять с собой флягу." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Un-moved", effect: "All of your armor is converted and applied to your health.", nameRu: "Бесчувственный", effectRu: "Вся ваша броня конвертирована в здоровье." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Calm", effect: "After not taking damage for  4 seconds any damage-over-time you are still waiting to receive will be negated.", nameRu: "Умиротворенный", effectRu: "Если вы не получали урона в течение 4 секунд, весь оставшийся периодический урон будет отменён." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Imperturbable", effect: "When your health is below 35%, the cooldown of your flask will be reduced by 2 seconds for each enemy you kill instead of 1 second.", nameRu: "Невозмутимый", effectRu: "Если ваш показатель здоровья ниже 35%, время восстановления вашей фляги будет уменьшено на 2 секунды за каждого убитого врага вместо 1 секунды." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Enduring", effect: "When damage-over-time is removed you will be healed for an additional 50% of the damage-over-time remaining at that point.", nameRu: "Выносливый", effectRu: "Когда периодический урон будет отменён, вы восстановите здоровье в размере 50% от оставшегося урона." },
+    ],
+    armorToHp: true,
+  },
+  {
+    id: "tag-team",
+    name: { en: "Tag Team", ru: "Убойный тандем" },
+    summary: { en: "+40% health; the Gas Dispenser heals you and a partner.", ru: "+40% здоровья; газовый дозатор лечит вас и напарника." },
+    cards: [
+      { tier: 1, name: "Soul Mates", effect: "Unlocks and equips the Gas Dispenser.\nTo activate the Gas Dispenser you need to look at another allied unit within a 18 meter radius with clear line of sight and press the throwable key to tag them.\nEach enemy you or the tagged unit kills will now heal you for 15 health and the tagged unit for 7.5 health.\nEach enemy you kill will now extend the duration by 1.3 seconds and reduce the cooldown timer by 2 seconds.\nThe effect will last for a duration of 12 seconds and has a cooldown of 60 seconds.\nNote: The cooldown begins immediately upon usage, rather than after the effect ends. The cooldown reduction on kill is always active, not only when the Dispenser is in use.", nameRu: "Товарищи по духу", effectRu: "Разблокирует и позволяет взять с собой «Парилку»." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Scent", effect: "Your maximum health is increased by 20%.", nameRu: "Пар", effectRu: "Здоровье увеличено на 20%." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Synergy", effect: "Each enemy you or the tagged unit kills will now grant you 2 absorption up to a maximum of 20.\nThis effect will last until the perk deck item goes out of cooldown.", nameRu: "Парный приём", effectRu: "Убитый вами или выбранным вами напарником противник гарантирует вам 2 единицы поглощения урона из максимальных 20." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Inhale", effect: "Your maximum health is increased by 20%.", nameRu: "Затяжка", effectRu: "Здоровье увеличено на 20%." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия с медицинскими сумками на 20%." },
+      { tier: 9, name: "Harmony", effect: "Each enemy the tagged unit kills will now reduce your perk deck item cooldown timer by 2 seconds until you are no longer paired.", nameRu: "Гармония", effectRu: "Каждый убитый враг вашим выбранным напарником снижает время восстановления \"Парилки\" в активном слоте на 2 секунды до тех пор, пока вы в паре." },
+    ],
+    hpPct: 0.4,
+  },
+  {
+    id: "hacker",
+    name: { en: "Hacker", ru: "Хакер" },
+    summary: { en: "+20% health and +30% dodge; Pocket ECM.", ru: "+20% здоровья и +30% уклонения; карманный РЭБ." },
+    cards: [
+      { tier: 1, name: "Code Glitch", effect: "Unlocks and equips the Pocket ECM.\nChanging to another perk deck will make the Pocket ECM Device unavailable again. The Pocket ECM Device replaces your current throwable, it can be switched out if desired. While in game you can use the throwable key to activate the Pocket ECM Device.\nActivating the Pocket ECM Device before the alarm is raised will trigger the jamming effect, disabling all electronics and pagers for a 6 second duration.\nActivating the Pocket ECM Device after the alarm is raised will trigger the feedback effect, granting a chance to stun enemies on the map every second for a 6 second duration.\nThe Pocket ECM Device has 2 charges with a 100 second cooldown timer, but each kill you perform will shorten the cooldown timer by 6 seconds.\nNote: Charges run on separate cooldowns. When both charges are used, the second charge will not run its cooldown or have it reduced by kills until the first charge's cooldown finishes.", nameRu: "Сбой кода", effectRu: "Возможность взять Карманный генератор помех вместо метательного, который работает 6 секунд. Работает как обычный Генератор помех в скрытном прохождении и как Генератор помех со звуковой петлей при громком прохождении." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "OpSec", effect: "Your maximum health is increased by 20%.", nameRu: "OpSec", effectRu: "Здоровье увеличено на 20%" },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Bit Decay", effect: "Killing an enemy while the feedback effect is active will regenerate 20 health.\nUnlisted effect: Increases dodge by 15%.", nameRu: "Распад бита", effectRu: "При убийстве противников во время действия Звуковой петли будет возвращаться 20 единиц здоровья." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов. Не работает с особыми боеприпасами для дробовиков и DMR наборами для штурмовых винтовок." },
+      { tier: 7, name: "Kluge", effect: "Killing at least 1 enemy while the feedback or jamming effect is active will grant 20 dodge of 30 seconds.", nameRu: "Клудж", effectRu: "При убийстве как минимум 1 противника во время Звуковой петли вам дается 20 единиц уклонения за 30 секунд." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя. Увеличивает скорость взаимодействия и медицинскими сумками на 20%." },
+      { tier: 9, name: "Botnet", effect: "Crew members killing enemies while the feedback effect is active will regenerate 10 health.\nUnlisted effect: Further increases dodge by another 15%.", nameRu: "Ботнет", effectRu: "При убийстве противников вашими напарниками во время звуковой петли им возвращается 10 единиц здоровья." },
+    ],
+    hpPct: 0.2,
+    dodge: 30,
+  },
+  {
+    id: "leech",
+    name: { en: "Leech", ru: "Пиявка" },
+    summary: { en: "+80% health; the Ampule splits health into segments.", ru: "+80% здоровья; ампула делит здоровье на сегменты." },
+    cards: [
+      { tier: 1, name: "Momentum", effect: "Unlocks and equips the Leech Ampule.\nChanging to another perk deck will make the Leech Ampule unavailable again. The Leech Ampule replaces your current throwable, is equipped in your throwable slot and can be switched out if desired.\nWhile in game you can use the throwable key to activate the Leech Ampule.\nActivating the Leech Ampule will restore 40% health and disables your armor for the duration of the Leech Ampule.\nWhile the Leech Ampule is active your health is divided into segments of 20% and damage taken from enemies removes one segment. Taking a hit that deals over 200 damage will remove two segments at once.\nKilling 2 enemies will restore one segment of your health and block damage for 1 second. Anytime you take damage your teammates are healed for 5% of their health.\nThe Leech Ampule lasts 6 seconds with a 40 seconds cooldown.", nameRu: "Инерция", effectRu: "Разблокирует и экипирует Ампулу пиявки. При смене набора перков Ампула станет недоступна. Ампула заменяет ваше метательное оружие и находится в его слоте; её можно сменить при желании.\nВ игре активируется клавишей метательного. Активация восстанавливает 40% здоровья и отключает броню на время действия.\nПока ампула активна, здоровье разделено на сегменты по 20%, а урон врагов снимает один сегмент. Удар сильнее 200 урона снимает два сегмента.\nУбийство 2 врагов восстанавливает сегмент и блокирует урон на 1 с. Получая урон, вы лечите напарников на 5% их здоровья.\nАмпула действует 6 с, перезарядка 40 с." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Indomitable", effect: "Your maximum health is increased by 20%.\nWhile the Leech Ampule is active you cannot go into bleedout, but being out of health will slow you down by 80%.", nameRu: "Несгибаемый", effectRu: "Максимальное здоровье увеличено на 20%.\nПока ампула активна, вы не можете уйти в нокдаун, но при нуле здоровья скорость передвижения снижена на 80%." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Stalwart", effect: "The Leech Ampule duration is increased to 10 seconds.\nKilling an enemy reduces the cooldown of the Leech Ampule by 1 second(s).\nTaking damage now heals teammates by 10% of their health.", nameRu: "Стойкий", effectRu: "Длительность ампулы увеличена до 10 с.\nУбийство врага сокращает перезарядку ампулы на 1 с.\nПолучая урон, вы лечите напарников на 10% их здоровья." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов." },
+      { tier: 7, name: "Built Different", effect: "Your maximum health is increased by 20%.", nameRu: "Иной", effectRu: "Максимальное здоровье увеличено на 20%." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя, метательное, гранатомёты, арбалеты и HRL-7. Увеличивает скорость взаимодействия с медицинскими сумками на 20%." },
+      { tier: 9, name: "Symbiosis", effect: "You can now activate Leech Ampule while downed, temporarily reviving you until the end of the Leech Ampule. If you successfully revive a teammates or use a doctor bag before the Leech Ampule ends, you may stay alive if you are above 0 health.\nWhile the Leech Ampule is active your health is now divided into segments of 10%.\nYour maximum health is increased by 40%.", nameRu: "Симбиоз", effectRu: "Ампулу можно активировать в нокдауне — вы временно оживаете до конца её действия. Если до конца ампулы вы поднимете напарника или используете докторскую сумку, то останетесь живы при здоровье выше 0.\nПока ампула активна, здоровье разделено на сегменты по 10%.\nМаксимальное здоровье увеличено на 40%." },
+    ],
+    hpPct: 0.8,
+  },
+  {
+    id: "copycat",
+    name: { en: "Copycat", ru: "Подражатель" },
+    summary: { en: "Copies other decks; flexible wildcard.", ru: "Копирует чужие перки; гибкий универсальный вариант." },
+    cards: [
+      { tier: 1, name: "Tactical Reload", effect: "Auto-reload your secondary weapon after preforming 10 kills with your primary, and vice versa.\nSwapping weapon within 3 seconds of auto-reload is nearly instant.\nNote: Auto-reload counter has no duration, and will last until activated, after which a new counter will immediately begin. Each weapon has a separate counter, and swapping weapons will not reset them.\nChoose 1 of the following perks:\n•Your maximum health is increased by 20%.\n•You gain 5% more armor.\n•Your chance to dodge is increased by 5%.\n•Your crouched and carry movement speed is increased by 10%.", nameRu: "Тактическая перезарядка", effectRu: "Второстепенное оружие автоматически перезаряжается после 10 убийств из основного, и наоборот.\nСмена оружия в течение 3 секунд после автоперезарядки почти мгновенна.\nСчётчик автоперезарядки бессрочен: он срабатывает при следующей смене оружия, после чего начинается заново. У каждого оружия свой счётчик.\nВыберите один из бонусов: максимальное здоровье +20%; броня +5%; шанс уклонения +5%; скорость передвижения в приседе и с грузом +10%." },
+      { tier: 2, name: "Helmet Popping", effect: "Increases your headshot damage by 25%.", nameRu: "Стрельба по шлемам", effectRu: "Урон от попадания в голову увеличен на 25%." },
+      { tier: 3, name: "Head Games", effect: "Each headshot you land heals 10 health points.\nThis cannot occur more than once every 2 seconds.\nChoose 1 of the following perks:\n•Your maximum health is increased by 20%.\n•You gain 5% more armor.\n•Your chance to dodge is increased by 5%.\n•Your crouched and carry movement speed is increased by 10%.", nameRu: "Игры разума", effectRu: "Каждое попадание в голову лечит 10 единиц здоровья. Не чаще раза в 2 секунды.\nВыберите один из бонусов: максимальное здоровье +20%; броня +5%; шанс уклонения +5%; скорость передвижения в приседе и с грузом +10%." },
+      { tier: 4, name: "Blending In", effect: "You gain +1 increased concealment.\nWhen wearing armor, your movement speed is 15% less affected.\nYou gain 45% more experience when you complete days and jobs.", nameRu: "Прятки в толпе", effectRu: "Параметр скрытности увеличен на +1. Ношение брони влияет на скорость передвижения на 15% меньше. Количество очков опыта при завершении дней и контрактов увеличено на 45%." },
+      { tier: 5, name: "Is This Your Bullet?", effect: "Dodged bullets will ricochet back on the enemy that fired them.\nDue to how damage cooldown works, this cannot occur more than once every 0.45 seconds on Overkill and below, and 0.35 seconds on and above Mayhem.\nChoose 1 of the following perks:\n•Your maximum health is increased by 20%.\n•You gain 5% more armor.\n•Your chance to dodge is increased by 5%.\n•Your crouched and carry movement speed is increased by 10%.", nameRu: "Это твоя пуля?", effectRu: "Уклонённые пули рикошетят обратно во врага, который их выпустил.\nИз-за механики урона это срабатывает не чаще раза в 0,45 с на Overkill и ниже и раза в 0,35 с на Mayhem и выше.\nВыберите один из бонусов: максимальное здоровье +20%; броня +5%; шанс уклонения +5%; скорость передвижения в приседе и с грузом +10%." },
+      { tier: 6, name: "Walk-in Closet", effect: "Unlocks an armor bag equipment for you to use. The armor bag can be used to change your armor during a heist.\nIncreases your ammo pickup to 135% of the normal rate.", nameRu: "Тяжёлый пехотинец", effectRu: "Открывает сумку с бронёй, содержимое которой можно надеть во время ограбления. Враги оставляют на 135% больше патронов." },
+      { tier: 7, name: "Grace Period", effect: "When your health gets below 50% you will be immune to health damage for 2 seconds.\nThis cannot occur more than once every 15 seconds.\nChoose 1 of the following perks:\n•Your maximum health is increased by 20%.\n•You gain 5% more armor.\n•Your chance to dodge is increased by 5%.\n•Your crouched and carry movement speed is increased by 10%.", nameRu: "Льготный период", effectRu: "Когда здоровье опускается ниже 50%, вы получаете иммунитет к урону по здоровью на 2 секунды. Не чаще раза в 15 секунд.\nВыберите один из бонусов: максимальное здоровье +20%; броня +5%; шанс уклонения +5%; скорость передвижения в приседе и с грузом +10%." },
+      { tier: 8, name: "Fast and Furious", effect: "You deal 5% more damage. Does not apply to melee damage, throwables, grenade launchers, crossbows, and the HRL-7 Rocket Launcher.\nIncreases your doctor bag interaction speed by 20%.", nameRu: "Быстрый и разъярённый", effectRu: "Вы наносите на 5% больше урона. Не распространяется на оружие ближнего боя, метательное, гранатомёты, арбалеты и HRL-7. Увеличивает скорость взаимодействия с медицинскими сумками на 20%." },
+      { tier: 9, name: "Mimicry", effect: "Choose 1 of the following perks:\n•See the table \"Mimicry Perks\" below for a full list of perks.", nameRu: "Мимикрия", effectRu: "Выберите один из бонусов: максимальное здоровье +20%; броня +5%; шанс уклонения +5%; скорость передвижения в приседе и с грузом +10%." },
+    ],
+    hpPct: 0.2,
+  },
+]
+
+export interface ArmorDef {
+  id: string
+  name: { en: string; ru: string }
+  armor: number
+  dodge: number
+  concealment: number
+  /** Base movement-speed stat of the armor (wiki: Speed). */
+  speed: number
+  /** Base steadiness (wiki: Steadiness). */
+  steadiness: number
+  /** Base stamina pool (wiki: Stamina). */
+  stamina: number
+  requiresIronManAce?: boolean
+}
+
+export const ARMORS: ArmorDef[] = [
+  { id: "suit", name: { en: "Two-Piece Suit", ru: "Костюм-двойка" }, armor: 20, dodge: 5, concealment: 30, speed: 36.8, steadiness: 11, stamina: 51.3 },
+  { id: "lbv", name: { en: "Lightweight Ballistic Vest", ru: "Лёгкий бронежилет" }, armor: 50, dodge: -5, concealment: 26, speed: 35.9, steadiness: 11.5, stamina: 50 },
+  { id: "ballistic-vest", name: { en: "Ballistic Vest", ru: "Бронежилет" }, armor: 60, dodge: -10, concealment: 23, speed: 35, steadiness: 12, stamina: 47.5 },
+  { id: "hbv", name: { en: "Heavy Ballistic Vest", ru: "Тяжёлый бронежилет" }, armor: 70, dodge: -15, concealment: 21, speed: 33.3, steadiness: 12.9, stamina: 45 },
+  { id: "flak-jacket", name: { en: "Flak Jacket", ru: "Флак-жилет" }, armor: 90, dodge: -20, concealment: 18, speed: 26.3, steadiness: 13.8, stamina: 42.5 },
+  { id: "ctv", name: { en: "Combined Tactical Vest", ru: "Комбинированный тактический жилет" }, armor: 110, dodge: -25, concealment: 12, speed: 22.8, steadiness: 15.7, stamina: 40 },
+  { id: "ictv", name: { en: "Improved Combined Tactical Vest", ru: "Улучшенный комбинированный тактический жилет" }, armor: 170, dodge: -55, concealment: 1, speed: 20.1, steadiness: 22, stamina: 35,
+    requiresIronManAce: true },
+]
+
+export interface EquipmentDef {
+  id: string
+  name: { en: string; ru: string }
+  image: string
+  /** Base amount of deployables brought into the heist. */
+  base: number
+  countLabel: { en: [string, string]; ru: [string, string, string] }
+  /** Charges / uses per deployable, when the item has them. */
+  uses?: number
+  usesNote?: { en: string; ru: string }
+  damage?: number
+  description: { en: string; ru: string }
+  /** Requires Engineering at least basic to select. */
+  requiresEngineeringBasic?: boolean
+}
+
+export const EQUIPMENT: EquipmentDef[] = [
+  {
+    id: "doctor-bag",
+    name: { en: "Doctor Bag", ru: "Медицинская сумка" },
+    image: "/assets/deployables/doctor_bag.png",
+    base: 1,
+    countLabel: { en: ["bag", "bags"], ru: ["сумка", "сумки", "сумок"] },
+    uses: 2,
+    usesNote: { en: "uses per bag", ru: "использований на сумку" },
+    description: {
+      en: "Heals a player to full health and resets their bleedout counter. The cornerstone of any loud build.",
+      ru: "Полностью лечит игрока и сбрасывает счётчик падений. Основа любого шумного билда.",
+    },
+  },
+  {
+    id: "ammo-bag",
+    name: { en: "Ammo Bag", ru: "Сумка с патронами" },
+    image: "/assets/deployables/ammo_bag.png",
+    base: 1,
+    countLabel: { en: ["bag", "bags"], ru: ["ящик", "ящика", "ящиков"] },
+    uses: 4,
+    usesNote: { en: "ammo packs (400%)", ru: "пополнений (400% боезапаса)" },
+    description: {
+      en: "Restores ammunition for the whole crew. Each use refills a share of the weapon's total ammo pool.",
+      ru: "Пополняет патроны всей команде. Каждое использование восстанавливает долю от общего боезапаса.",
+    },
+  },
+  {
+    id: "fak",
+    name: { en: "First Aid Kit", ru: "Аптечка первой помощи" },
+    image: "/assets/deployables/first_aid_kit.png",
+    base: 4,
+    countLabel: { en: ["kit", "kits"], ru: ["аптечка", "аптечки", "аптечек"] },
+    uses: 1,
+    usesNote: { en: "use per kit", ru: "использование на аптечку" },
+    description: {
+      en: "Instant heal in the field. Does not reset the bleedout counter, but can be deployed and used on the move.",
+      ru: "Мгновенное лечение на месте. Не сбрасывает счётчик падений, зато ставится и используется на бегу.",
+    },
+  },
+  {
+    id: "ecm",
+    name: { en: "ECM Jammer", ru: "Генератор помех" },
+    image: "/assets/deployables/ecm_jammer.png",
+    base: 1,
+    countLabel: { en: ["jammer", "jammers"], ru: ["глушилка", "глушилки", "глушилок"] },
+    description: {
+      en: "Jams cameras, pagers and electronic doors for 20 seconds. ECM Feedback can stun nearby enemies.",
+      ru: "Глушит камеры, пейджеры и электронные двери на 20 секунд. «Обратная связь» оглушает врагов рядом.",
+    },
+  },
+  {
+    id: "body-bag",
+    name: { en: "Body Bag Case", ru: "Кейс с мешками для трупов" },
+    image: "/assets/deployables/bodybags_bag.png",
+    base: 1,
+    countLabel: { en: ["case", "cases"], ru: ["контейнер", "контейнера", "контейнеров"] },
+    uses: 3,
+    usesNote: { en: "body bags", ru: "мешков для тел" },
+    description: {
+      en: "A portable case of body bags. Essential for stealth runs where corpses cannot be left in the open.",
+      ru: "Переносной контейнер с мешками для тел. Незаменим в стелсе, когда трупы нельзя оставлять на виду.",
+    },
+  },
+  {
+    id: "armor-bag",
+    name: { en: "Armor Bag", ru: "Сумка с бронёй" },
+    image: "/assets/deployables/armor_kit.png",
+    base: 1,
+    countLabel: { en: ["bag", "bags"], ru: ["сумка", "сумки", "сумок"] },
+    uses: 1,
+    usesNote: { en: "use", ru: "использование" },
+    description: {
+      en: "Lets you swap to a fresh armor vest mid-heist. One repair of the armor pool, no health involved.",
+      ru: "Позволяет сменить бронежилет прямо в бою. Один ремонт запаса брони, здоровье не затрагивается.",
+    },
+  },
+  {
+    id: "trip-mine",
+    name: { en: "Trip Mine", ru: "Мина-растяжка" },
+    image: "/assets/deployables/trip_mine.png",
+    base: 3,
+    countLabel: { en: ["mine", "mines"], ru: ["мина", "мины", "мин"] },
+    uses: 3,
+    usesNote: { en: "shaped charges", ru: "зарядов" },
+    damage: 1000,
+    description: {
+      en: "Sensor mines that detonate on contact. Shaped-charge mode can be triggered manually to breach walls.",
+      ru: "Датчики-ловушки, взрывающиеся при контакте. Режим заряда можно подорвать вручную для вскрытия стен.",
+    },
+  },
+  {
+    id: "sentry",
+    name: { en: "Sentry Gun", ru: "Турель" },
+    image: "/assets/deployables/sentry_gun.png",
+    base: 1,
+    countLabel: { en: ["sentry", "sentries"], ru: ["турель", "турели", "турелей"] },
+    uses: 100,
+    usesNote: { en: "rounds", ru: "патронов" },
+    damage: 30,
+    description: {
+      en: "Automated turret with 400 HP and 100 rounds. It draws heavy fire away from the crew.",
+      ru: "Автотурель с 400 HP и 100 патронами. Отвлекает огонь противников от команды.",
+    },
+  },
+  {
+    id: "sentry-silent",
+    name: { en: "Suppressed Sentry Gun", ru: "Тихая турель" },
+    image: "/assets/deployables/sentry_gun_silent.png",
+    base: 1,
+    countLabel: { en: ["sentry", "sentries"], ru: ["турель", "турели", "турелей"] },
+    uses: 100,
+    usesNote: { en: "rounds", ru: "патронов" },
+    damage: 30,
+    requiresEngineeringBasic: true,
+    description: {
+      en: "A suppressed sentry with the same 400 HP and 100 rounds. Enemies are far less likely to target it.",
+      ru: "Турель с глушителем: те же 400 HP и 100 патронов, но враги значительно реже выбирают её целью.",
+    },
+  },
+]
+
+export interface ThrowableDef {
+  id: string
+  name: { en: string; ru: string }
+  image: string
+  /** Perk deck that automatically equips and locks this gadget. */
+  perk?: string
+  kind: "throwable" | "gadget"
+  capacity: number
+  reusable?: boolean
+  damage?: number
+  cooldown?: number
+  splash?: number
+  description: { en: string; ru: string }
+}
+
+export const THROWABLES: ThrowableDef[] = [
+  {
+    id: "frag",
+    name: { en: "Frag Grenade", ru: "Осколочная граната" },
+    image: "/assets/throwables/frag.png",
+    kind: "throwable",
+    capacity: 3,
+    damage: 160,
+    cooldown: 1.5,
+    splash: 5,
+    description: {
+      en: "Standard fragmentation grenade. Bounces off walls and clears groups of weak enemies.",
+      ru: "Обычная осколочная граната. Отскакивает от стен и вычищает группы слабых врагов.",
+    },
+  },
+  {
+    id: "concussion",
+    name: { en: "Concussion Grenade", ru: "Светошумовая граната" },
+    image: "/assets/throwables/concussion.png",
+    kind: "throwable",
+    capacity: 6,
+    cooldown: 1.5,
+    splash: 6,
+    description: {
+      en: "Stun grenade. Deals no damage but disorients everyone in the blast radius for a few seconds.",
+      ru: "Светошумовая граната. Не наносит урона, но выводит из строя всех в радиусе взрыва на несколько секунд.",
+    },
+  },
+  {
+    id: "molotov",
+    name: { en: "Molotov Cocktail", ru: "Коктейль Молотова" },
+    image: "/assets/throwables/molotov.png",
+    kind: "throwable",
+    capacity: 3,
+    cooldown: 1.5,
+    splash: 2.5,
+    description: {
+      en: "Creates a burning patch that damages anyone standing in it. Perfect for blocking chokepoints.",
+      ru: "Создаёт горящую зону, которая жжёт всех внутри. Идеально для перекрытия узких проходов.",
+    },
+  },
+  {
+    id: "dynamite",
+    name: { en: "Dynamite", ru: "Динамит" },
+    image: "/assets/throwables/dynamite.png",
+    kind: "throwable",
+    capacity: 3,
+    damage: 160,
+    cooldown: 1.5,
+    splash: 5,
+    description: {
+      en: "Classic stick of dynamite. A heavy blast with a generous radius and no fancy tricks.",
+      ru: "Классическая шашка динамита. Тяжёлый взрыв с широким радиусом и без лишних трюков.",
+    },
+  },
+  {
+    id: "hef",
+    name: { en: "HEF Grenade", ru: "Фугасная граната HEF" },
+    image: "/assets/throwables/hef.png",
+    kind: "throwable",
+    capacity: 3,
+    damage: 160,
+    cooldown: 1.5,
+    splash: 5,
+    description: {
+      en: "High-explosive fragmentation grenade with a stronger blast than the standard frag.",
+      ru: "Фугасная осколочная граната с более мощным взрывом, чем у стандартной.",
+    },
+  },
+  {
+    id: "incendiary",
+    name: { en: "Incendiary Grenade", ru: "Зажигательная граната" },
+    image: "/assets/throwables/incendiary.png",
+    kind: "throwable",
+    capacity: 6,
+    cooldown: 1.5,
+    splash: 4,
+    description: {
+      en: "Sets the impact area on fire. Damage is low per tick, but it keeps burning and panics enemies.",
+      ru: "Поджигает зону попадания. Урон за тик небольшой, зато огонь долго горит и пугает врагов.",
+    },
+  },
+  {
+    id: "matryoshka",
+    name: { en: "Matryoshka Grenade", ru: "Граната «Матрёшка»" },
+    image: "/assets/throwables/matryoshka.png",
+    kind: "throwable",
+    capacity: 3,
+    damage: 160,
+    cooldown: 1.5,
+    splash: 5,
+    description: {
+      en: "Cracks open into several sub-munitions, saturating a wider area with small explosions.",
+      ru: "Раскрывается на несколько суббоеприпасов, накрывая большую площадь мелкими взрывами.",
+    },
+  },
+  {
+    id: "viper",
+    name: { en: "Viper Grenade", ru: "Граната «Гадюка»" },
+    image: "/assets/throwables/viper.png",
+    kind: "throwable",
+    capacity: 2,
+    damage: 100,
+    cooldown: 1.5,
+    splash: 4,
+    description: {
+      en: "Poison gas grenade. Applies a damage-over-time cloud that lingers after the initial blast.",
+      ru: "Граната с ядовитым газом. Оставляет облако, которое продолжает наносить урон после взрыва.",
+    },
+  },
+  {
+    id: "sticky",
+    name: { en: "Sticky Grenade", ru: "Клейкая граната" },
+    image: "/assets/throwables/sticky.png",
+    kind: "throwable",
+    capacity: 3,
+    damage: 1200,
+    cooldown: 1.5,
+    splash: 5,
+    description: {
+      en: "Latches onto the first surface it hits and detonates after 2.5 seconds. Great against turrets.",
+      ru: "Прилипает к первой поверхности и взрывается через 2,5 секунды. Отлично работает против турелей.",
+    },
+  },
+  {
+    id: "x1-zapper",
+    name: { en: "X1-ZAPper", ru: "X1-ZAPper" },
+    image: "/assets/throwables/x1_zapper.png",
+    kind: "throwable",
+    capacity: 4,
+    damage: 60,
+    cooldown: 1.5,
+    splash: 3,
+    description: {
+      en: "Electric grenade. Shocks and stuns enemies in the blast, interrupting their attacks.",
+      ru: "Электрическая граната. Бьёт током и оглушает врагов, прерывая их атаки.",
+    },
+  },
+  {
+    id: "snowball",
+    name: { en: "Snowball", ru: "Снежок" },
+    image: "/assets/throwables/snowball.png",
+    kind: "throwable",
+    capacity: 6,
+    damage: 35,
+    cooldown: 1.5,
+    description: {
+      en: "A literal snowball. Tiny damage, but it staggers enemies and never runs out of holiday spirit.",
+      ru: "Самый настоящий снежок. Урона почти нет, зато сбивает врагов с шага и не кончается.",
+    },
+  },
+  {
+    id: "shuriken",
+    name: { en: "Shuriken", ru: "Сюрикен" },
+    image: "/assets/throwables/shuriken.png",
+    kind: "throwable",
+    capacity: 10,
+    damage: 10,
+    cooldown: 1.5,
+    description: {
+      en: "Silent throwing star with a deep supply. Headshots can kill unarmored targets outright.",
+      ru: "Бесшумная метательная звезда с большим запасом. В голову убивает цели без брони.",
+    },
+  },
+  {
+    id: "javelin",
+    name: { en: "Javelin", ru: "Дротик" },
+    image: "/assets/throwables/javelin.png",
+    kind: "throwable",
+    capacity: 3,
+    damage: 325,
+    cooldown: 1.5,
+    description: {
+      en: "Heavy throwing spear. High single-target damage that can pin a special to the wall.",
+      ru: "Тяжёлое метательное копьё. Высокий урон по одной цели, способно пригвоздить спецназовца к стене.",
+    },
+  },
+  {
+    id: "throwing-knife",
+    name: { en: "Throwing Knife", ru: "Метательный нож" },
+    image: "/assets/throwables/throwing_knife.png",
+    kind: "throwable",
+    capacity: 6,
+    damage: 110,
+    cooldown: 1.5,
+    description: {
+      en: "Fast, silent blade. Rewards accurate throws with lethal headshots.",
+      ru: "Быстрый бесшумный клинок. Вознаграждает точные броски смертельными попаданиями в голову.",
+    },
+  },
+  {
+    id: "throwing-axe",
+    name: { en: "Throwing Axe", ru: "Метательный топор" },
+    image: "/assets/throwables/throwing_axe.png",
+    kind: "throwable",
+    capacity: 6,
+    damage: 110,
+    cooldown: 1.5,
+    description: {
+      en: "Heavy hatchet with a satisfying arc. More forgiving than a knife, still dead quiet.",
+      ru: "Тяжёлый топорик с убойной траекторией. Прощает больше, чем нож, и остаётся таким же тихим.",
+    },
+  },
+  {
+    id: "ace-of-spades",
+    name: { en: "Ace of Spades", ru: "Туз пик" },
+    image: "/assets/throwables/ace_of_spades.png",
+    kind: "throwable",
+    capacity: 21,
+    damage: 4,
+    cooldown: 1.5,
+    description: {
+      en: "A fan of razor-sharp playing cards. Twenty-one throws of chip damage and pure style.",
+      ru: "Веер острых игральных карт. Двадцать один бросок микроурона и чистого стиля.",
+    },
+  },
+  {
+    id: "pocket-ecm",
+    name: { en: "Pocket ECM", ru: "Карманный РЭБ" },
+    image: "/assets/throwables/pocket_ecm.png",
+    perk: "hacker",
+    kind: "gadget",
+    capacity: 2,
+    reusable: true,
+    description: {
+      en: "Hacker gadget: a compact jammer with two recharging charges. Stuns enemies and disrupts electronics.",
+      ru: "Гаджет Хакера: компактная глушилка с двумя восстанавливающимися зарядами. Оглушает врагов и ломает электронику.",
+    },
+  },
+  {
+    id: "hip-flask",
+    name: { en: "Stoic's Hip Flask", ru: "Фляга Стоика" },
+    image: "/assets/throwables/hip_flask.png",
+    perk: "stoic",
+    kind: "gadget",
+    capacity: 1,
+    reusable: true,
+    description: {
+      en: "Stoic gadget: converts a large share of incoming damage into a damage-over-time effect.",
+      ru: "Гаджет Стоика: превращает большую часть входящего урона в урон по времени.",
+    },
+  },
+  {
+    id: "leech-ampule",
+    name: { en: "Leech Ampule", ru: "Ампула пиявки" },
+    image: "/assets/throwables/leech_ampule.png",
+    perk: "leech",
+    kind: "gadget",
+    capacity: 1,
+    reusable: true,
+    description: {
+      en: "Leech gadget: infects enemies around you while draining health back to the crew.",
+      ru: "Гаджет Пиявки: заражает врагов вокруг и вытягивает здоровье в пользу команды.",
+    },
+  },
+  {
+    id: "injector",
+    name: { en: "Injector", ru: "Инъектор" },
+    image: "/assets/throwables/injector.png",
+    perk: "kingpin",
+    kind: "gadget",
+    capacity: 1,
+    reusable: true,
+    description: {
+      en: "Kingpin gadget: a shot of painkillers that grants temporary invulnerability and health regeneration.",
+      ru: "Гаджет Вора в законе: укол обезболивающего, дающий временную неуязвимость и регенерацию здоровья.",
+    },
+  },
+  {
+    id: "smoke-bomb",
+    name: { en: "Smoke Bomb", ru: "Дымовая шашка" },
+    image: "/assets/throwables/smoke_bomb.png",
+    perk: "sicario",
+    kind: "gadget",
+    capacity: 1,
+    reusable: true,
+    description: {
+      en: "Sicario gadget: a thick smoke cloud that hides the crew and breaks enemy aim.",
+      ru: "Гаджет Сикарио: плотное облако дыма, которое скрывает команду и сбивает прицел врагам.",
+    },
+  },
+  {
+    id: "gas-dispenser",
+    name: { en: "Gas Dispenser", ru: "Газовый дозатор" },
+    image: "/assets/throwables/gas_dispenser.png",
+    perk: "tag-team",
+    kind: "gadget",
+    capacity: 1,
+    reusable: true,
+    description: {
+      en: "Tag Team gadget: leaves a healing gas cloud that restores health to allies standing inside.",
+      ru: "Гаджет Убойного тандема: оставляет лечебное газовое облако, восстанавливающее здоровье союзникам внутри.",
+    },
+  },
+]
+
+export const ARMOR_BY_ID = Object.fromEntries(ARMORS.map((a) => [a.id, a])) as Record<string, ArmorDef>
+export const PERK_BY_ID = Object.fromEntries(PERKS.map((p) => [p.id, p])) as Record<string, PerkDef>
+export const EQUIPMENT_BY_ID = Object.fromEntries(EQUIPMENT.map((e) => [e.id, e])) as Record<string, EquipmentDef>
+export const THROWABLE_BY_ID = Object.fromEntries(THROWABLES.map((t) => [t.id, t])) as Record<string, ThrowableDef>
+
+/** Gadget that a perk deck forces into the throwable slot. */
+export const PERK_GADGET: Record<string, string> = Object.fromEntries(THROWABLES.filter((t) => t.perk).map((t) => [t.perk as string, t.id]))
