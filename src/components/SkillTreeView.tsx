@@ -146,9 +146,13 @@ export function StatsSummary({ stats, lang }: { stats: Stats; lang: Lang }) {
   rows.push(
     [
       tx(lang, 'Берсерк', 'Berserker'),
-      stats.berserkerMelee || stats.berserkerRanged
-        ? `${stats.berserkerRanged}% / ${stats.berserkerMelee}%`
-        : '—',
+      stats.berserkerMelee > 0 && stats.berserkerRanged > 0
+        ? lang === 'ru'
+          ? `огн. +${stats.berserkerRanged}% · ближ. +${stats.berserkerMelee}%`
+          : `+${stats.berserkerRanged}% gun · +${stats.berserkerMelee}% melee`
+        : stats.berserkerMelee > 0
+          ? tx(lang, `+${stats.berserkerMelee}% ближ.`, `+${stats.berserkerMelee}% melee`)
+          : '—',
     ],
     [tx(lang, 'Риск обнаружения', 'Detection risk'), `${stats.detection}`],
   )

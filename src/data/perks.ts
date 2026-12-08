@@ -473,8 +473,8 @@ export const EQUIPMENT: EquipmentDef[] = [
     uses: 4,
     usesNote: { en: "ammo packs (400%)", ru: "пополнений (400% боезапаса)" },
     description: {
-      en: "Restores ammunition for the whole crew. Each use refills a share of the weapon's total ammo pool.",
-      ru: "Пополняет патроны всей команде. Каждое использование восстанавливает долю от общего боезапаса.",
+      en: "Deployable ammo bag with 4 uses for one weapon's reserve (400%). It only refills guns, not throwables and not cable ties.",
+      ru: "Разворачиваемая сумка с 4 использованиями — 400% боезапаса одного оружия. Пополняет только патроны, не метательное и не стяжки.",
     },
   },
   {
@@ -486,8 +486,8 @@ export const EQUIPMENT: EquipmentDef[] = [
     uses: 1,
     usesNote: { en: "use", ru: "использование" },
     description: {
-      en: "Lets you swap to a fresh armor vest mid-heist. One repair of the armor pool, no health involved.",
-      ru: "Позволяет сменить бронежилет прямо в бою. Один ремонт запаса брони, здоровье не затрагивается.",
+      en: "You start the heist in the Two-piece Suit, then use the bag once to put on the armor chosen in the lobby. Personal use; it does not repair armor.",
+      ru: "Ограбление начинается в костюме-двойке, а сумка один раз позволяет надеть выбранный в лобби бронежилет. Личное использование, броню она не ремонтирует.",
     },
   },
   {
@@ -499,8 +499,8 @@ export const EQUIPMENT: EquipmentDef[] = [
     uses: 3,
     usesNote: { en: "body bags", ru: "мешков для тел" },
     description: {
-      en: "A portable case of body bags. Essential for stealth runs where corpses cannot be left in the open.",
-      ru: "Переносной контейнер с мешками для тел. Незаменим в стелсе, когда трупы нельзя оставлять на виду.",
+      en: "A case with 3 body bags for hiding corpses so patrols do not find them.",
+      ru: "Кейс с 3 мешками для трупов: спрячьте тела, чтобы их не нашли патрули.",
     },
   },
   {
@@ -512,8 +512,8 @@ export const EQUIPMENT: EquipmentDef[] = [
     uses: 2,
     usesNote: { en: "uses per bag", ru: "использований на сумку" },
     description: {
-      en: "Heals a player to full health and resets their bleedout counter. The cornerstone of any loud build.",
-      ru: "Полностью лечит игрока и сбрасывает счётчик падений. Основа любого шумного билда.",
+      en: "Medical kit with 2 uses. Each use fully heals and resets the down counter, so you can go down again.",
+      ru: "Медицинская сумка на 2 использования. Каждое полностью лечит и сбрасывает счётчик падений.",
     },
   },
   {
@@ -523,8 +523,8 @@ export const EQUIPMENT: EquipmentDef[] = [
     base: 1,
     countLabel: { en: ["jammer", "jammers"], ru: ["глушилка", "глушилки", "глушилок"] },
     description: {
-      en: "Jams cameras, pagers and electronic doors for 20 seconds. ECM Feedback can stun nearby enemies.",
-      ru: "Глушит камеры, пейджеры и электронные двери на 20 секунд. «Обратная связь» оглушает врагов рядом.",
+      en: "Disables cameras and blocks phone calls for 20 s (25 s with ECM Overdrive basic, 30 s with ECM Specialist aced). Feedback stuns nearby enemies; aced Overdrive opens keycard doors, aced Specialist delays pagers.",
+      ru: "Отключает камеры и блокирует звонки на 20 с (25 с с базовой «Перегрузкой», 30 с с ПРО «Специалистом генератора помех»). «Обратная связь» оглушает врагов; ПРО «Перегрузка» открывает двери по ключ-карте, ПРО «Специалист» задерживает пейджеры.",
     },
   },
   {
@@ -536,8 +536,8 @@ export const EQUIPMENT: EquipmentDef[] = [
     uses: 1,
     usesNote: { en: "use per kit", ru: "использование на аптечку" },
     description: {
-      en: "Instant heal in the field. Does not reset the bleedout counter, but can be deployed and used on the move.",
-      ru: "Мгновенное лечение на месте. Не сбрасывает счётчик падений, зато ставится и используется на бегу.",
+      en: "Four instant first aid kits, one use each. Heals to full but does not reset the down counter.",
+      ru: "Четыре аптечки по одному использованию. Мгновенно лечат до полного, но не сбрасывают счётчик падений.",
     },
   },
   {
@@ -549,8 +549,8 @@ export const EQUIPMENT: EquipmentDef[] = [
     uses: 4,
     usesNote: { en: "uses", ru: "использований" },
     description: {
-      en: "Refills the equipped throwable and cable ties. Four charges that each restore all throwables at once.",
-      ru: "Пополняет метательное оружие и стяжки. Четыре использования, каждое восстанавливает все метательные заряды.",
+      en: "Refills every charge of your equipped throwable, 4 times. Unlike an ammo bag it gives no gun ammo and no cable ties.",
+      ru: "Пополняет все заряды надетого метательного оружия, 4 раза. В отличие от сумки с патронами, не даёт патронов и стяжек.",
     },
   },
   {
@@ -563,8 +563,8 @@ export const EQUIPMENT: EquipmentDef[] = [
     usesNote: { en: "rounds", ru: "патронов" },
     damage: 30,
     description: {
-      en: "Automated turret with 400 HP and 100 rounds. It draws heavy fire away from the crew.",
-      ru: "Автотурель с 400 HP и 100 патронами. Отвлекает огонь противников от команды.",
+      en: "Automated turret with 400 HP and 100 rounds that fires only at law enforcers. It can be picked up and redeployed to repair it.",
+      ru: "Автотурель с 400 HP и 100 патронами, стреляет только по полиции. Её можно подобрать и переставить, чтобы «починить».",
     },
   },
   {
@@ -578,8 +578,8 @@ export const EQUIPMENT: EquipmentDef[] = [
     damage: 30,
     requiresEngineeringBasic: true,
     description: {
-      en: "A suppressed sentry with the same 400 HP and 100 rounds. Enemies are far less likely to target it.",
-      ru: "Турель с глушителем: те же 400 HP и 100 патронов, но враги значительно реже выбирают её целью.",
+      en: "Suppressed sentry unlocked with Engineering basic: the same 400 HP and 100 rounds, but much less likely to be targeted.",
+      ru: "Турель с глушителем, открывается базовой «Инженерией»: те же 400 HP и 100 патронов, но враги целятся в неё гораздо реже.",
     },
   },
   {
@@ -589,8 +589,8 @@ export const EQUIPMENT: EquipmentDef[] = [
     base: 2,
     countLabel: { en: ["camera", "cameras"], ru: ["камера", "камеры", "камер"] },
     description: {
-      en: "Portable camera that marks guards and enemies in a 30 m cone. Can be picked back up by its owner.",
-      ru: "Портативная камера, помечающая охранников и врагов в конусе 30 м. Владелец может забрать её обратно.",
+      en: "Two cameras that mark guards and specials in a 30 m cone; you can view them from up to 60 m. Each camera can only be picked up by its owner.",
+      ru: "Две камеры, помечающие охранников и спецназ в конусе 30 м; смотреть можно с 60 м. Забрать камеру может только её владелец.",
     },
   },
   {
@@ -603,8 +603,8 @@ export const EQUIPMENT: EquipmentDef[] = [
     usesNote: { en: "shaped charges", ru: "кумулятивных зарядов" },
     damage: 1000,
     description: {
-      en: "Sensor mines that detonate on contact. Shaped-charge mode can be triggered manually to breach walls.",
-      ru: "Датчики-ловушки, взрывающиеся при контакте. Режим заряда можно подорвать вручную для вскрытия стен.",
+      en: "Three laser-triggered mines: 1000 damage in a 3 m blast. The same item brings 3 shaped charges (6 with More Firepower aced) for safes, doors and armored trucks; sensor mode only highlights whoever crosses the beam.",
+      ru: "Три мины с лазерным взрывателем: 1000 урона в радиусе 3 м. В комплекте 3 кумулятивных заряда (6 с ПРО «Больше взрывчатки») для сейфов, дверей и броневиков; режим датчика только подсвечивает нарушителей.",
     },
   },
 ]
@@ -635,8 +635,8 @@ export const THROWABLES: ThrowableDef[] = [
     cooldown: 1.5,
     splash: 5,
     description: {
-      en: "Standard fragmentation grenade. Bounces off walls and clears groups of weak enemies.",
-      ru: "Обычная осколочная граната. Отскакивает от стен и вычищает группы слабых врагов.",
+      en: "Frag grenade: 160 damage, a 5 m blast and roughly a 3-second fuse. Bounces off walls and corners.",
+      ru: "Осколочная граната: 160 урона, радиус 5 м, взрыватель около 3 с. Отскакивает от стен и углов.",
     },
   },
   {
@@ -646,10 +646,10 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 6,
     cooldown: 1.5,
-    splash: 6,
+    splash: 15,
     description: {
-      en: "Stun grenade. Deals no damage but disorients everyone in the blast radius for a few seconds.",
-      ru: "Светошумовая граната. Не наносит урона, но выводит из строя всех в радиусе взрыва на несколько секунд.",
+      en: "Flashbang: no damage, but it stuns enemies within 15 m for 3 s and cuts their accuracy by 50% for 5 s. Bulldozers ignore it.",
+      ru: "Светошумовая: урона нет, но оглушает врагов в радиусе 15 м на 3 с и снижает их точность на 50% на 5 с. На Буллидозеров не действует.",
     },
   },
   {
@@ -661,8 +661,8 @@ export const THROWABLES: ThrowableDef[] = [
     cooldown: 1.5,
     splash: 2.5,
     description: {
-      en: "Creates a burning patch that damages anyone standing in it. Perfect for blocking chokepoints.",
-      ru: "Создаёт горящую зону, которая жжёт всех внутри. Идеально для перекрытия узких проходов.",
+      en: "Leaves a burning patch for 15 s that damages anyone standing in it. Good for sealing a chokepoint.",
+      ru: "Оставляет горящую зону на 15 с, которая жжёт всех, кто в ней стоит. Хорош, чтобы перекрыть проход.",
     },
   },
   {
@@ -675,8 +675,8 @@ export const THROWABLES: ThrowableDef[] = [
     cooldown: 1.5,
     splash: 5,
     description: {
-      en: "Classic stick of dynamite. A heavy blast with a generous radius and no fancy tricks.",
-      ru: "Классическая шашка динамита. Тяжёлый взрыв с широким радиусом и без лишних трюков.",
+      en: "Three bundles of dynamite: 160 damage, a 5 m blast and a 3-second fuse, same as a Frag.",
+      ru: "Три связки динамита: 160 урона, радиус 5 м и взрыватель 3 с — как у осколочной гранаты.",
     },
   },
   {
@@ -689,8 +689,8 @@ export const THROWABLES: ThrowableDef[] = [
     cooldown: 1.5,
     splash: 5,
     description: {
-      en: "High-explosive fragmentation grenade with a stronger blast than the standard frag.",
-      ru: "Фугасная осколочная граната с более мощным взрывом, чем у стандартной.",
+      en: "A free variant of the Frag with the same 160 damage, 5 m blast and 3-second fuse; only the model differs.",
+      ru: "Бесплатный вариант осколочной: те же 160 урона, радиус 5 м и взрыватель 3 с, отличается только модель.",
     },
   },
   {
@@ -700,10 +700,10 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "throwable",
     capacity: 6,
     cooldown: 1.5,
-    splash: 4,
+    splash: 5,
     description: {
-      en: "Sets the impact area on fire. Damage is low per tick, but it keeps burning and panics enemies.",
-      ru: "Поджигает зону попадания. Урон за тик небольшой, зато огонь долго горит и пугает врагов.",
+      en: "Six charges that set enemies in a 5 m blast on fire for about 750 damage over 2 s. Unlike the Molotov it leaves no fire on the ground.",
+      ru: "Шесть зарядов: поджигает врагов в радиусе 5 м примерно на 750 урона за 2 с. В отличие от Молотова, не оставляет огня на земле.",
     },
   },
   {
@@ -716,8 +716,8 @@ export const THROWABLES: ThrowableDef[] = [
     cooldown: 1.5,
     splash: 5,
     description: {
-      en: "Cracks open into several sub-munitions, saturating a wider area with small explosions.",
-      ru: "Раскрывается на несколько суббоеприпасов, накрывая большую площадь мелкими взрывами.",
+      en: "Collector doll grenade that behaves exactly like a Frag or HEF: 160 damage, a 5 m blast and a 3-second fuse.",
+      ru: "Сувенирная граната-матрёшка, ведёт себя как осколочная или фугасная: 160 урона, радиус 5 м, взрыватель 3 с.",
     },
   },
   {
@@ -730,22 +730,22 @@ export const THROWABLES: ThrowableDef[] = [
     cooldown: 1.5,
     splash: 4,
     description: {
-      en: "Poison gas grenade. Applies a damage-over-time cloud that lingers after the initial blast.",
-      ru: "Граната с ядовитым газом. Оставляет облако, которое продолжает наносить урон после взрыва.",
+      en: "Poison grenade: 100 damage on impact, then a 20-second cloud that damages and poisons enemies caught in it.",
+      ru: "Ядовитая граната: 100 урона при взрыве, затем 20-секундное облако, которое травит попавших в него врагов.",
     },
   },
   {
     id: "sticky",
-    name: { en: "Sticky Grenade", ru: "Клейкая граната" },
+    name: { en: "Adhesive Grenade", ru: "Клейкая граната" },
     image: "/assets/throwables/sticky.png",
     kind: "throwable",
     capacity: 3,
-    damage: 1200,
+    damage: 120,
     cooldown: 1.5,
     splash: 5,
     description: {
-      en: "Latches onto the first surface it hits and detonates after 2.5 seconds. Great against turrets.",
-      ru: "Прилипает к первой поверхности и взрывается через 2,5 секунды. Отлично работает против турелей.",
+      en: "Adhesive grenade: 120 damage, sticks to the first surface it hits and blows after 2.5 s (10 s if it hits nothing).",
+      ru: "Клейкая граната: 120 урона, липнет к первой поверхности и взрывается через 2,5 с (через 10 с, если ни во что не попала).",
     },
   },
   {
@@ -756,10 +756,10 @@ export const THROWABLES: ThrowableDef[] = [
     capacity: 4,
     damage: 60,
     cooldown: 1.5,
-    splash: 3,
+    splash: 10,
     description: {
-      en: "Electric grenade. Shocks and stuns enemies in the blast, interrupting their attacks.",
-      ru: "Электрическая граната. Бьёт током и оглушает врагов, прерывая их атаки.",
+      en: "Electric grenade: shocks enemies within 10 m for 3 s, interrupting their attacks. Damage drops with distance.",
+      ru: "Электрическая граната: бьёт током врагов в радиусе 10 м на 3 с, прерывая атаки. Урон падает с расстоянием.",
     },
   },
   {
@@ -768,11 +768,11 @@ export const THROWABLES: ThrowableDef[] = [
     image: "/assets/throwables/snowball.png",
     kind: "throwable",
     capacity: 6,
-    damage: 35,
+    damage: 350,
     cooldown: 1.5,
     description: {
-      en: "A literal snowball. Tiny damage, but it staggers enemies and never runs out of holiday spirit.",
-      ru: "Самый настоящий снежок. Урона почти нет, зато сбивает врагов с шага и не кончается.",
+      en: "Six snowballs, one recharging every 2 s. 350 damage, a small silent blast that ignores armor and staggers on impact.",
+      ru: "Шесть снежков, по одному восстанавливается каждые 2 с. 350 урона, тихий малый взрыв игнорирует броню и сбивает с ног.",
     },
   },
   {
@@ -784,8 +784,8 @@ export const THROWABLES: ThrowableDef[] = [
     damage: 10,
     cooldown: 1.5,
     description: {
-      en: "Silent throwing star with a deep supply. Headshots can kill unarmored targets outright.",
-      ru: "Бесшумная метательная звезда с большим запасом. В голову убивает цели без брони.",
+      en: "Ten silent throwing stars coated in poison (25 damage over 6 s) that can be picked back up. The poison does not stack.",
+      ru: "Десять бесшумных звёзд с ядом (25 урона за 6 с), их можно подбирать. Яд не складывается.",
     },
   },
   {
@@ -797,8 +797,8 @@ export const THROWABLES: ThrowableDef[] = [
     damage: 325,
     cooldown: 1.5,
     description: {
-      en: "Heavy throwing spear. High single-target damage that can pin a special to the wall.",
-      ru: "Тяжёлое метательное копьё. Высокий урон по одной цели, способно пригвоздить спецназовца к стене.",
+      en: "Three heavy spears that one-shot most units (except Cloakers and Bulldozers on high difficulty). They stick into surfaces and can be picked back up.",
+      ru: "Три тяжёлых копья, убивающих большинство врагов с одного попадания (кроме Клокеров и Буллидозеров на высокой сложности). Застревают в поверхностях, их можно подбирать.",
     },
   },
   {
@@ -810,8 +810,8 @@ export const THROWABLES: ThrowableDef[] = [
     damage: 110,
     cooldown: 1.5,
     description: {
-      en: "Fast, silent blade. Rewards accurate throws with lethal headshots.",
-      ru: "Быстрый бесшумный клинок. Вознаграждает точные броски смертельными попаданиями в голову.",
+      en: "Six silent blades, 110 damage, able to one-shot most units except Bulldozers. They can be picked back up.",
+      ru: "Шесть бесшумных клинков, 110 урона, убивают большинство врагов с одного попадания, кроме Буллидозеров. Можно подбирать.",
     },
   },
   {
@@ -823,8 +823,8 @@ export const THROWABLES: ThrowableDef[] = [
     damage: 110,
     cooldown: 1.5,
     description: {
-      en: "Heavy hatchet with a satisfying arc. More forgiving than a knife, still dead quiet.",
-      ru: "Тяжёлый топорик с убойной траекторией. Прощает больше, чем нож, и остаётся таким же тихим.",
+      en: "Six axes with the same 110 damage and arc as the knife, but a slightly slower throw.",
+      ru: "Шесть топоров: те же 110 урона и траектория, что у ножа, но бросок чуть медленнее.",
     },
   },
   {
@@ -836,8 +836,8 @@ export const THROWABLES: ThrowableDef[] = [
     damage: 4,
     cooldown: 1.5,
     description: {
-      en: "A fan of razor-sharp playing cards. Twenty-one throws of chip damage and pure style.",
-      ru: "Веер острых игральных карт. Двадцать один бросок микроурона и чистого стиля.",
+      en: "Twenty-one razor steel cards: 4 damage each and no poison, but a faster throw and a bigger supply than the Shuriken.",
+      ru: "Двадцать одна острая стальная карта: 4 урона каждая, без яда, но бросок быстрее и запас больше, чем у сюрикена.",
     },
   },
   {
@@ -849,8 +849,8 @@ export const THROWABLES: ThrowableDef[] = [
     capacity: 2,
     reusable: true,
     description: {
-      en: "Hacker gadget: a compact jammer with two recharging charges. Stuns enemies and disrupts electronics.",
-      ru: "Гаджет Хакера: компактная глушилка с двумя восстанавливающимися зарядами. Оглушает врагов и ломает электронику.",
+      en: "Hacker gadget: a smaller ECM with 2 charges and infinite uses. Disables pagers and electronics, and can feedback in loud.",
+      ru: "Гаджет Хакера: уменьшенный РЭБ с 2 зарядами и бесконечным использованием. Отключает пейджеры и электронику, в шуме даёт обратную связь.",
     },
   },
   {
@@ -862,8 +862,8 @@ export const THROWABLES: ThrowableDef[] = [
     capacity: 1,
     reusable: true,
     description: {
-      en: "Stoic gadget: converts a large share of incoming damage into a damage-over-time effect.",
-      ru: "Гаджет Стоика: превращает большую часть входящего урона в урон по времени.",
+      en: "Stoic gadget: cancels the pending damage-over-time left by the deck (75% of hits over 12 s); a maxed deck converts 50% of it into health. 10 s cooldown.",
+      ru: "Гаджет Стоика: снимает отложенный урон от перка (75% попаданий за 12 с); на прокачанной колоде 50% снятого урона идёт в здоровье. Перезарядка 10 с.",
     },
   },
   {
@@ -875,8 +875,8 @@ export const THROWABLES: ThrowableDef[] = [
     capacity: 1,
     reusable: true,
     description: {
-      en: "Leech gadget: infects enemies around you while draining health back to the crew.",
-      ru: "Гаджет Пиявки: заражает врагов вокруг и вытягивает здоровье в пользу команды.",
+      en: "Leech gadget: heals 40%, disables armor for 6 s and splits health into 20% chunks that regenerate after 2 kills. You cannot go into bleedout while it lasts.",
+      ru: "Гаджет Пиявки: лечит на 40%, отключает броню на 6 с и делит здоровье на куски по 20%, которые восстанавливаются за 2 убийства. Пока действует, вы не уходите в состояние «при смерти».",
     },
   },
   {
@@ -888,8 +888,8 @@ export const THROWABLES: ThrowableDef[] = [
     capacity: 1,
     reusable: true,
     description: {
-      en: "Kingpin gadget: a shot of painkillers that grants temporary invulnerability and health regeneration.",
-      ru: "Гаджет Вора в законе: укол обезболивающего, дающий временную неуязвимость и регенерацию здоровья.",
+      en: "Kingpin gadget: for 6 s every 4 damage taken restores 3 HP (4 HP below 50% health). Regenerates in 30 s.",
+      ru: "Гаджет Вора в законе: 6 с каждые 4 полученного урона восстанавливают 3 HP (4 HP при здоровье ниже 50%). Восстанавливается за 30 с.",
     },
   },
   {
@@ -901,8 +901,8 @@ export const THROWABLES: ThrowableDef[] = [
     capacity: 1,
     reusable: true,
     description: {
-      en: "Sicario gadget: a thick smoke cloud that hides the crew and breaks enemy aim.",
-      ru: "Гаджет Сикарио: плотное облако дыма, которое скрывает команду и сбивает прицел врагам.",
+      en: "Sicario gadget: a smoke cloud where the crew dodges 50% of bullets and enemies lose 50% accuracy. 60 s cooldown, shortened by kills.",
+      ru: "Гаджет Сикарио: дымовая завеса, в которой команда уклоняется от 50% пуль, а точность врагов падает на 50%. Перезарядка 60 с, убийства её ускоряют.",
     },
   },
   {
@@ -914,8 +914,8 @@ export const THROWABLES: ThrowableDef[] = [
     capacity: 1,
     reusable: true,
     description: {
-      en: "Tag Team gadget: leaves a healing gas cloud that restores health to allies standing inside.",
-      ru: "Гаджет Убойного тандема: оставляет лечебное газовое облако, восстанавливающее здоровье союзникам внутри.",
+      en: "Tag Team gadget: links you with an ally within 18 m for 12 s — kills by either of you heal both. 60 s cooldown.",
+      ru: "Гаджет Убойного тандема: на 12 с связывает вас с союзником в радиусе 18 м — убийства любого из вас лечат обоих. Перезарядка 60 с.",
     },
   },
 ]
