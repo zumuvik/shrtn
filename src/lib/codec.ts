@@ -1,12 +1,25 @@
 import { ALL_SKILL_IDS } from './build'
-import { ARMORS, EQUIPMENT, PERKS, THROWABLES } from '../data/perks'
+import { ARMORS, PERKS, THROWABLES } from '../data/perks'
 import { clamp, EMPTY_BUILD, type BuildState, type SkillLevel } from './types'
 
 const VERSION = 1
 
 const PERK_INDEX = PERKS.map((p) => p.id)
 const ARMOR_INDEX = ARMORS.map((a) => a.id)
-const EQUIPMENT_INDEX = EQUIPMENT.map((e) => e.id)
+// Frozen codec order: never reorder, or previously shared links break.
+const EQUIPMENT_INDEX = [
+  'doctor-bag',
+  'ammo-bag',
+  'fak',
+  'ecm',
+  'body-bag',
+  'armor-bag',
+  'trip-mine',
+  'sentry',
+  'sentry-silent',
+  'ordnance-bag',
+  'spy-camera',
+]
 const THROWABLE_INDEX = THROWABLES.map((t) => t.id)
 
 const toBase64Url = (bytes: number[]): string =>

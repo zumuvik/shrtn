@@ -485,7 +485,10 @@ export function EquipmentView({
                         {tx(lang, 'Требуется: Инженерия', 'Requires: Engineering')}
                       </span>
                     )}
-                    <span className="equip-count">×{info.count}</span>
+                    <span className="equip-count">
+                      ×{info.count}
+                      {info.altCount !== null ? `/${info.altCount}` : ''}
+                    </span>
                     <img
                       className="equip-render"
                       src={deployableImage(state, item)}

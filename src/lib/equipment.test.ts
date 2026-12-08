@@ -12,17 +12,19 @@ const withSkills = (skills: Record<string, 1 | 2>, extra: Partial<BuildState> = 
 })
 
 describe('equipment list', () => {
-  it('keeps the eight base deployables plus the suppressed sentry', () => {
+  it('matches the in-game deployable order and count', () => {
     expect(EQUIPMENT.map((item) => item.id)).toEqual([
-      'doctor-bag',
       'ammo-bag',
-      'fak',
-      'ecm',
-      'body-bag',
       'armor-bag',
-      'trip-mine',
+      'body-bag',
+      'doctor-bag',
+      'ecm',
+      'fak',
+      'ordnance-bag',
       'sentry',
       'sentry-silent',
+      'spy-camera',
+      'trip-mine',
     ])
   })
 
@@ -63,19 +65,37 @@ describe('deployable amounts', () => {
   })
 
   it('applies trip mine and sentry counts', () => {
-    expect(deployableStats(withSkills({}), 'trip-mine')).toMatchObject({ count: 3, uses: 3 })
+    expect(deployableStats(withSkills({}), 'trip-mine')).toMatchObject({
+      count: 3,
+      uses: 3,
+      altCount: 3,
+    })
     expect(deployableStats(withSkills({ 'more-firepower': 1 }), 'trip-mine')).toMatchObject({
       count: 7,
       uses: 4,
+      altCount: 4,
     })
     expect(deployableStats(withSkills({ 'more-firepower': 2 }), 'trip-mine')).toMatchObject({
-      count: 10,
-      uses: 5,
+      count: 14,
+      uses: 6,
+      altCount: 6,
     })
     expect(deployableStats(withSkills({}), 'sentry').count).toBe(1)
     expect(deployableStats(withSkills({ 'tower-defense': 1 }), 'sentry').count).toBe(2)
     expect(deployableStats(withSkills({ 'tower-defense': 2 }), 'sentry').count).toBe(3)
     expect(deployableStats(withSkills({ 'tower-defense': 2 }), 'sentry-silent').count).toBe(3)
+  })
+
+  it('supports the ordnance bag and spy camera', () => {
+    expect(deployableStats(withSkills({}), 'ordnance-bag')).toMatchObject({
+      count: 1,
+      uses: 4,
+    })
+    expect(deployableStats(withSkills({}), 'spy-camera')).toMatchObject({
+      count: 2,
+      uses: null,
+    })
+    expect(deployableStats(withSkills({}), 'spy-camera', true).count).toBe(1)
   })
 
   it('locks the suppressed sentry behind Engineering basic', () => {
@@ -143,5 +163,14 @@ describe('second deployable slot', () => {
       { equipment: 'sentry-silent', equipment2: 'ammo-bag' },
     )
     expect(decodeBuild(encodeBuild(silent))?.equipment).toBe('sentry-silent')
+
+    for (const id of ['ordnance-bag', 'spy-camera']) {
+      const state = withSkills(
+        { 'jack-of-all-trades': 2 },
+        { equipment: id, equipment2: 'ordnance-bag' },
+      )
+      expect(decodeBuild(encodeBuild(state))?.equipment).toBe(id)
+      expect(decodeBuild(encodeBuild(state))?.equipment2).toBe('ordnance-bag')
+    }
   })
 })

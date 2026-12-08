@@ -6,6 +6,8 @@ export interface DeployableStats {
   def: EquipmentDef
   count: number
   uses: number | null
+  /** Second counter shown as `×count/altCount` (trip mines / shaped charges). */
+  altCount: number | null
   secondary: boolean
 }
 
@@ -57,8 +59,8 @@ export function deployableStats(
         count = 7
         uses = 4
       } else if (level === 2) {
-        count = 10
-        uses = 5
+        count = 14
+        uses = 6
       }
       break
     }
@@ -74,7 +76,8 @@ export function deployableStats(
   }
 
   if (secondary) count = Math.max(1, Math.ceil(count / 2))
-  return { def, count, uses, secondary }
+  const altCount = def.id === 'trip-mine' ? uses : null
+  return { def, count, uses, altCount, secondary }
 }
 
 /** Whether the build has unlocked the second deployable slot. */
