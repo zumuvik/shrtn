@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { EQUIPMENT, THROWABLES } from '../data/perks'
+import { EQUIPMENT, EQUIPMENT_BY_ID, THROWABLES } from '../data/perks'
 import { normalizeLoadout, sanitizeBuild } from './build'
 import { decodeBuild, encodeBuild } from './codec'
-import { deployableStats, hasSecondSlot } from './equipment'
+import { deployableStats, equipmentLocked, hasSecondSlot } from './equipment'
 import { EMPTY_BUILD, type BuildState } from './types'
 
 const withSkills = (skills: Record<string, 1 | 2>, extra: Partial<BuildState> = {}): BuildState => ({
@@ -12,7 +12,7 @@ const withSkills = (skills: Record<string, 1 | 2>, extra: Partial<BuildState> = 
 })
 
 describe('equipment list', () => {
-  it('keeps the eight base deployables', () => {
+  it('keeps the eight base deployables plus the suppressed sentry', () => {
     expect(EQUIPMENT.map((item) => item.id)).toEqual([
       'doctor-bag',
       'ammo-bag',
@@ -22,6 +22,7 @@ describe('equipment list', () => {
       'armor-bag',
       'trip-mine',
       'sentry',
+      'sentry-silent',
     ])
   })
 
@@ -74,6 +75,32 @@ describe('deployable amounts', () => {
     expect(deployableStats(withSkills({}), 'sentry').count).toBe(1)
     expect(deployableStats(withSkills({ 'tower-defense': 1 }), 'sentry').count).toBe(2)
     expect(deployableStats(withSkills({ 'tower-defense': 2 }), 'sentry').count).toBe(3)
+    expect(deployableStats(withSkills({ 'tower-defense': 2 }), 'sentry-silent').count).toBe(3)
+  })
+
+  it('locks the suppressed sentry behind Engineering basic', () => {
+    const suppressed = EQUIPMENT_BY_ID['sentry-silent']
+    expect(equipmentLocked(withSkills({}), suppressed)).toBe(true)
+    expect(equipmentLocked(withSkills({ engineering: 1 }), suppressed)).toBe(false)
+
+    expect(normalizeLoadout({ ...EMPTY_BUILD, equipment: 'sentry-silent' }).equipment).toBe('sentry')
+    expect(
+      normalizeLoadout(withSkills({ engineering: 1 }, { equipment: 'sentry-silent' })).equipment,
+    ).toBe('sentry-silent')
+  })
+
+  it('drops the suppressed sentry from the secondary slot when Engineering is lost', () => {
+    const withEngineering = withSkills(
+      { engineering: 1, 'jack-of-all-trades': 2 },
+      { equipment: 'ammo-bag', equipment2: 'sentry-silent' },
+    )
+    expect(normalizeLoadout(withEngineering).equipment2).toBe('sentry-silent')
+
+    const withoutEngineering = withSkills(
+      { 'jack-of-all-trades': 2 },
+      { equipment: 'ammo-bag', equipment2: 'sentry-silent' },
+    )
+    expect(normalizeLoadout(withoutEngineering).equipment2).toBe('')
   })
 
   it('halves a secondary deployable', () => {
@@ -110,5 +137,11 @@ describe('second deployable slot', () => {
     const decoded = decodeBuild(encodeBuild(state))
     expect(decoded?.equipment).toBe('fak')
     expect(decoded?.equipment2).toBe('ammo-bag')
+
+    const silent = withSkills(
+      { engineering: 1, 'jack-of-all-trades': 2 },
+      { equipment: 'sentry-silent', equipment2: 'ammo-bag' },
+    )
+    expect(decodeBuild(encodeBuild(silent))?.equipment).toBe('sentry-silent')
   })
 })

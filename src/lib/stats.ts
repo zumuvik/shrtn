@@ -7,7 +7,7 @@ export const BASE_HP = 230
 
 export interface YakuzaBonuses {
   active: boolean
-  /** Health threshold where the scaling starts (50%, or 100% with Oni). */
+  /** Health threshold where the scaling starts (always 50%). */
   threshold: number
   /** Current movement-speed bonus in percent. */
   speedPct: number
@@ -72,17 +72,16 @@ export function sneakyBastardDodge(state: BuildState): number {
 }
 
 /**
- * Yakuza scales linearly from the current health down to 0%.
- * Cards 1/5/7 add 20% armor recovery each, card 3 adds 20% movement speed,
- * and card 9 (Oni) moves the scaling start from 50% to 100% health.
+ * Yakuza only scales below 50% health: `(50 - hp) / 50`, clamped to [0, 1].
+ * Cards 1/5/7 add 20% armor recovery each, card 3 adds 20% movement speed.
  */
 export function yakuzaBonuses(state: BuildState): YakuzaBonuses {
+  const threshold = 50
   if (state.perk !== 'yakuza') {
-    return { active: false, threshold: 50, speedPct: 0, armorRecoveryPct: 0 }
+    return { active: false, threshold, speedPct: 0, armorRecoveryPct: 0 }
   }
   const cards = clamp(Math.round(state.perkCards ?? 9), 1, 9)
-  const threshold = cards >= 9 ? 100 : 50
-  const missing = clamp((threshold - state.hpPercent) / threshold, 0, 1)
+  const missing = clamp(Math.max(0, threshold - state.hpPercent) / threshold, 0, 1)
   const speedMax = cards >= 3 ? 20 : 0
   const armorMax = (cards >= 1 ? 20 : 0) + (cards >= 5 ? 20 : 0) + (cards >= 7 ? 20 : 0)
 

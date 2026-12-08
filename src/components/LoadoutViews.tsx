@@ -384,18 +384,24 @@ export function EquipmentView({
       onChange({ equipment2: '' })
       return
     }
-    const alt = EQUIPMENT.find((item) => item.id !== state.equipment)
+    const alt = EQUIPMENT.find(
+      (item) => item.id !== state.equipment && !equipmentLocked(state, item),
+    )
     if (alt) onChange({ equipment2: alt.id })
   }
 
   const selectEquipment = (id: string) => {
     if (id === state.equipment) return
+    const def = EQUIPMENT.find((item) => item.id === id)
+    if (!def || equipmentLocked(state, def)) return
     if (id === state.equipment2) onChange({ equipment: id, equipment2: '' })
     else onChange({ equipment: id })
   }
 
   const assignSecondary = (id: string) => {
     if (!secondSlot || id === state.equipment) return
+    const def = EQUIPMENT.find((item) => item.id === id)
+    if (!def || equipmentLocked(state, def)) return
     onChange({ equipment2: id })
   }
 
@@ -404,7 +410,7 @@ export function EquipmentView({
       <div className="loadout-head">
         <h2 className="loadout-title">{tx(lang, 'Снаряжение', 'Equipment')}</h2>
         <span className="loadout-hint">
-          {tx(lang, 'Развёртываемое · метательное · параметры билда', 'Deployables · throwables · build parameters')}
+          {tx(lang, 'Снаряжение · метательное · параметры билда', 'Equipment · throwables · build parameters')}
         </span>
       </div>
 
@@ -413,11 +419,11 @@ export function EquipmentView({
           <section className="equip-panel">
             <div className="equip-section-head">
               <div>
-                <h3>{tx(lang, 'Развёртываемое', 'Deployable')}</h3>
+                <h3>{tx(lang, 'Экипировка', 'Equipment')}</h3>
                 <p className="equip-subnote">
                   {secondEnabled
                     ? tx(lang, 'ПКМ или Shift+клик — назначить доп. снаряжение', 'RMB or Shift+click — assign secondary deployable')
-                    : tx(lang, 'Выберите, что взять в рейд', 'Choose what to bring into the heist')}
+                    : tx(lang, 'Выберите снаряжение на ограбление', 'Choose your equipment for the heist')}
                 </p>
               </div>
               {secondSlot ? (
@@ -444,6 +450,7 @@ export function EquipmentView({
                 const secondary = item.id === state.equipment2
                 const info = deployableStats(state, item.id, secondary)
                 const active = hovered?.kind === 'equipment' && hovered.id === item.id
+                const locked = equipmentLocked(state, item)
                 return (
                   <button
                     key={item.id}
@@ -453,6 +460,7 @@ export function EquipmentView({
                       primary && 'is-selected',
                       secondary && 'is-secondary',
                       active && 'is-active',
+                      locked && 'is-locked',
                     )}
                     onClick={() => selectEquipment(item.id)}
                     onContextMenu={(event) => {
@@ -464,11 +472,17 @@ export function EquipmentView({
                     onFocus={() => setHovered({ kind: 'equipment', id: item.id })}
                     onBlur={() => setHovered(null)}
                     aria-pressed={primary}
+                    aria-disabled={locked}
                     aria-label={lang === 'ru' ? item.name.ru : item.name.en}
                   >
                     {primary && <span className="equip-badge">{tx(lang, 'Основное', 'Primary')}</span>}
                     {secondary && (
                       <span className="equip-badge is-secondary">{tx(lang, 'Доп.', 'Secondary')}</span>
+                    )}
+                    {locked && (
+                      <span className="gadget-tag is-locked">
+                        {tx(lang, 'Требуется: Инженерия', 'Requires: Engineering')}
+                      </span>
                     )}
                     <span className="equip-count">×{info.count}</span>
                     <img
@@ -591,14 +605,22 @@ export function EquipmentView({
                     <span
                       className={cx(
                         'equip-status',
-                        equipSelected ? 'is-selected' : equipSecondary ? 'is-secondary' : 'is-available',
+                        equipLocked
+                          ? 'is-locked'
+                          : equipSelected
+                            ? 'is-selected'
+                            : equipSecondary
+                              ? 'is-secondary'
+                              : 'is-available',
                       )}
                     >
-                      {equipSelected
-                        ? tx(lang, 'Основное', 'Primary')
-                        : equipSecondary
-                          ? tx(lang, 'Дополнительное · 50%', 'Secondary · 50%')
-                          : tx(lang, 'Доступно', 'Available')}
+                      {equipLocked
+                        ? tx(lang, 'Требуется: Инженерия', 'Requires: Engineering')
+                        : equipSelected
+                          ? tx(lang, 'Основное', 'Primary')
+                          : equipSecondary
+                            ? tx(lang, 'Дополнительное · 50%', 'Secondary · 50%')
+                            : tx(lang, 'Доступно', 'Available')}
                     </span>
                   </div>
                 </div>
@@ -607,14 +629,20 @@ export function EquipmentView({
                   <div>
                     <dt>{tx(lang, 'Количество', 'Amount')}</dt>
                     <dd>
-                      {equipInfo.count} {lang === 'ru' ? equipDef.countLabel.ru : equipDef.countLabel.en}
+                      {equipInfo.count}{' '}
+                      {lang === 'ru'
+                        ? pluralRu(equipInfo.count, equipDef.countLabel.ru)
+                        : equipDef.countLabel.en[equipInfo.count === 1 ? 0 : 1]}
                     </dd>
                   </div>
-                  {equipInfo.uses !== null && equipDef.usesLabel && (
+                  {equipInfo.uses !== null && equipDef.usesNote && (
                     <div>
                       <dt>{tx(lang, 'Заряды', 'Charges')}</dt>
                       <dd>
-                        {equipInfo.uses} {lang === 'ru' ? equipDef.usesLabel.ru : equipDef.usesLabel.en}
+                        {equipInfo.uses}{' '}
+                        <span className="equip-unit">
+                          · {lang === 'ru' ? equipDef.usesNote.ru : equipDef.usesNote.en}
+                        </span>
                       </dd>
                     </div>
                   )}
@@ -626,11 +654,6 @@ export function EquipmentView({
                   )}
                 </dl>
 
-                {silentSentry && (
-                  <p className="equip-flag">
-                    {tx(lang, '«Инженерия»: активна тихая турель', 'Engineering: silent sentry active')}
-                  </p>
-                )}
                 <p className="equip-desc">{lang === 'ru' ? equipDef.description.ru : equipDef.description.en}</p>
               </>
             ) : (
@@ -690,83 +713,101 @@ export function EquipmentView({
             )}
           </section>
 
-          <section className="equip-panel equip-params">
-            <h3>{tx(lang, 'Параметры билда', 'Build parameters')}</h3>
+          <section className="equip-panel equip-build-panel">
+            <div className="equip-params">
+              <h3>{tx(lang, 'Параметры билда', 'Build parameters')}</h3>
 
-            <div className="param">
-              <div className="param-head">
-                <label htmlFor="detection">{tx(lang, 'Риск обнаружения', 'Detection risk')}</label>
-                <span>{state.detection}</span>
+              <div className="param">
+                <div className="param-head">
+                  <label htmlFor="detection">{tx(lang, 'Риск обнаружения', 'Detection risk')}</label>
+                  <span>{state.detection}</span>
+                </div>
+                <input
+                  id="detection"
+                  type="range"
+                  min={3}
+                  max={75}
+                  value={state.detection}
+                  onChange={(e) => onChange({ detection: Number(e.target.value) })}
+                />
+                <div className="param-presets">
+                  {[3, 23, 75].map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={cx(state.detection === value && 'is-active')}
+                      onClick={() => onChange({ detection: value })}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+                <p className="param-caption">
+                  {lowBlow.chance > 0
+                    ? tx(lang, `«Ниже пояса»: +${lowBlow.chance}% крит`, `Low Blow: +${lowBlow.chance}% crit`)
+                    : tx(lang, '«Ниже пояса» не взят — крит от риска 0%', 'Low Blow not taken — 0% crit from risk')}
+                  <br />
+                  {sneaky > 0
+                    ? tx(lang, `«Подлый ублюдок»: +${sneaky}% уклон`, `Sneaky Bastard: +${sneaky}% dodge`)
+                    : tx(lang, '«Подлый ублюдок» не взят — уклон 0%', 'Sneaky Bastard not taken — 0% dodge')}
+                </p>
               </div>
-              <input
-                id="detection"
-                type="range"
-                min={3}
-                max={75}
-                value={state.detection}
-                onChange={(e) => onChange({ detection: Number(e.target.value) })}
-              />
-              <div className="param-presets">
-                {[3, 23, 75].map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={cx(state.detection === value && 'is-active')}
-                    onClick={() => onChange({ detection: value })}
-                  >
-                    {value}
-                  </button>
-                ))}
+
+              <div className="param">
+                <div className="param-head">
+                  <label htmlFor="hp">{tx(lang, 'Текущее здоровье', 'Current health')}</label>
+                  <span>{state.hpPercent}%</span>
+                </div>
+                <input
+                  id="hp"
+                  type="range"
+                  min={1}
+                  max={100}
+                  value={state.hpPercent}
+                  onChange={(e) => onChange({ hpPercent: Number(e.target.value) })}
+                />
+                <div className="param-presets">
+                  {[1, 30, 100].map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={cx(state.hpPercent === value && 'is-active')}
+                      onClick={() => onChange({ hpPercent: value })}
+                    >
+                      {value}%
+                    </button>
+                  ))}
+                </div>
+                <p className="param-caption">
+                  {stats.yakuza.active && (
+                    <>
+                      <span className="param-line">
+                        {tx(
+                          lang,
+                          `Якудза (${state.hpPercent}% ХП): +${stats.yakuza.speedPct}% скорость, +${stats.yakuza.armorRecoveryPct}% восст. брони`,
+                          `Yakuza (${state.hpPercent}% HP): +${stats.yakuza.speedPct}% speed, +${stats.yakuza.armorRecoveryPct}% armor recovery`,
+                        )}
+                      </span>
+                      {berserkerTaken && <br />}
+                    </>
+                  )}
+                  {berserkerTaken
+                    ? tx(
+                        lang,
+                        `Берсерк: +${stats.berserkerRanged}% стрелковое / +${stats.berserkerMelee}% ближний бой`,
+                        `Berserker: +${stats.berserkerRanged}% ranged / +${stats.berserkerMelee}% melee`,
+                      )
+                    : !stats.yakuza.active
+                      ? tx(lang, '«Берсерк» и «Якудза» не активны', 'Berserker and Yakuza are inactive')
+                      : null}
+                </p>
               </div>
-              <p className="param-caption">
-                {lowBlow.chance > 0
-                  ? tx(lang, `«Ниже пояса»: +${lowBlow.chance}% крит`, `Low Blow: +${lowBlow.chance}% crit`)
-                  : tx(lang, '«Ниже пояса» не взят — крит от риска 0%', 'Low Blow not taken — 0% crit from risk')}
-                <br />
-                {sneaky > 0
-                  ? tx(lang, `«Подлый ублюдок»: +${sneaky}% уклон`, `Sneaky Bastard: +${sneaky}% dodge`)
-                  : tx(lang, '«Подлый ублюдок» не взят — уклон 0%', 'Sneaky Bastard not taken — 0% dodge')}
-              </p>
             </div>
 
-            <div className="param">
-              <div className="param-head">
-                <label htmlFor="hp">{tx(lang, 'Здоровье для Берсерка', 'Health for Berserker')}</label>
-                <span>{state.hpPercent}%</span>
-              </div>
-              <input
-                id="hp"
-                type="range"
-                min={1}
-                max={100}
-                value={state.hpPercent}
-                onChange={(e) => onChange({ hpPercent: Number(e.target.value) })}
-              />
-              <div className="param-presets">
-                {[1, 30, 100].map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={cx(state.hpPercent === value && 'is-active')}
-                    onClick={() => onChange({ hpPercent: value })}
-                  >
-                    {value}%
-                  </button>
-                ))}
-              </div>
-              <p className="param-caption">
-                {berserkerTaken
-                  ? tx(
-                      lang,
-                      `Берсерк: +${stats.berserkerRanged}% стрелковое / +${stats.berserkerMelee}% ближний бой`,
-                      `Berserker: +${stats.berserkerRanged}% ranged / +${stats.berserkerMelee}% melee`,
-                    )
-                  : tx(lang, '«Берсерк» не взят — бонус урона 0%', 'Berserker not taken — 0% damage bonus')}
-              </p>
+            <div className="equip-live-stats">
+              <StatsSummary stats={stats} state={state} lang={lang} />
             </div>
           </section>
-
-          <StatsSummary stats={stats} state={state} lang={lang} />
         </aside>
       </div>
     </div>
