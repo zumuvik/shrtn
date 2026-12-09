@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+/* D-DIN Condensed — open (SIL OFL 1.1) stand-in for PAYDAY 2's DIN Engschrift. */
+@font-face {
+  font-family: "D-DIN Condensed";
+  src: url("/fonts/d-din/D-DINCondensed.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "D-DIN Condensed";
+  src: url("/fonts/d-din/D-DINCondensed-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   --color-void: #070c12;
   --color-panel: #0d1621;
@@ -9,7 +25,7 @@
   --color-blue: #1d6fa8;
   --color-gold: #d9b45c;
   --color-muted: #8ba0b4;
-  --font-sans: "Oswald Variable", "DIN Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-sans: "D-DIN Condensed", "DIN Condensed", "Arial Narrow", system-ui, sans-serif;
 }
 
 :root {
@@ -23,7 +39,7 @@
   --bg-0: #060a0f;
   --bg-1: #0a121b;
   --blue-glow: rgba(84, 200, 255, 0.55);
-  --font-display: "Oswald Variable", "DIN Condensed", "Arial Narrow", sans-serif;
+  --font-display: "D-DIN Condensed", "DIN Condensed", "Arial Narrow", sans-serif;
 }
 
 html,
@@ -41,7 +57,7 @@ body {
   background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: 0.015em;
   -webkit-font-smoothing: antialiased;
 }
@@ -307,7 +323,7 @@ body {
   display: block;
   margin-top: 4px;
   font-size: 10px;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: 0.5em;
   text-transform: uppercase;
   color: var(--faint);

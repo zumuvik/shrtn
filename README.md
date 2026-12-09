@@ -69,3 +69,4 @@ server/              Go API + раздача dist/
 ```
 
 Иконки — локальный SVG-спрайт (`public/icons.svg`), без внешних CDN.
+Шрифт — D-DIN Condensed (SIL OFL 1.1), локально в `public/fonts/d-din/`; ближайший свободный аналог DIN Engschrift из меню PAYDAY 2.

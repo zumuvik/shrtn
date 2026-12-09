@@ -205,7 +205,7 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1, fxEnabled = tru
 
       ctx.globalAlpha = 0.06
       ctx.fillStyle = 'rgba(176,220,248,1)'
-      ctx.font = '9px "Oswald Variable", "Arial Narrow", sans-serif'
+      ctx.font = '9px "D-DIN Condensed", "Arial Narrow", sans-serif'
       ctx.textBaseline = 'middle'
       ctx.fillText('CRIME.NET  //  RELAY 04', width * 0.055, height * 0.07)
       ctx.fillText('51.5074 N   0.1278 W', width * 0.055, height * 0.07 + 12)
