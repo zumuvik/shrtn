@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -33,5 +34,47 @@ func TestTrimMaxShortAndEmpty(t *testing.T) {
 	}
 	if got := trimMax("Снежок", 0); got != "" {
 		t.Fatalf("trimMax max=0 = %q", got)
+	}
+}
+
+// The browser sends the full BuildState, including equipment2/perkCards.
+// DisallowUnknownFields made the publish endpoint reject that payload.
+func TestFrontendPublishPayloadDecodes(t *testing.T) {
+	const payload = `{
+		"name":"deploy-check",
+		"author":"anon",
+		"description":"",
+		"style":"loud",
+		"difficulties":["DSOD"],
+		"tags":[],
+		"weapons":[],
+		"build":{
+			"skills":{"mm_basic":2},
+			"perk":"rogue",
+			"armor":"suit",
+			"equipment":"doctor-bag",
+			"equipment2":"ammo-bag",
+			"throwable":"frag",
+			"detection":3,
+			"hpPercent":100,
+			"infamy":false,
+			"perkCards":9
+		}
+	}`
+
+	decoder := json.NewDecoder(strings.NewReader(payload))
+	decoder.DisallowUnknownFields()
+
+	var in Build
+	if err := decoder.Decode(&in); err != nil {
+		t.Fatalf("frontend payload rejected: %v", err)
+	}
+	if in.Build.Equipment2 != "ammo-bag" || in.Build.PerkCards != 9 {
+		t.Fatalf("new fields lost: %+v", in.Build)
+	}
+
+	out := sanitizeBuild(in.Build)
+	if out.Equipment2 != "ammo-bag" || out.PerkCards != 9 {
+		t.Fatalf("sanitizeBuild dropped new fields: %+v", out)
 	}
 }

@@ -12,14 +12,16 @@ import (
 
 // BuildState mirrors the compact front-end build state.
 type BuildState struct {
-	Skills    map[string]int `json:"skills"`
-	Perk      string         `json:"perk"`
-	Armor     string         `json:"armor"`
-	Equipment string         `json:"equipment"`
-	Throwable string         `json:"throwable"`
-	Detection int            `json:"detection"`
-	HPPercent int            `json:"hpPercent"`
-	Infamy    bool           `json:"infamy"`
+	Skills     map[string]int `json:"skills"`
+	Perk       string         `json:"perk"`
+	Armor      string         `json:"armor"`
+	Equipment  string         `json:"equipment"`
+	Equipment2 string         `json:"equipment2"`
+	Throwable  string         `json:"throwable"`
+	Detection  int            `json:"detection"`
+	HPPercent  int            `json:"hpPercent"`
+	Infamy     bool           `json:"infamy"`
+	PerkCards  int            `json:"perkCards"`
 }
 
 // Build is a catalog entry stored on disk and served over the API.

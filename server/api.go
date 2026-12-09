@@ -49,14 +49,16 @@ func trimMax(s string, max int) string {
 
 func sanitizeBuild(in BuildState) BuildState {
 	out := BuildState{
-		Skills:    map[string]int{},
-		Perk:      trimMax(in.Perk, 40),
-		Armor:     trimMax(in.Armor, 40),
-		Equipment: trimMax(in.Equipment, 40),
-		Throwable: trimMax(in.Throwable, 40),
-		Detection: in.Detection,
-		HPPercent: in.HPPercent,
-		Infamy:    in.Infamy,
+		Skills:     map[string]int{},
+		Perk:       trimMax(in.Perk, 40),
+		Armor:      trimMax(in.Armor, 40),
+		Equipment:  trimMax(in.Equipment, 40),
+		Equipment2: trimMax(in.Equipment2, 40),
+		Throwable:  trimMax(in.Throwable, 40),
+		Detection:  in.Detection,
+		HPPercent:  in.HPPercent,
+		Infamy:     in.Infamy,
+		PerkCards:  in.PerkCards,
 	}
 	if out.Perk == "" {
 		out.Perk = "rogue"
@@ -69,6 +71,9 @@ func sanitizeBuild(in BuildState) BuildState {
 	}
 	if out.HPPercent < 0 || out.HPPercent > 100 {
 		out.HPPercent = 100
+	}
+	if out.PerkCards < 1 || out.PerkCards > 9 {
+		out.PerkCards = 9
 	}
 	count := 0
 	for id, level := range in.Skills {
