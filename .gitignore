@@ -5,3 +5,5 @@ server/bin/
 server/pd2skilllab
 *.log
 .DS_Store
+
+logs/

@@ -255,8 +255,8 @@ export default function App() {
         <div className="top-frame">
           <button type="button" className="brand" onClick={() => changeTab('skills')}>
             <span>
-              <span className="brand-title">PAYDAY 2</span>
-              <span className="brand-sub">skill lab</span>
+              <span className="brand-title">S.H.R.T.N.</span>
+              <span className="brand-sub">PAYDAY 2</span>
             </span>
           </button>
 
