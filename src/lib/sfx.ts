@@ -34,7 +34,8 @@ export type SfxName =
 const SFX_KEY = 'pd2.skilllab.sfx'
 const HOVER_THROTTLE_MS = 40
 const MAX_VOICES = 12
-const MASTER_GAIN = 0.5
+/** Every cue plays at the same level: 50% of the source amplitude. */
+const SFX_VOLUME = 0.5
 
 const BASE = `${import.meta.env.BASE_URL}assets/sfx/`
 
@@ -46,17 +47,6 @@ const FILES: Record<SfxName, string> = {
   refund: 'refund.ogg',
   equip: 'equip.ogg',
   error: 'error.ogg',
-}
-
-const GAINS: Record<SfxName, number> = {
-  hover: 0.55,
-  tab: 0.7,
-  skillBasic: 0.45,
-  skillAce: 0.5,
-  refund: 0.45,
-  // The long streamed item_buy clip is hotter than the short UI ticks.
-  equip: 0.34,
-  error: 0.6,
 }
 
 let ctx: AudioContext | null = null
@@ -91,7 +81,7 @@ export function setSfxEnabled(value: boolean) {
   }
   if (!value) lastHover = 0
   if (master && ctx) {
-    master.gain.setTargetAtTime(value ? MASTER_GAIN : 0, ctx.currentTime, 0.01)
+    master.gain.setTargetAtTime(value ? SFX_VOLUME : 0, ctx.currentTime, 0.01)
   }
   if (value && ctx && ctx.state === 'suspended') {
     void ctx.resume().catch(() => undefined)
@@ -107,7 +97,7 @@ function ensureContext() {
     if (!Ctor) return null
     ctx = new Ctor()
     master = ctx.createGain()
-    master.gain.value = enabled ? MASTER_GAIN : 0
+    master.gain.value = enabled ? SFX_VOLUME : 0
     master.connect(ctx.destination)
   }
   return ctx
@@ -168,7 +158,9 @@ function playSample(context: AudioContext, out: GainNode, name: SfxName) {
   const source = context.createBufferSource()
   source.buffer = buffer
   const gain = context.createGain()
-  gain.gain.value = GAINS[name]
+  // Per-voice gain stays at unity: SFX_VOLUME on the master bus is the
+  // single volume control for every cue.
+  gain.gain.value = 1
   source.connect(gain)
   gain.connect(out)
   voices.push(source)
