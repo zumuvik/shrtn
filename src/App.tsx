@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BuildsView } from './components/BuildsView'
+import { MenuBackdrop } from './components/MenuBackdrop'
 import { ArmorView, EquipmentView, PerksView } from './components/LoadoutViews'
 import { PublishDialog } from './components/PublishDialog'
 import { ShareView } from './components/ShareView'
@@ -44,12 +45,24 @@ export default function App() {
   })
   const [build, setBuild] = useState<BuildState>(() => sanitizeBuild(readBuildFromHash() ?? EMPTY_BUILD))
   const [tab, setTab] = useState<Tab>('skills')
+  const [backdrop, setBackdrop] = useState({ key: 0, dir: 1 as 1 | -1 })
   const [toast, setToast] = useState<string | null>(null)
   const [remote, setRemote] = useState<RemoteBuild[]>([])
   const [backendDown, setBackendDown] = useState(false)
   const [publishOpen, setPublishOpen] = useState(false)
   const [publishing, setPublishing] = useState(false)
   const [publishError, setPublishError] = useState<string | null>(null)
+
+  const changeTab = useCallback(
+    (next: Tab) => {
+      if (next === tab) return
+      const from = TABS.findIndex(([id]) => id === tab)
+      const to = TABS.findIndex(([id]) => id === next)
+      setBackdrop((prev) => ({ key: prev.key + 1, dir: to >= from ? 1 : -1 }))
+      setTab(next)
+    },
+    [tab],
+  )
 
   const points = useMemo(() => totalPoints(build), [build])
   const stats = useMemo(() => computeStats(build, points), [build, points])
@@ -151,7 +164,7 @@ export default function App() {
 
   const handleOpen = (next: BuildState, viewId?: string) => {
     setBuild(sanitizeBuild(next))
-    setTab('skills')
+    changeTab('skills')
     window.scrollTo({ top: 0, behavior: 'smooth' })
     if (viewId) {
       void viewBuild(viewId)
@@ -178,7 +191,7 @@ export default function App() {
       const created = await publishBuild(payload)
       setRemote((prev) => [{ ...created, build: sanitizeBuild(created.build) }, ...prev])
       setPublishOpen(false)
-      setTab('builds')
+      changeTab('builds')
       setBackendDown(false)
       notify(tx(lang, 'Билд опубликован в каталоге.', 'Build published to the catalog.'))
     } catch (err) {
@@ -201,9 +214,10 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <MenuBackdrop transitionKey={backdrop.key} transitionDir={backdrop.dir} />
       <header className="app-top">
         <div className="top-frame">
-          <button type="button" className="brand" onClick={() => setTab('skills')}>
+          <button type="button" className="brand" onClick={() => changeTab('skills')}>
             <span className="brand-mark" />
             <span>
               <span className="brand-title">PAYDAY 2</span>
@@ -216,7 +230,7 @@ export default function App() {
               <button
                 key={id}
                 type="button"
-                onClick={() => setTab(id)}
+                onClick={() => changeTab(id)}
                 aria-current={tab === id ? 'page' : undefined}
                 className={cx('main-tab', tab === id && 'is-active')}
               >
