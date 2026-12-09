@@ -7,7 +7,7 @@ export interface MeleeWeapon {
   dlc: string | null
   free: boolean
   type: string
-  effect?: 'poison' | 'tase'
+  effect?: 'poison' | 'fire' | 'tase'
   damage: { min: number; max: number }
   knockdown: { min: number; max: number }
   chargeTime: number
@@ -234,7 +234,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     dlc: "apfo",
     free: false,
     type: "axe",
-    effect: "poison",
+    effect: "fire",
     damage: { min: 70, max: 450 },
     knockdown: { min: 70, max: 450 },
     chargeTime: 2,

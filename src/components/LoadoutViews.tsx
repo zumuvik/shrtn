@@ -371,14 +371,22 @@ const MELEE_STAT_LABELS: Record<MeleeStatKey, [string, string]> = {
   concealment: ['Скрытность', 'Concealment'],
 }
 
-const MELEE_EFFECT_SHORT: Record<'poison' | 'tase', [string, string]> = {
+const MELEE_EFFECT_SHORT: Record<'poison' | 'fire' | 'tase', [string, string]> = {
   poison: ['ЯД', 'PSN'],
+  fire: ['ОГОНЬ', 'FIRE'],
   tase: ['ШОК', 'SHK'],
 }
 
-const MELEE_EFFECT_FULL: Record<'poison' | 'tase', [string, string]> = {
+const MELEE_EFFECT_FULL: Record<'poison' | 'fire' | 'tase', [string, string]> = {
   poison: ['Яд', 'Poison'],
+  fire: ['Огонь', 'Fire'],
   tase: ['Электрошок', 'Shock'],
+}
+
+const MELEE_EFFECT_CLASS: Record<'poison' | 'fire' | 'tase', string> = {
+  poison: 'is-poison',
+  fire: 'is-fire',
+  tase: 'is-tase',
 }
 
 /** `30 (80)` for ranged stats, a single value when min == max. */
@@ -427,7 +435,7 @@ export function MeleeView({
         return false
       }
       if (filter === 'concealed') return w.concealment >= 30
-      if (filter === 'effect') return w.effect === 'poison' || w.effect === 'tase'
+      if (filter === 'effect') return Boolean(w.effect)
       if (filter === 'damage') return w.damage.max >= 200
       return true
     })
@@ -442,7 +450,7 @@ export function MeleeView({
   const filters: Array<[MeleeFilter, string, string]> = [
     ['all', 'Все', 'All'],
     ['concealed', 'Скрытность 30+', 'Concealment 30+'],
-    ['effect', 'Яд и шок', 'Poison & shock'],
+    ['effect', 'Яд, огонь и шок', 'Poison, fire & shock'],
     ['damage', 'Высокий урон', 'High damage'],
   ]
 
@@ -560,7 +568,7 @@ export function MeleeView({
                       <span className="melee-cell-art">
                         <img src={w.image} alt={name} loading="lazy" draggable={false} />
                         {w.effect && (
-                          <span className={cx('melee-badge', w.effect === 'poison' ? 'is-poison' : 'is-tase')}>
+                          <span className={cx('melee-badge', MELEE_EFFECT_CLASS[w.effect])}>
                             {tx(lang, MELEE_EFFECT_SHORT[w.effect][0], MELEE_EFFECT_SHORT[w.effect][1])}
                           </span>
                         )}
@@ -591,7 +599,7 @@ export function MeleeView({
                 {shown.free ? tx(lang, 'Бесплатно', 'Free') : shown.dlc ? 'DLC' : tx(lang, 'Бесплатно', 'Free')}
               </span>
               {shown.effect && (
-                <span className={cx('melee-effect', shown.effect === 'poison' ? 'is-poison' : 'is-tase')}>
+                <span className={cx('melee-effect', MELEE_EFFECT_CLASS[shown.effect])}>
                   {tx(lang, MELEE_EFFECT_FULL[shown.effect][0], MELEE_EFFECT_FULL[shown.effect][1])}
                 </span>
               )}

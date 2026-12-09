@@ -2775,6 +2775,10 @@ html {
 .melee-effect.is-poison {
   color: #6ee7a8;
 }
+.melee-badge.is-fire,
+.melee-effect.is-fire {
+  color: #ff7a45;
+}
 .melee-badge.is-tase,
 .melee-effect.is-tase {
   color: #7cc4ff;

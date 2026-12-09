@@ -248,6 +248,16 @@ def parse_value(tokens, i, env, weapons):
     raise SyntaxError(f"unsupported value token {tokens[i]}")
 
 
+def parse_dot_variant_names(path: str, entries_var: str) -> set[str]:
+    """Collect `<entries_var>.<name> = {` keys from a DOT tweak data file.
+
+    DOTTweakData keys its dot_entries table by variant (`poison`) and FireTweakData
+    by `fire`; the outer table is exactly the effect type for each entry.
+    """
+    src = Path(path).read_text(encoding="utf-8")
+    return set(re.findall(rf"\b{re.escape(entries_var)}\.([A-Za-z0-9_]+)\s*=\s*\{{", src))
+
+
 def parse_melee_lua(path: str):
     src = Path(path).read_text(encoding="utf-8")
     # The tail only clears dlc for free DLCs and adds descriptions; stats/ids are final before it.
@@ -472,6 +482,16 @@ def main() -> int:
     ids = list(weapons_raw.keys())
     print(f"parsed melee ids: {len(ids)}")
 
+    # DOT entries are grouped by variant: poison lives in DOTTweakData, fire in
+    # FireTweakData. The table a `dot_data_name` belongs to is its real effect.
+    tweak_dir = Path(lua_path).resolve().parent.parent
+    fire_dots = parse_dot_variant_names(str(tweak_dir / "firetweakdata.lua"), "fire_entries")
+    poison_dots = parse_dot_variant_names(str(tweak_dir / "dottweakdata.lua"), "poison_entries")
+    dot_variant = {name: "fire" for name in fire_dots}
+    for name in poison_dots:
+        dot_variant.setdefault(name, "poison")
+    print(f"dot entries: {len(fire_dots)} fire, {len(poison_dots)} poison")
+
     # Localized names
     name_ids = {}
     for wid, w in weapons_raw.items():
@@ -529,6 +549,7 @@ def main() -> int:
 
     # Stats dataset
     records = []
+    unknown_dots: list[tuple[str, str]] = []
     for wid in ids:
         w = weapons_raw[wid]
         stats = w.get("stats") or {}
@@ -542,7 +563,9 @@ def main() -> int:
         if isinstance(w.get("tase_data"), dict):
             effect = "tase"
         elif isinstance(w.get("dot_data_name"), str):
-            effect = "poison"
+            effect = dot_variant.get(w["dot_data_name"])
+            if effect is None:
+                unknown_dots.append((wid, w["dot_data_name"]))
         records.append(
             {
                 "id": wid,
@@ -628,7 +651,7 @@ def main() -> int:
         "  dlc: string | null",
         "  free: boolean",
         "  type: string",
-        "  effect?: 'poison' | 'tase'",
+        "  effect?: 'poison' | 'fire' | 'tase'",
         "  damage: { min: number; max: number }",
         "  knockdown: { min: number; max: number }",
         "  chargeTime: number",
@@ -681,6 +704,8 @@ def main() -> int:
     failures = []
     if len(records) != 100:
         failures.append(f"expected 100 weapons, got {len(records)}")
+    for wid, dot_name in unknown_dots:
+        failures.append(f"{wid}: dot_data_name {dot_name!r} is neither fire nor poison")
     for r in records:
         if not r["name"]["en"] or not r["name"]["ru"]:
             failures.append(f'{r["id"]}: empty name en={r["name"]["en"]!r} ru={r["name"]["ru"]!r}')
@@ -712,6 +737,19 @@ def main() -> int:
                 failures.append(f'cqc {key}: {cqc.get(key)!r} != {value!r}')
         if "cqc" in chosen and chosen["cqc"][1][3]:
             failures.append("cqc uses outline icon")
+
+    spoon_gold = next((r for r in records if r["id"] == "spoon_gold"), None)
+    if spoon_gold is None:
+        failures.append("spoon_gold record missing")
+    else:
+        expected = {
+            "damage": {"min": 70, "max": 450},
+            "knockdown": {"min": 70, "max": 450},
+            "effect": "fire",
+        }
+        for key, value in expected.items():
+            if spoon_gold.get(key) != value:
+                failures.append(f'spoon_gold {key}: {spoon_gold.get(key)!r} != {value!r}')
 
     print()
     print(f"{len(records)}/100 weapons")

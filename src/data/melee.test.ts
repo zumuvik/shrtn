@@ -47,6 +47,14 @@ describe('melee dataset', () => {
     expect(byKey.concealment.total).toEqual({ min: 30, max: 30 })
   })
 
+  it('marks the golden spoon as fire, not poison', () => {
+    const spoon = MELEE_BY_ID.spoon_gold
+    expect(spoon).toBeDefined()
+    expect(spoon.effect).toBe('fire')
+    expect(spoon.damage).toEqual({ min: 70, max: 450 })
+    expect(spoon.knockdown).toEqual({ min: 70, max: 450 })
+  })
+
   it('has names, finite numbers and real icons for every weapon', () => {
     expect(MELEE_WEAPONS).toHaveLength(100)
     for (const weapon of MELEE_WEAPONS) {
