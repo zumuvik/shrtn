@@ -118,8 +118,24 @@ export function readBuildFromHash(): BuildState | null {
   return code ? decodeBuild(code) : null
 }
 
+const PUBLIC_ORIGIN = 'https://shrtn.xyz'
+
+/** Links opened through an SSH tunnel / local preview must still be shareable. */
+export function resolveShareOrigin(href: string, fallback = PUBLIC_ORIGIN): string {
+  const url = new URL(href)
+  const host = url.hostname.replace(/^\[|\]$/g, '')
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host === '127.0.0.1' ||
+    host === '::1'
+  ) {
+    return fallback
+  }
+  return url.origin
+}
+
 export function buildShareUrl(state: BuildState): string {
   const url = new URL(window.location.href)
-  url.hash = `b=${encodeBuild(state)}`
-  return url.toString()
+  return `${resolveShareOrigin(url.href)}${url.pathname}${url.search}#b=${encodeBuild(state)}`
 }
