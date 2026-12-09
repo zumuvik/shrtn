@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BuildsView } from './components/BuildsView'
 import { MenuBackdrop } from './components/MenuBackdrop'
 import { ArmorView, EquipmentView, PerksView } from './components/LoadoutViews'
@@ -21,13 +21,17 @@ import {
   totalPoints,
 } from './lib/build'
 import { buildShareUrl, encodeBuild, readBuildFromHash } from './lib/codec'
+import { nudgeStage } from './lib/motion'
+import { installAudioUnlock, isSfxEnabled, playSfx, setSfxEnabled } from './lib/sfx'
 import { computeStats } from './lib/stats'
+import { useDirectionalBlur } from './lib/useDirectionalBlur'
 import type { BuildState, Lang, SkillLevel } from './lib/types'
 import { EMPTY_BUILD } from './lib/types'
 
 type Tab = 'skills' | 'perks' | 'armor' | 'equipment' | 'builds' | 'share'
 
 const LANG_KEY = 'pd2.skilllab.lang'
+const FX_KEY = 'pd2.skilllab.fx'
 
 const TABS: Array<[Tab, string, string]> = [
   ['skills', 'Навыки', 'Skills'],
@@ -46,6 +50,9 @@ export default function App() {
   const [build, setBuild] = useState<BuildState>(() => sanitizeBuild(readBuildFromHash() ?? EMPTY_BUILD))
   const [tab, setTab] = useState<Tab>('skills')
   const [backdrop, setBackdrop] = useState({ key: 0, dir: 1 as 1 | -1 })
+  const [fx, setFx] = useState(() => localStorage.getItem(FX_KEY) !== '0')
+  const [sound, setSound] = useState(() => isSfxEnabled())
+  const stageRef = useRef<HTMLDivElement | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [remote, setRemote] = useState<RemoteBuild[]>([])
   const [backendDown, setBackendDown] = useState(false)
@@ -58,12 +65,35 @@ export default function App() {
       if (next === tab) return
       const from = TABS.findIndex(([id]) => id === tab)
       const to = TABS.findIndex(([id]) => id === next)
+      playSfx('tab')
       setBackdrop((prev) => ({ key: prev.key + 1, dir: to >= from ? 1 : -1 }))
       setTab(next)
     },
     [tab],
   )
 
+  const firstMotion = useRef(true)
+  useEffect(() => {
+    if (firstMotion.current) {
+      firstMotion.current = false
+      return
+    }
+    if (fx) nudgeStage(stageRef.current, backdrop.dir)
+  }, [backdrop, fx])
+
+  useEffect(() => {
+    localStorage.setItem(FX_KEY, fx ? '1' : '0')
+  }, [fx])
+
+  useEffect(() => {
+    setSfxEnabled(sound)
+  }, [sound])
+
+  useEffect(() => installAudioUnlock(), [])
+
+  useDirectionalBlur(fx)
+
+  const activeLabel = TABS.find(([id]) => id === tab) ?? TABS[0]
   const points = useMemo(() => totalPoints(build), [build])
   const stats = useMemo(() => computeStats(build, points), [build, points])
 
@@ -113,9 +143,12 @@ export default function App() {
   const handleCycle = (id: string) => {
     const result = cycleSkill(build, id)
     if (result.ok) {
+      const nextLevel = getLevel(result.state, id)
+      playSfx(nextLevel >= 2 ? 'skillAce' : nextLevel === 1 ? 'skillBasic' : 'refund')
       setBuild(result.state)
       return
     }
+    playSfx('error')
     if (result.reason === 'points') {
       notify(tx(lang, 'Не хватает очков: максимум 120.', 'Not enough points: 120 max.'))
     } else if (result.reason === 'locked') {
@@ -140,9 +173,11 @@ export default function App() {
     if (level === 0) return
     const result = setSkillLevel(build, id, (level - 1) as SkillLevel)
     if (result.ok) {
+      playSfx('refund')
       setBuild(result.state)
       return
     }
+    playSfx('error')
     notify(
       tx(
         lang,
@@ -214,7 +249,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <MenuBackdrop transitionKey={backdrop.key} transitionDir={backdrop.dir} />
+      <MenuBackdrop transitionKey={backdrop.key} transitionDir={backdrop.dir} fxEnabled={fx} />
       <header className="app-top">
         <div className="top-frame">
           <button type="button" className="brand" onClick={() => changeTab('skills')}>
@@ -231,6 +266,7 @@ export default function App() {
                 key={id}
                 type="button"
                 onClick={() => changeTab(id)}
+                onMouseEnter={() => playSfx('hover')}
                 aria-current={tab === id ? 'page' : undefined}
                 className={cx('main-tab', tab === id && 'is-active')}
               >
@@ -245,6 +281,36 @@ export default function App() {
               <strong>{points}</strong>
               <em>/120</em>
             </div>
+            <div className="fx-switch" role="group" aria-label={tx(lang, 'Эффекты и звук', 'Effects and sound')}>
+              <button
+                type="button"
+                aria-pressed={fx}
+                aria-label={tx(lang, 'Визуальные эффекты', 'Visual effects')}
+                title={tx(lang, 'Направленный блюр, параллакс, анимация фона', 'Directional blur, parallax, backdrop motion')}
+                onClick={() => setFx((value) => !value)}
+              >
+                FX
+              </button>
+              <button
+                type="button"
+                aria-pressed={sound}
+                aria-label={tx(lang, 'Звуки интерфейса', 'Interface sounds')}
+                title={tx(lang, 'Звуки интерфейса', 'Interface sounds')}
+                onClick={() => setSound((value) => !value)}
+              >
+                {sound ? (
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
+                    <path d="M3 6h2l3-2.5v9L5 10H3z" fill="currentColor" stroke="none" />
+                    <path d="M10.5 5.6a3 3 0 0 1 0 4.8M12.3 3.8a5.4 5.4 0 0 1 0 8.4" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
+                    <path d="M3 6h2l3-2.5v9L5 10H3z" fill="currentColor" stroke="none" />
+                    <path d="M10.4 6.2l4 3.6M14.4 6.2l-4 3.6" />
+                  </svg>
+                )}
+              </button>
+            </div>
             <div className="lang-switch">
               {(['ru', 'en'] as const).map((l) => (
                 <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l}>
@@ -257,16 +323,25 @@ export default function App() {
       </header>
 
       <main className="app-main">
+        <span className="section-ghost" key={tab} aria-hidden="true">
+          {tx(lang, activeLabel[1], activeLabel[2])}
+        </span>
+        <div className="view-stage" ref={stageRef}>
         {tab === 'skills' && (
           <SkillTreeView
             state={build}
             lang={lang}
             points={points}
             stats={stats}
+            motion={fx}
             onCycle={handleCycle}
             onDowngrade={handleDowngrade}
-            onResetTree={(treeId) => setBuild((prev) => resetTree(prev, treeId))}
+            onResetTree={(treeId) => {
+              playSfx('refund')
+              setBuild((prev) => resetTree(prev, treeId))
+            }}
             onResetAllTrees={() => {
+              playSfx('refund')
               setBuild((prev) => normalizeLoadout({ ...prev, skills: {} }))
               notify(
                 tx(
@@ -278,8 +353,10 @@ export default function App() {
             }}
             onSetInfamy={(value) => {
               if (canSetInfamy(build, value)) {
+                playSfx('equip')
                 setBuild((prev) => normalizeLoadout({ ...prev, infamy: value }))
               } else {
+                playSfx('error')
                 notify(
                   tx(
                     lang,
@@ -340,15 +417,18 @@ export default function App() {
             onCopy={() => void handleCopy()}
             onPublish={openPublish}
             onResetSkills={() => {
+              playSfx('refund')
               setBuild((prev) => normalizeLoadout({ ...prev, skills: {} }))
               notify(tx(lang, 'Навыки сброшены, снаряжение сохранено.', 'Skills reset, loadout kept.'))
             }}
             onResetAll={() => {
+              playSfx('refund')
               setBuild(resetAll())
               notify(tx(lang, 'Билд сброшен.', 'Build reset.'))
             }}
           />
         )}
+        </div>
       </main>
 
       {publishOpen && (

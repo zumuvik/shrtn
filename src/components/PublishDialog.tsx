@@ -63,7 +63,7 @@ export function PublishDialog({
   }
 
   const inputClass =
-    'w-full rounded-lg border border-line bg-panel-2 px-3 py-2 text-xs text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-neon/60'
+    'w-full rounded-none border border-line bg-panel-2 px-3 py-2 text-xs text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-neon/60'
 
   return (
     <div
@@ -92,7 +92,7 @@ export function PublishDialog({
             type="button"
             onClick={onClose}
             aria-label={tx(lang, 'Закрыть', 'Close')}
-            className="rounded border border-line p-1 text-slate-400 transition hover:text-white"
+            className="rounded-none border border-line p-1 text-slate-400 transition hover:text-white"
           >
             <CloseIcon />
           </button>
@@ -172,8 +172,8 @@ export function PublishDialog({
                     onClick={() => setStyle(s)}
                     className={
                       style === s
-                        ? 'flex-1 rounded-lg border border-neon/60 bg-neon/10 px-2 py-1.5 text-[11px] font-semibold text-[#9ceeff]'
-                        : 'flex-1 rounded-lg border border-line px-2 py-1.5 text-[11px] text-slate-400'
+                        ? 'flex-1 rounded-none border border-neon/60 bg-neon/10 px-2 py-1.5 text-[11px] font-semibold text-[#9ceeff]'
+                        : 'flex-1 rounded-none border border-line px-2 py-1.5 text-[11px] text-slate-400'
                     }
                   >
                     {s === 'loud' ? 'Loud' : 'Stealth'}
@@ -193,8 +193,8 @@ export function PublishDialog({
                     onClick={() => toggleDifficulty(d)}
                     className={
                       difficulties.includes(d)
-                        ? 'flex-1 rounded-lg border border-gold/60 bg-gold/10 px-2 py-1.5 text-[11px] font-semibold text-gold'
-                        : 'flex-1 rounded-lg border border-line px-2 py-1.5 text-[11px] text-slate-400'
+                        ? 'flex-1 rounded-none border border-gold/60 bg-gold/10 px-2 py-1.5 text-[11px] font-semibold text-gold'
+                        : 'flex-1 rounded-none border border-line px-2 py-1.5 text-[11px] text-slate-400'
                     }
                   >
                     {d}
@@ -219,7 +219,7 @@ export function PublishDialog({
         </div>
 
         {error && (
-          <div className="mt-3 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-2 text-[11px] text-rose-200">
+          <div className="mt-3 rounded-none border border-rose-500/40 bg-rose-500/10 px-2.5 py-2 text-[11px] text-rose-200">
             {error}
           </div>
         )}
@@ -228,14 +228,14 @@ export function PublishDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-line px-3 py-2 text-xs text-slate-400"
+            className="rounded-none border border-line px-3 py-2 text-xs text-slate-400"
           >
             {tx(lang, 'Отмена', 'Cancel')}
           </button>
           <button
             type="submit"
             disabled={submitting || !name.trim()}
-            className="rounded-lg border border-neon/60 bg-neon/15 px-3 py-2 text-xs font-semibold text-[#9ceeff] transition hover:bg-neon/20 disabled:opacity-40"
+            className="rounded-none border border-neon/60 bg-neon/15 px-3 py-2 text-xs font-semibold text-[#9ceeff] transition hover:bg-neon/20 disabled:opacity-40"
           >
             {submitting
               ? tx(lang, 'Публикуем…', 'Publishing…')

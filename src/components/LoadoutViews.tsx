@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ARMORS, EQUIPMENT, PERK_BY_ID, PERKS, THROWABLES, THROWABLE_BY_ID, type PerkDef } from '../data/perks'
 import { getLevel } from '../lib/build'
+import { playSfx } from '../lib/sfx'
 import { deployableImage, deployableStats, equipmentLocked, hasSecondSlot } from '../lib/equipment'
 import { armorBreakdown, type ArmorStatKey, type Stats } from '../lib/stats'
 import type { BuildState, Lang } from '../lib/types'
@@ -69,14 +70,17 @@ export function PerksView({
           </span>
         </div>
 
-        <div className="perks-scroll">
+        <div className="perks-scroll" data-scroll-blur>
           {decks.map((p) => {
             const active = p.id === state.perk
             return (
               <div
                 key={p.id}
                 className={cx('perk-row', active && 'is-active')}
-                onClick={() => onChange(p.id, 9)}
+                onClick={() => {
+                  playSfx('equip')
+                  onChange(p.id, 9)
+                }}
               >
                 <div className="perk-row-head">
                   <span className="perk-row-name">{lang === 'ru' ? p.name.ru : p.name.en}</span>
@@ -101,11 +105,15 @@ export function PerksView({
                           !unlocked && 'is-locked',
                           preview?.deck === p.id && preview.tier === card.tier && 'is-preview',
                         )}
-                        onMouseEnter={() => setPreview({ deck: p.id, tier: card.tier })}
+                        onMouseEnter={() => {
+                          playSfx('hover')
+                          setPreview({ deck: p.id, tier: card.tier })
+                        }}
                         onFocus={() => setPreview({ deck: p.id, tier: card.tier })}
                         onBlur={() => setPreview(null)}
                         onClick={(e) => {
                           e.stopPropagation()
+                          playSfx('equip')
                           onChange(p.id, card.tier)
                           setPreview({ deck: p.id, tier: card.tier })
                         }}
@@ -239,9 +247,17 @@ export function ArmorView({
                     locked && 'is-locked',
                   )}
                   onClick={() => {
-                    if (!locked) onChange(a.id)
+                    if (locked) {
+                      playSfx('error')
+                      return
+                    }
+                    playSfx('equip')
+                    onChange(a.id)
                   }}
-                  onMouseEnter={() => setHovered(a.id)}
+                  onMouseEnter={() => {
+                    playSfx('hover')
+                    setHovered(a.id)
+                  }}
                   onMouseLeave={() => setHovered(null)}
                   onFocus={() => setHovered(a.id)}
                   onBlur={() => setHovered(null)}
@@ -352,6 +368,7 @@ export function EquipmentView({
   // Last item the player hovered or picked; the inspector keeps showing it after the cursor leaves.
   const [inspected, setInspected] = useState<{ kind: 'equipment' | 'throwable'; id: string } | null>(null)
   const previewItem = (kind: 'equipment' | 'throwable', id: string) => {
+    playSfx('hover')
     setHovered({ kind, id })
     setInspected({ kind, id })
   }
@@ -387,6 +404,7 @@ export function EquipmentView({
 
   const toggleSecond = () => {
     if (!secondSlot) return
+    playSfx('equip')
     if (state.equipment2) {
       onChange({ equipment2: '' })
       return
@@ -400,7 +418,12 @@ export function EquipmentView({
   const selectEquipment = (id: string) => {
     if (id === state.equipment) return
     const def = EQUIPMENT.find((item) => item.id === id)
-    if (!def || equipmentLocked(state, def)) return
+    if (!def) return
+    if (equipmentLocked(state, def)) {
+      playSfx('error')
+      return
+    }
+    playSfx('equip')
     if (id === state.equipment2) onChange({ equipment: id, equipment2: '' })
     else onChange({ equipment: id })
   }
@@ -408,7 +431,12 @@ export function EquipmentView({
   const assignSecondary = (id: string) => {
     if (!secondSlot || id === state.equipment) return
     const def = EQUIPMENT.find((item) => item.id === id)
-    if (!def || equipmentLocked(state, def)) return
+    if (!def) return
+    if (equipmentLocked(state, def)) {
+      playSfx('error')
+      return
+    }
+    playSfx('equip')
     onChange({ equipment2: id })
   }
 
@@ -423,7 +451,7 @@ export function EquipmentView({
 
       <div className="equip-layout">
         <div className="equip-panel equip-main">
-          <div className="equip-scroll">
+          <div className="equip-scroll" data-scroll-blur>
             <section className="equip-panel">
             <div className="equip-section-head">
               <div>
@@ -530,7 +558,10 @@ export function EquipmentView({
                     key={item.id}
                     type="button"
                     className={cx('equip-cell', 'throw-cell', selected && 'is-selected', active && 'is-active')}
-                    onClick={() => onChange({ throwable: item.id })}
+                    onClick={() => {
+                      playSfx('equip')
+                      onChange({ throwable: item.id })
+                    }}
                     onMouseEnter={() => previewItem('throwable', item.id)}
                     onMouseLeave={() => setHovered(null)}
                     onFocus={() => previewItem('throwable', item.id)}
@@ -575,7 +606,12 @@ export function EquipmentView({
                       active && 'is-active',
                     )}
                     onClick={() => {
-                      if (!locked) onChange({ throwable: item.id })
+                      if (locked) {
+                        playSfx('error')
+                        return
+                      }
+                      playSfx('equip')
+                      onChange({ throwable: item.id })
                     }}
                     onContextMenu={(event) => event.preventDefault()}
                     onMouseEnter={() => previewItem('throwable', item.id)}
@@ -602,7 +638,7 @@ export function EquipmentView({
         </div>
 
         <aside className="equip-panel equip-side">
-          <div className="equip-scroll">
+          <div className="equip-scroll" data-scroll-blur>
           <section className="equip-panel equip-inspector">
             <span className="equip-kicker">
               {tx(lang, 'Инспектор снаряжения', 'Equipment inspector')}

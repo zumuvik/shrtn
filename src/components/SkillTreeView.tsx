@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   SKILL_BY_ID,
   SUBTREE_BY_SKILL,
@@ -9,6 +9,8 @@ import {
   type TreeDef,
 } from '../data/skills'
 import { getLevel, subtreePoints, subtreePointsBelow } from '../lib/build'
+import { nudgeStage } from '../lib/motion'
+import { playSfx } from '../lib/sfx'
 import type { Stats } from '../lib/stats'
 import type { BuildState, Lang, SkillLevel } from '../lib/types'
 import { Glyph } from './Glyph'
@@ -110,7 +112,10 @@ function SubtreeColumn({
                     level={getLevel(state, def.id)}
                     locked={below < required}
                     lang={lang}
-                    onHover={() => setHovered(def.id)}
+                    onHover={() => {
+                      playSfx('hover')
+                      setHovered(def.id)
+                    }}
                     onCycle={() => onCycle(def.id)}
                     onDowngrade={() => onDowngrade(def.id)}
                   />
@@ -177,6 +182,7 @@ export function SkillTreeView({
   lang,
   points,
   stats,
+  motion = true,
   onCycle,
   onDowngrade,
   onResetTree,
@@ -187,6 +193,7 @@ export function SkillTreeView({
   lang: Lang
   points: number
   stats: Stats
+  motion?: boolean
   onCycle: (id: string) => void
   onDowngrade: (id: string) => void
   onResetTree: (treeId: string) => void
@@ -195,6 +202,20 @@ export function SkillTreeView({
 }) {
   const [treeId, setTreeId] = useState(TREES[0].id)
   const [hovered, setHovered] = useState<string | null>(null)
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const firstTree = useRef(true)
+  const treeIndex = useRef(TREES.findIndex((t) => t.id === TREES[0].id))
+  useEffect(() => {
+    const next = TREES.findIndex((t) => t.id === treeId)
+    if (firstTree.current) {
+      firstTree.current = false
+      treeIndex.current = next
+      return
+    }
+    const dir: 1 | -1 = next >= treeIndex.current ? 1 : -1
+    treeIndex.current = next
+    if (motion) nudgeStage(stageRef.current, dir)
+  }, [treeId, motion])
   const tree = TREES.find((t) => t.id === treeId) ?? TREES[0]
   const skill = hovered ? SKILL_BY_ID[hovered] : null
   const remaining = Math.max(0, 120 - points)
@@ -203,7 +224,7 @@ export function SkillTreeView({
   const [baseCost, aceAdd] = skill ? TIER_COST[skill.tier] : [0, 0]
 
   return (
-    <div className="skill-layout">
+    <div className="skill-layout" ref={stageRef}>
       <section className="tree-main">
         <div className="tree-tabs">
           <div className="tree-tabs-row" role="tablist" aria-label={tx(lang, 'Деревья навыков', 'Skill trees')}>
@@ -214,7 +235,10 @@ export function SkillTreeView({
                 role="tab"
                 aria-selected={t.id === tree.id}
                 className={cx('tree-tab', t.id === tree.id && 'is-active')}
+                onMouseEnter={() => playSfx('hover')}
                 onClick={() => {
+                  if (t.id === tree.id) return
+                  playSfx('tab')
                   setTreeId(t.id)
                   setHovered(null)
                 }}

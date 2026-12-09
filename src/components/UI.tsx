@@ -46,7 +46,7 @@ export function Toggle({
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between gap-3 rounded-lg border border-line bg-panel-2/60 px-3 py-2 text-left"
+      className="flex w-full items-center justify-between gap-3 rounded-none border border-line bg-panel-2/60 px-3 py-2 text-left"
       aria-pressed={checked}
     >
       <span className="min-w-0">
@@ -87,7 +87,7 @@ export function Select({
         aria-label={ariaLabel}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full appearance-none rounded-lg border border-line bg-panel-2 px-3 py-2 pr-8 text-xs text-slate-100 outline-none transition focus:border-neon/60 focus:ring-1 focus:ring-neon/30"
+        className="w-full appearance-none rounded-none border border-line bg-panel-2 px-3 py-2 pr-8 text-xs text-slate-100 outline-none transition focus:border-neon/60 focus:ring-1 focus:ring-neon/30"
       >
         {children}
       </select>

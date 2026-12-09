@@ -37,7 +37,6 @@ body {
   background:
     radial-gradient(1200px 700px at 50% -20%, rgba(31, 78, 116, 0.35), transparent 62%),
     radial-gradient(900px 520px at 100% 110%, rgba(24, 63, 94, 0.28), transparent 60%),
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.014) 0 2px, transparent 2px 6px),
     linear-gradient(180deg, #0a1119, var(--bg-0));
   background-attachment: fixed;
   color: var(--ink);
@@ -133,13 +132,137 @@ body {
   position: fixed;
   inset: 0;
   z-index: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
+  overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(1200px 700px at 50% -20%, rgba(31, 78, 116, 0.35), transparent 62%),
-    linear-gradient(160deg, #030911, #071526 55%, #091e34);
+    radial-gradient(1100px 720px at 50% 44%, rgba(15, 50, 92, 0.55), transparent 68%),
+    radial-gradient(1400px 900px at 84% -12%, rgba(18, 58, 104, 0.34), transparent 62%),
+    linear-gradient(165deg, #030915, #051227 55%, #071a33);
+}
+
+.menu-backdrop-map {
+  position: absolute;
+  inset: -4%;
+  background: url('/assets/bg/crimenet-map.webp') center / cover no-repeat;
+  opacity: 0.16;
+  mix-blend-mode: screen;
+  filter: grayscale(0.35) contrast(1.15) brightness(0.9);
+  will-change: transform;
+}
+
+.menu-backdrop-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.menu-backdrop-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(125% 95% at 50% 42%, transparent 34%, rgba(1, 5, 10, 0.55) 74%, rgba(1, 4, 8, 0.92) 100%);
+}
+
+.menu-backdrop-scanlines {
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  background: repeating-linear-gradient(0deg, rgba(200, 230, 255, 0.9) 0 1px, transparent 1px 3px);
+  mix-blend-mode: screen;
+}
+
+/* Ghost copy of the active section title, like the PD2 menu watermarks. */
+.section-ghost {
+  position: absolute;
+  top: -22px;
+  left: 118px;
+  z-index: -1;
+  font-family: var(--font-display);
+  font-size: clamp(96px, 12vw, 188px);
+  font-weight: 600;
+  line-height: 0.82;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #a8d4f5;
+  opacity: 0.05;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  animation: ghost-in 360ms ease-out;
+}
+
+@keyframes ghost-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 0.05;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tab-nudge-right {
+  from {
+    transform: translateX(13px);
+    filter: blur(0.7px);
+    opacity: 0.82;
+  }
+  to {
+    transform: translateX(0);
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+
+@keyframes tab-nudge-left {
+  from {
+    transform: translateX(-13px);
+    filter: blur(0.7px);
+    opacity: 0.82;
+  }
+  to {
+    transform: translateX(0);
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+
+.fx-switch {
+  display: flex;
+  border: 1px solid var(--frame);
+}
+.fx-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 34px;
+  padding: 5px 8px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--faint);
+  border-left: 1px solid rgba(190, 214, 232, 0.14);
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+.fx-switch button:first-child {
+  border-left: 0;
+}
+.fx-switch button:hover {
+  color: #fff;
+  background: rgba(84, 200, 255, 0.08);
+}
+.fx-switch button[aria-pressed='true'] {
+  color: #bfe9ff;
+  background: rgba(84, 200, 255, 0.14);
+}
+.fx-switch svg {
+  width: 13px;
+  height: 13px;
+  display: block;
 }
 
 .app-top {
@@ -294,6 +417,7 @@ body {
   position: relative;
   z-index: 1;
   flex: 1;
+  overflow-x: clip;
   width: 100%;
   max-width: 1560px;
   margin: 0 auto;
@@ -2233,6 +2357,7 @@ body {
   }
   .main-tabs {
     order: 3;
+    flex: 1 0 100%;
     width: 100%;
   }
   .main-tab {

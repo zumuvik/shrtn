@@ -80,7 +80,7 @@ export function BuildsView({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={tx(lang, 'Название, оружие, тег…', 'Name, weapon, tag…')}
-                className="w-full rounded-lg border border-line bg-panel-2 py-2 pl-8 pr-3 text-xs text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-neon/60"
+                className="w-full rounded-none border border-line bg-panel-2 py-2 pl-8 pr-3 text-xs text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-neon/60"
               />
             </div>
           </div>
@@ -114,7 +114,7 @@ export function BuildsView({
           <button
             type="button"
             onClick={onPublishClick}
-            className="ml-auto rounded-lg border border-gold/45 bg-gold/10 px-3 py-2 text-xs font-semibold text-gold transition hover:border-gold/80"
+            className="ml-auto rounded-none border border-gold/45 bg-gold/10 px-3 py-2 text-xs font-semibold text-gold transition hover:border-gold/80"
           >
             + {tx(lang, 'Свой билд', 'Publish build')}
           </button>
@@ -193,17 +193,17 @@ function BuildCard({
   return (
     <article className="panel clip-corner flex flex-col p-3.5 transition hover:border-[#2f4a6b]">
       <div className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[9px] font-semibold uppercase tracking-wider">
-        <span className="rounded bg-[#00d4ff]/12 px-1.5 py-0.5 text-[#7de9ff]">{perkName(data.perk, lang)}</span>
+        <span className="rounded-none bg-[#00d4ff]/12 px-1.5 py-0.5 text-[#7de9ff]">{perkName(data.perk, lang)}</span>
         <span
           className={cx(
-            'rounded px-1.5 py-0.5',
+            'rounded-none px-1.5 py-0.5',
             data.style === 'loud' ? 'bg-rose-500/15 text-rose-300' : 'bg-teal-500/15 text-teal-300',
           )}
         >
           {data.style}
         </span>
         {data.difficulties.map((d) => (
-          <span key={d} className="rounded bg-gold/12 px-1.5 py-0.5 text-gold/90">
+          <span key={d} className="rounded-none bg-gold/12 px-1.5 py-0.5 text-gold/90">
             {d}
           </span>
         ))}
@@ -227,7 +227,7 @@ function BuildCard({
 
       <div className="mb-2 flex flex-wrap gap-1">
         {data.weapons.slice(0, 4).map((w) => (
-          <span key={w} className="rounded border border-line bg-[#0b111c] px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+          <span key={w} className="rounded-none border border-line bg-[#0b111c] px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
             {w}
           </span>
         ))}
@@ -239,7 +239,7 @@ function BuildCard({
         <button
           type="button"
           onClick={() => onOpen(data.build, data.remoteId ?? undefined)}
-          className="flex-1 rounded-lg border border-neon/40 bg-neon/10 px-2 py-2 text-[11px] font-semibold text-[#9ceeff] transition hover:border-neon/80 hover:bg-neon/15"
+          className="flex-1 rounded-none border border-neon/40 bg-neon/10 px-2 py-2 text-[11px] font-semibold text-[#9ceeff] transition hover:border-neon/80 hover:bg-neon/15"
         >
           {tx(lang, 'Открыть в калькуляторе', 'Open in calculator')}
         </button>
@@ -248,7 +248,7 @@ function BuildCard({
             type="button"
             onClick={() => onLike(data.remoteId!)}
             title={tx(lang, 'Лайк', 'Like')}
-            className="rounded-lg border border-line p-2 text-slate-400 transition hover:border-rose-400/60 hover:text-rose-300"
+            className="rounded-none border border-line p-2 text-slate-400 transition hover:border-rose-400/60 hover:text-rose-300"
           >
             <HeartIcon className="h-4 w-4" />
           </button>

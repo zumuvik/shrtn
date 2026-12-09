@@ -5,6 +5,8 @@ type MenuBackdropProps = {
   transitionKey?: string | number
   /** Direction of the nudge: 1 = right, -1 = left. */
   transitionDir?: 1 | -1
+  /** Master switch for motion (parallax, fog drift, transitions). */
+  fxEnabled?: boolean
 }
 
 type FogBlob = {
@@ -34,7 +36,7 @@ type Beacon = {
 }
 
 const TRANSITION_MS = 160
-const TRANSITION_SHIFT = 22
+const TRANSITION_SHIFT = 24
 
 function createRandom(seed: number) {
   let value = seed >>> 0
@@ -62,8 +64,9 @@ function makeGlowSprite() {
   return canvas
 }
 
-export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropProps) {
+export function MenuBackdrop({ transitionKey, transitionDir = 1, fxEnabled = true }: MenuBackdropProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const mapRef = useRef<HTMLDivElement | null>(null)
   const pulseRef = useRef({ dir: transitionDir, start: -1 })
 
   useEffect(() => {
@@ -77,7 +80,7 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
     if (!ctx) return
 
     const random = createRandom(0x51f2c0de)
-    const softGlow = makeGlowSprite()
+    const glow = makeGlowSprite()
 
     let width = 0
     let height = 0
@@ -86,8 +89,8 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
     let running = false
     let elapsed = 0
     let lastTime = 0
-    let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let reduced = motionQuery.matches
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 }
 
     const fogFar: FogBlob[] = Array.from({ length: 7 }, () => ({
@@ -123,10 +126,7 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
       { x: 0.63, y: 0.73, phase: 4.2, speed: 0.34, radius: 11 },
     ]
 
-    let bgGradient: CanvasGradient | null = null
     let vignette: CanvasGradient | null = null
-    let topBeam: CanvasGradient | null = null
-    let sideBeam: CanvasGradient | null = null
 
     const wrap = (value: number) => ((value % 1) + 1) % 1
 
@@ -138,34 +138,20 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
       canvas.height = Math.round(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      bgGradient = ctx.createLinearGradient(0, 0, width * 0.35, height)
-      bgGradient.addColorStop(0, '#030911')
-      bgGradient.addColorStop(0.55, '#071526')
-      bgGradient.addColorStop(1, '#091e34')
-
-      topBeam = ctx.createLinearGradient(width * 0.1, -height * 0.15, width * 0.75, height)
-      topBeam.addColorStop(0, 'rgba(96,164,214,0.16)')
-      topBeam.addColorStop(0.42, 'rgba(60,120,168,0.05)')
-      topBeam.addColorStop(1, 'rgba(20,52,80,0)')
-
-      sideBeam = ctx.createRadialGradient(width * 1.02, -height * 0.08, 0, width * 1.02, -height * 0.08, Math.max(width, height) * 0.72)
-      sideBeam.addColorStop(0, 'rgba(120,190,240,0.12)')
-      sideBeam.addColorStop(0.5, 'rgba(72,132,184,0.04)')
-      sideBeam.addColorStop(1, 'rgba(20,52,80,0)')
-
+      // Soft corner falloff painted on the canvas; the heavy vignette is a CSS layer.
       vignette = ctx.createRadialGradient(
         width * 0.5,
-        height * 0.44,
-        Math.min(width, height) * 0.22,
+        height * 0.46,
+        Math.min(width, height) * 0.2,
         width * 0.5,
-        height * 0.44,
-        Math.max(width, height) * 0.78,
+        height * 0.46,
+        Math.max(width, height) * 0.72,
       )
       vignette.addColorStop(0, 'rgba(2,6,10,0)')
-      vignette.addColorStop(0.62, 'rgba(2,6,10,0.28)')
-      vignette.addColorStop(1, 'rgba(1,4,8,0.78)')
+      vignette.addColorStop(0.7, 'rgba(2,6,10,0.2)')
+      vignette.addColorStop(1, 'rgba(1,4,8,0.5)')
 
-      if (reduced) draw(0)
+      if (!fxEnabled || reduced) draw(0)
     }
 
     const drawFog = (blobs: FogBlob[], time: number, offsetX: number, offsetY: number) => {
@@ -177,17 +163,17 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
         const y = wrap(blob.y + swayY) * height + offsetY
         const size = blob.scale * base
         ctx.globalAlpha = blob.alpha * (0.82 + 0.18 * Math.sin(time * 0.22 + blob.phase))
-        ctx.drawImage(softGlow, x - size / 2, y - size / 2, size, size)
+        ctx.drawImage(glow, x - size / 2, y - size / 2, size, size)
       }
     }
 
     const drawCrimeNet = (time: number, offsetX: number, offsetY: number) => {
       ctx.save()
       ctx.translate(offsetX, offsetY)
-      ctx.globalAlpha = 0.05
+      ctx.globalAlpha = 0.045
       ctx.strokeStyle = 'rgba(126,192,238,1)'
       ctx.lineWidth = 1
-      const step = 84
+      const step = 92
       ctx.beginPath()
       for (let x = (width % step) / 2; x < width; x += step) {
         ctx.moveTo(x + 0.5, 0)
@@ -199,7 +185,7 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
       }
       ctx.stroke()
 
-      ctx.globalAlpha = 0.055
+      ctx.globalAlpha = 0.05
       ctx.strokeStyle = 'rgba(150,208,245,1)'
       ctx.beginPath()
       for (const point of [
@@ -217,7 +203,7 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
       }
       ctx.stroke()
 
-      ctx.globalAlpha = 0.07
+      ctx.globalAlpha = 0.06
       ctx.fillStyle = 'rgba(176,220,248,1)'
       ctx.font = '9px "Oswald Variable", "Arial Narrow", sans-serif'
       ctx.textBaseline = 'middle'
@@ -230,16 +216,16 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
         const pulse = 0.5 + 0.5 * Math.sin(time * beacon.speed + beacon.phase)
         const x = beacon.x * width + offsetX
         const y = beacon.y * height + offsetY
-        const glow = beacon.radius * (2.4 + pulse * 1.6)
-        ctx.globalAlpha = 0.025 + pulse * 0.085
-        ctx.drawImage(softGlow, x - glow, y - glow, glow * 2, glow * 2)
-        ctx.globalAlpha = 0.04 + pulse * 0.08
+        const size = beacon.radius * (2.4 + pulse * 1.6)
+        ctx.globalAlpha = 0.02 + pulse * 0.055
+        ctx.drawImage(glow, x - size, y - size, size * 2, size * 2)
+        ctx.globalAlpha = 0.03 + pulse * 0.06
         ctx.strokeStyle = 'rgba(168,220,252,1)'
         ctx.lineWidth = 1
         ctx.beginPath()
         ctx.arc(x, y, beacon.radius + pulse * 7, 0, Math.PI * 2)
         ctx.stroke()
-        ctx.globalAlpha = 0.06 + pulse * 0.06
+        ctx.globalAlpha = 0.05 + pulse * 0.05
         ctx.fillStyle = 'rgba(210,238,255,1)'
         ctx.beginPath()
         ctx.arc(x, y, 1.6, 0, Math.PI * 2)
@@ -257,7 +243,7 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
         if (mote.soft) {
           const size = mote.radius * 9
           ctx.globalAlpha = (0.022 + mote.z * 0.04) * flicker
-          ctx.drawImage(softGlow, x - size / 2, y - size / 2, size, size)
+          ctx.drawImage(glow, x - size / 2, y - size / 2, size, size)
         } else {
           ctx.globalAlpha = (0.1 + mote.z * 0.24) * flicker
           ctx.fillStyle = 'rgba(222,240,255,1)'
@@ -270,30 +256,15 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
 
     const draw = (time: number) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.globalCompositeOperation = 'source-over'
-      ctx.globalAlpha = 1
-      ctx.fillStyle = bgGradient ?? '#030911'
-      ctx.fillRect(0, 0, width, height)
-
-      // Cold diagonal spotlights, one per top corner.
-      ctx.globalCompositeOperation = 'lighter'
-      ctx.globalAlpha = 1
-      if (topBeam) {
-        ctx.fillStyle = topBeam
-        ctx.fillRect(0, 0, width, height)
-      }
-      if (sideBeam) {
-        ctx.fillStyle = sideBeam
-        ctx.fillRect(0, 0, width, height)
-      }
+      ctx.clearRect(0, 0, width, height)
       ctx.globalCompositeOperation = 'source-over'
 
       const farX = pointer.x * 4
       const farY = pointer.y * 3
-      const midX = pointer.x * 9
-      const midY = pointer.y * 7
-      const nearX = pointer.x * 16
-      const nearY = pointer.y * 12
+      const midX = pointer.x * 8
+      const midY = pointer.y * 6
+      const nearX = pointer.x * 15
+      const nearY = pointer.y * 11
 
       let shift = 0
       const pulse = pulseRef.current
@@ -307,14 +278,19 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
       }
 
       drawCrimeNet(time, farX + shift, farY)
-      drawFog(fogFar, time, farX * 0.7 + shift, farY * 0.7)
-      drawFog(fogNear, time * 0.82, midX + shift, midY)
+      drawFog(fogFar, time, farX * 0.7 + shift * 0.8, farY * 0.7)
+      drawFog(fogNear, time * 0.82, midX + shift * 0.9, midY)
       drawDust(time, nearX + shift, nearY)
 
       ctx.globalAlpha = 1
       if (vignette) {
         ctx.fillStyle = vignette
         ctx.fillRect(0, 0, width, height)
+      }
+
+      const map = mapRef.current
+      if (map) {
+        map.style.transform = `translate3d(${(midX + shift * 0.6).toFixed(2)}px, ${(midY * 0.8).toFixed(2)}px, 0) scale(1.045)`
       }
     }
 
@@ -334,15 +310,17 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
       cancelAnimationFrame(frameId)
     }
 
+    const active = () => fxEnabled && !reduced
+
     const start = () => {
-      if (running || reduced || document.hidden) return
+      if (running || !active() || document.hidden) return
       running = true
       lastTime = performance.now()
       frameId = requestAnimationFrame(frame)
     }
 
     const onPointerMove = (event: PointerEvent) => {
-      if (reduced) return
+      if (!active()) return
       pointer.targetX = (event.clientX / width) * 2 - 1
       pointer.targetY = (event.clientY / height) * 2 - 1
     }
@@ -359,11 +337,14 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
 
     const onMotionChange = () => {
       reduced = motionQuery.matches
-      if (reduced) {
+      if (active()) {
+        if (!running) resize()
+        start()
+      } else {
         stop()
         draw(0)
-      } else {
-        start()
+        const map = mapRef.current
+        if (map) map.style.transform = 'scale(1.045)'
       }
     }
 
@@ -373,8 +354,8 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
     document.addEventListener('pointerleave', onPointerLeave)
     document.addEventListener('visibilitychange', onVisibility)
     motionQuery.addEventListener('change', onMotionChange)
-    if (reduced) draw(0)
-    else start()
+    if (active()) start()
+    else draw(0)
 
     return () => {
       stop()
@@ -384,7 +365,14 @@ export function MenuBackdrop({ transitionKey, transitionDir = 1 }: MenuBackdropP
       document.removeEventListener('visibilitychange', onVisibility)
       motionQuery.removeEventListener('change', onMotionChange)
     }
-  }, [])
+  }, [fxEnabled])
 
-  return <canvas ref={canvasRef} className="menu-backdrop" aria-hidden="true" />
+  return (
+    <div className="menu-backdrop" aria-hidden="true">
+      <div className="menu-backdrop-map" ref={mapRef} />
+      <canvas className="menu-backdrop-canvas" ref={canvasRef} />
+      <div className="menu-backdrop-vignette" />
+      <div className="menu-backdrop-scanlines" />
+    </div>
+  )
 }
