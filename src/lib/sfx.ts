@@ -1,11 +1,21 @@
 /**
  * PAYDAY 2 UI sound playback.
  *
- * The cues are real samples lifted from the game's own `interface.bnk`
- * (Wwise bank packed inside `assets_10_0.crate`) and re-encoded to small OGG
+ * The cues are real PAYDAY 2 samples: in-bank Wwise media for hover/tab/error
+ * and streamed `.stream` WEMs for the skill-invest and item-buy events
+ * (`soundbanks/streamed/menu/<sourceID>` entries), re-encoded to small OGG
  * files in `public/assets/sfx/`. They are preloaded and decoded once the
  * AudioContext is unlocked by the first user gesture, then played through a
  * small voice pool so fast hovers/clicks never cut each other off.
+ *
+ * Event mapping (from pd2-lua `lib/managers/menu/`):
+ *   hover      -> highlight
+ *   tab        -> menu_enter
+ *   skillBasic -> menu_skill_investment      (sourceID 473854007)
+ *   skillAce   -> menu_skill_investment      (same event, game has no ace cue)
+ *   refund     -> menu_skill_investment      (refund_point uses the same event)
+ *   equip      -> item_buy                   (sourceID 717001668)
+ *   error      -> menu_error
  *
  * If a file cannot be fetched or decoded (offline build, blocked asset), the
  * matching cue falls back to a quiet procedural Web Audio approximation so the
@@ -41,10 +51,11 @@ const FILES: Record<SfxName, string> = {
 const GAINS: Record<SfxName, number> = {
   hover: 0.55,
   tab: 0.7,
-  skillBasic: 0.8,
-  skillAce: 0.85,
-  refund: 0.7,
-  equip: 0.75,
+  skillBasic: 0.45,
+  skillAce: 0.5,
+  refund: 0.45,
+  // The long streamed item_buy clip is hotter than the short UI ticks.
+  equip: 0.34,
   error: 0.6,
 }
 
