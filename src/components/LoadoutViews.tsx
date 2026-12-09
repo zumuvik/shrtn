@@ -349,12 +349,19 @@ export function EquipmentView({
   onChange: (patch: Partial<BuildState>) => void
 }) {
   const [hovered, setHovered] = useState<{ kind: 'equipment' | 'throwable'; id: string } | null>(null)
+  // Last item the player hovered or picked; the inspector keeps showing it after the cursor leaves.
+  const [inspected, setInspected] = useState<{ kind: 'equipment' | 'throwable'; id: string } | null>(null)
+  const previewItem = (kind: 'equipment' | 'throwable', id: string) => {
+    setHovered({ kind, id })
+    setInspected({ kind, id })
+  }
+
   const secondSlot = hasSecondSlot(state)
   const secondEnabled = secondSlot && Boolean(state.equipment2)
 
-  const shownKind = hovered?.kind ?? 'equipment'
-  const equipId = hovered?.kind === 'equipment' ? hovered.id : state.equipment
-  const throwId = hovered?.kind === 'throwable' ? hovered.id : state.throwable
+  const shownKind = inspected?.kind ?? 'equipment'
+  const equipId = inspected?.kind === 'equipment' ? inspected.id : state.equipment
+  const throwId = inspected?.kind === 'throwable' ? inspected.id : state.throwable
   const equipInfo = deployableStats(state, equipId, equipId === state.equipment2)
   const equipDef = equipInfo.def
   const equipName = lang === 'ru' ? equipDef.name.ru : equipDef.name.en
@@ -468,9 +475,9 @@ export function EquipmentView({
                       event.preventDefault()
                       assignSecondary(item.id)
                     }}
-                    onMouseEnter={() => setHovered({ kind: 'equipment', id: item.id })}
+                    onMouseEnter={() => previewItem('equipment', item.id)}
                     onMouseLeave={() => setHovered(null)}
-                    onFocus={() => setHovered({ kind: 'equipment', id: item.id })}
+                    onFocus={() => previewItem('equipment', item.id)}
                     onBlur={() => setHovered(null)}
                     aria-pressed={primary}
                     aria-disabled={locked}
@@ -524,9 +531,9 @@ export function EquipmentView({
                     type="button"
                     className={cx('equip-cell', 'throw-cell', selected && 'is-selected', active && 'is-active')}
                     onClick={() => onChange({ throwable: item.id })}
-                    onMouseEnter={() => setHovered({ kind: 'throwable', id: item.id })}
+                    onMouseEnter={() => previewItem('throwable', item.id)}
                     onMouseLeave={() => setHovered(null)}
-                    onFocus={() => setHovered({ kind: 'throwable', id: item.id })}
+                    onFocus={() => previewItem('throwable', item.id)}
                     onBlur={() => setHovered(null)}
                     aria-pressed={selected}
                     aria-label={name}
@@ -571,9 +578,9 @@ export function EquipmentView({
                       if (!locked) onChange({ throwable: item.id })
                     }}
                     onContextMenu={(event) => event.preventDefault()}
-                    onMouseEnter={() => setHovered({ kind: 'throwable', id: item.id })}
+                    onMouseEnter={() => previewItem('throwable', item.id)}
                     onMouseLeave={() => setHovered(null)}
-                    onFocus={() => setHovered({ kind: 'throwable', id: item.id })}
+                    onFocus={() => previewItem('throwable', item.id)}
                     onBlur={() => setHovered(null)}
                     aria-pressed={selected}
                     aria-disabled={locked}
