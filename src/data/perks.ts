@@ -617,7 +617,8 @@ export interface ThrowableDef {
   perk?: string
   kind: "throwable" | "gadget"
   capacity: number
-  reusable?: boolean
+  /** How spent units return: automatic regeneration or manual pickup. */
+  recovery?: "regen" | "pickup"
   damage?: number
   cooldown?: number
   splash?: number
@@ -760,6 +761,7 @@ export const THROWABLES: ThrowableDef[] = [
     image: "/assets/throwables/snowball.png",
     kind: "throwable",
     capacity: 6,
+    recovery: "regen",
     damage: 280,
     cooldown: 2,
     splash: 1,
@@ -774,6 +776,7 @@ export const THROWABLES: ThrowableDef[] = [
     image: "/assets/throwables/shuriken.png",
     kind: "throwable",
     capacity: 10,
+    recovery: "pickup",
     damage: 100,
     description: {
       en: "100 damage plus poison (25 over 6 s), silent; can be picked back up.",
@@ -786,6 +789,7 @@ export const THROWABLES: ThrowableDef[] = [
     image: "/assets/throwables/javelin.png",
     kind: "throwable",
     capacity: 3,
+    recovery: "pickup",
     damage: 3250,
     description: {
       en: "3250 damage; the spear sticks into surfaces and can be picked back up.",
@@ -798,6 +802,7 @@ export const THROWABLES: ThrowableDef[] = [
     image: "/assets/throwables/throwing_knife.png",
     kind: "throwable",
     capacity: 6,
+    recovery: "pickup",
     damage: 1100,
     description: {
       en: "1100 damage, silent; can be picked back up.",
@@ -810,6 +815,7 @@ export const THROWABLES: ThrowableDef[] = [
     image: "/assets/throwables/throwing_axe.png",
     kind: "throwable",
     capacity: 6,
+    recovery: "pickup",
     damage: 1100,
     description: {
       en: "1100 damage; same stats as the Throwing Knife.",
@@ -822,6 +828,7 @@ export const THROWABLES: ThrowableDef[] = [
     image: "/assets/throwables/ace_of_spades.png",
     kind: "throwable",
     capacity: 21,
+    recovery: "pickup",
     damage: 40,
     description: {
       en: "40 damage per card, 21 cards, no poison.",
@@ -836,7 +843,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "gadget",
     capacity: 2,
     cooldown: 100,
-    reusable: true,
     description: {
       en: "Hacker gadget: a smaller ECM with 2 charges and infinite uses. Disables pagers and electronics, and can feedback in loud.",
       ru: "Гаджет Хакера: уменьшенный РЭБ с 2 зарядами и бесконечным использованием. Отключает пейджеры и электронику, в шуме даёт обратную связь.",
@@ -850,7 +856,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "gadget",
     capacity: 1,
     cooldown: 10,
-    reusable: true,
     description: {
       en: "Stoic gadget: cancels the pending damage-over-time left by the deck (75% of hits over 12 s); a maxed deck converts 50% of it into health. 10 s cooldown.",
       ru: "Гаджет Стоика: снимает отложенный урон от перка (75% попаданий за 12 с); на прокачанной колоде 50% снятого урона идёт в здоровье. Перезарядка 10 с.",
@@ -864,7 +869,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "gadget",
     capacity: 1,
     cooldown: 40,
-    reusable: true,
     description: {
       en: "Leech gadget: heals 40%, disables armor for 6 s and splits health into 20% chunks that regenerate after 2 kills. You cannot go into bleedout while it lasts.",
       ru: "Гаджет Пиявки: лечит на 40%, отключает броню на 6 с и делит здоровье на куски по 20%, которые восстанавливаются за 2 убийства. Пока действует, вы не уходите в состояние «при смерти».",
@@ -878,7 +882,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "gadget",
     capacity: 1,
     cooldown: 30,
-    reusable: true,
     description: {
       en: "Kingpin gadget: for 6 s every 4 damage taken restores 3 HP (4 HP below 50% health). Regenerates in 30 s.",
       ru: "Гаджет Вора в законе: 6 с каждые 4 полученного урона восстанавливают 3 HP (4 HP при здоровье ниже 50%). Восстанавливается за 30 с.",
@@ -892,7 +895,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "gadget",
     capacity: 1,
     cooldown: 60,
-    reusable: true,
     description: {
       en: "Sicario gadget: a smoke cloud where the crew dodges 50% of bullets and enemies lose 50% accuracy. 60 s cooldown, shortened by kills.",
       ru: "Гаджет Сикарио: дымовая завеса, в которой команда уклоняется от 50% пуль, а точность врагов падает на 50%. Перезарядка 60 с, убийства её ускоряют.",
@@ -906,7 +908,6 @@ export const THROWABLES: ThrowableDef[] = [
     kind: "gadget",
     capacity: 1,
     cooldown: 60,
-    reusable: true,
     description: {
       en: "Tag Team gadget: links you with an ally within 18 m for 12 s — kills by either of you heal both. 60 s cooldown.",
       ru: "Гаджет Убойного тандема: на 12 с связывает вас с союзником в радиусе 18 м — убийства любого из вас лечат обоих. Перезарядка 60 с.",

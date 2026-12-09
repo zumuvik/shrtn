@@ -1,5 +1,7 @@
 node_modules/
 dist/
+bin/
 server/bin/
+server/pd2skilllab
 *.log
 .DS_Store

@@ -37,8 +37,12 @@ func newID() string {
 
 func trimMax(s string, max int) string {
 	s = strings.TrimSpace(s)
-	if len(s) > max {
-		s = s[:max]
+	if max <= 0 {
+		return ""
+	}
+	runes := []rune(s)
+	if len(runes) > max {
+		s = string(runes[:max])
 	}
 	return s
 }

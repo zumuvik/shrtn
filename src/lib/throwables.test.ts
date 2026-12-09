@@ -23,6 +23,28 @@ describe('throwable cooldowns', () => {
     expect(THROWABLES.find((t) => t.id === 'snowball')?.cooldown).toBe(2)
   })
 
+  it('distinguishes auto-regeneration from manual pickup', () => {
+    const snowball = THROWABLES.find((t) => t.id === 'snowball')
+    expect(snowball?.recovery).toBe('regen')
+
+    for (const id of ['shuriken', 'javelin', 'throwing-knife', 'throwing-axe', 'ace-of-spades']) {
+      expect(THROWABLES.find((t) => t.id === id)?.recovery, id).toBe('pickup')
+    }
+
+    const plain = THROWABLES.filter(
+      (t) =>
+        t.kind === 'throwable' &&
+        t.id !== 'snowball' &&
+        !['shuriken', 'javelin', 'throwing-knife', 'throwing-axe', 'ace-of-spades'].includes(t.id),
+    )
+    for (const throwable of plain) {
+      expect(throwable.recovery, throwable.id).toBeUndefined()
+    }
+    for (const gadget of THROWABLES.filter((t) => t.kind === 'gadget')) {
+      expect(gadget.recovery, gadget.id).toBeUndefined()
+    }
+  })
+
   it('uses exact Lua base_cooldown values for perk gadgets', () => {
     for (const [id, cooldown] of Object.entries(gadgetCooldowns)) {
       const gadget = THROWABLES.find((t) => t.id === id)

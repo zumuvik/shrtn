@@ -689,7 +689,13 @@ export function EquipmentView({
                     <dt>{tx(lang, 'Заряды', 'Charges')}</dt>
                     <dd>
                       {throwable.capacity}
-                      {throwable.reusable ? tx(lang, ' · восстанавливаются', ' · recharging') : ''}
+                      {throwable.recovery === 'regen' &&
+                        tx(
+                          lang,
+                          ` · +1 каждые ${throwable.cooldown} с`,
+                          ` · +1 every ${throwable.cooldown} s`,
+                        )}
+                      {throwable.recovery === 'pickup' && tx(lang, ' · подбираются', ' · retrievable')}
                     </dd>
                   </div>
                   {throwable.damage !== undefined && (
