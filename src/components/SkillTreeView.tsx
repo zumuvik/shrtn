@@ -133,6 +133,21 @@ function SubtreeColumn({
   )
 }
 
+function statValueNodes(value: string) {
+  return value
+    .split(/(\+\d+(?:\.\d+)?%)/)
+    .filter((part) => part !== '')
+    .map((part, index) =>
+      /^\+\d+(?:\.\d+)?%$/.test(part) ? (
+        <em key={index} className="stat-bonus">
+          {part}
+        </em>
+      ) : (
+        <span key={index}>{part}</span>
+      ),
+    )
+}
+
 export function StatsSummary({ stats, lang }: { stats: Stats; lang: Lang }) {
   const rows: Array<[string, string]> = [
     [tx(lang, 'Здоровье', 'Health'), `${stats.hp}`],
@@ -169,7 +184,7 @@ export function StatsSummary({ stats, lang }: { stats: Stats; lang: Lang }) {
         {rows.map(([label, value]) => (
           <div key={label} className="stat-row">
             <dt>{label}</dt>
-            <dd>{value}</dd>
+            <dd>{statValueNodes(value)}</dd>
           </div>
         ))}
       </dl>

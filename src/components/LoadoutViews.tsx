@@ -75,9 +75,6 @@ export function PerksView({
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
-          <span className="perks-count">
-            {decks.length} / {PERKS.length}
-          </span>
         </div>
 
         <div className="perks-scroll" data-scroll-blur>
@@ -94,9 +91,6 @@ export function PerksView({
               >
                 <div className="perk-row-head">
                   <span className="perk-row-name">{lang === 'ru' ? p.name.ru : p.name.en}</span>
-                  {active && (
-                    <span className="perk-row-badge">{tx(lang, 'АКТИВЕН', 'ACTIVE')}</span>
-                  )}
                   {active && (
                     <span className="perk-row-count">{state.perkCards} / 9</span>
                   )}
@@ -133,9 +127,6 @@ export function PerksView({
                         aria-pressed={unlocked}
                       >
                         <PerkCardIcon deckId={p.id} tier={card.tier} />
-                        <span className="perk-play-card-num">
-                          {String(card.tier).padStart(2, '0')}
-                        </span>
                       </button>
                     )
                   })}

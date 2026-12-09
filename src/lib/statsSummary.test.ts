@@ -13,27 +13,30 @@ const render = (skills: BuildState['skills'], lang: Lang) =>
     }),
   )
 
+/** Visible text of the rendered markup, ignoring the bonus highlight spans. */
+const text = (html: string) => html.replace(/<[^>]+>/g, '')
+
 describe('Berserker live stat', () => {
   it('shows a dash when Berserker is not taken', () => {
     const html = render({}, 'ru')
-    expect(html).not.toContain('+245%')
+    expect(text(html)).not.toContain('+245%')
   })
 
   it('shows only the melee bonus for basic Berserker', () => {
     const ru = render({ berserker: 1 }, 'ru')
-    expect(ru).toContain('+245% ближ.')
-    expect(ru).not.toContain('огн.')
+    expect(text(ru)).toContain('+245% ближ.')
+    expect(text(ru)).not.toContain('огн.')
 
     const en = render({ berserker: 1 }, 'en')
-    expect(en).toContain('+245% melee')
-    expect(en).not.toContain('gun')
+    expect(text(en)).toContain('+245% melee')
+    expect(text(en)).not.toContain('gun')
   })
 
   it('shows both bonuses for aced Berserker', () => {
     const ru = render({ berserker: 2 }, 'ru')
-    expect(ru).toContain('огн. +98% · ближ. +245%')
+    expect(text(ru)).toContain('огн. +98% · ближ. +245%')
 
     const en = render({ berserker: 2 }, 'en')
-    expect(en).toContain('+98% gun · +245% melee')
+    expect(text(en)).toContain('+98% gun · +245% melee')
   })
 })
