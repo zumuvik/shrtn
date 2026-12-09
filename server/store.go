@@ -18,6 +18,7 @@ type BuildState struct {
 	Equipment  string         `json:"equipment"`
 	Equipment2 string         `json:"equipment2"`
 	Throwable  string         `json:"throwable"`
+	MeleeID    string         `json:"meleeId,omitempty"`
 	Detection  int            `json:"detection"`
 	HPPercent  int            `json:"hpPercent"`
 	Infamy     bool           `json:"infamy"`

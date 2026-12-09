@@ -10,6 +10,7 @@ import {
   type Tier,
 } from '../data/skills'
 import { ARMOR_BY_ID, EQUIPMENT_BY_ID, PERK_GADGET, THROWABLE_BY_ID } from '../data/perks'
+import { DEFAULT_MELEE_ID, MELEE_BY_ID } from '../data/melee'
 import { clamp, EMPTY_BUILD, MAX_POINTS, type BuildState, type SkillLevel } from './types'
 
 export const getLevel = (state: BuildState, id: string): SkillLevel => state.skills[id] ?? 0
@@ -177,6 +178,9 @@ export function validateBuild(state: BuildState): BuildIssue[] {
 /** Keep cross-tree loadout rules in sync (ICTV lock, perk gadget). */
 export function normalizeLoadout(state: BuildState): BuildState {
   let next = state
+  if (!MELEE_BY_ID[next.meleeId]) {
+    next = { ...next, meleeId: DEFAULT_MELEE_ID }
+  }
   const gadget = PERK_GADGET[next.perk]
   if (gadget && next.throwable !== gadget) next = { ...next, throwable: gadget }
   else if (!gadget && THROWABLE_BY_ID[next.throwable]?.perk) {
@@ -279,6 +283,7 @@ export function sanitizeBuild(input: Partial<BuildState> | null | undefined): Bu
     equipment: typeof input.equipment === 'string' ? input.equipment : base.equipment,
     equipment2: typeof input.equipment2 === 'string' ? input.equipment2 : base.equipment2,
     throwable: typeof input.throwable === 'string' ? input.throwable : base.throwable,
+    meleeId: typeof input.meleeId === 'string' ? input.meleeId : base.meleeId,
     detection: clamp(Math.round(input.detection ?? base.detection), 3, 75),
     hpPercent: clamp(Math.round(input.hpPercent ?? base.hpPercent), 0, 100),
     infamy: Boolean(input.infamy),

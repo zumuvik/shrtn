@@ -55,6 +55,7 @@ func TestFrontendPublishPayloadDecodes(t *testing.T) {
 			"equipment":"doctor-bag",
 			"equipment2":"ammo-bag",
 			"throwable":"frag",
+			"meleeId":"cqc",
 			"detection":3,
 			"hpPercent":100,
 			"infamy":false,
@@ -72,9 +73,29 @@ func TestFrontendPublishPayloadDecodes(t *testing.T) {
 	if in.Build.Equipment2 != "ammo-bag" || in.Build.PerkCards != 9 {
 		t.Fatalf("new fields lost: %+v", in.Build)
 	}
+	if in.Build.MeleeID != "cqc" {
+		t.Fatalf("meleeId lost: %+v", in.Build)
+	}
 
 	out := sanitizeBuild(in.Build)
-	if out.Equipment2 != "ammo-bag" || out.PerkCards != 9 {
+	if out.Equipment2 != "ammo-bag" || out.PerkCards != 9 || out.MeleeID != "cqc" {
 		t.Fatalf("sanitizeBuild dropped new fields: %+v", out)
+	}
+}
+
+// Older builds.json records have no meleeId; saving them must not fail and the
+// API normalizes the empty value to the default melee weapon.
+func TestSanitizeBuildDefaultsMelee(t *testing.T) {
+	out := sanitizeBuild(BuildState{Perk: "rogue", Armor: "suit"})
+	if out.MeleeID != "weapon" {
+		t.Fatalf("melee default = %q, want weapon", out.MeleeID)
+	}
+	out = sanitizeBuild(BuildState{MeleeID: "  "})
+	if out.MeleeID != "weapon" {
+		t.Fatalf("blank melee = %q, want weapon", out.MeleeID)
+	}
+	out = sanitizeBuild(BuildState{MeleeID: "cqc"})
+	if out.MeleeID != "cqc" {
+		t.Fatalf("valid melee = %q, want cqc", out.MeleeID)
 	}
 }

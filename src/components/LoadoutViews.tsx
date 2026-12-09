@@ -1,9 +1,19 @@
 import { useMemo, useState } from 'react'
 import { ARMORS, EQUIPMENT, PERK_BY_ID, PERKS, THROWABLES, THROWABLE_BY_ID, type PerkDef } from '../data/perks'
+import { MELEE_BY_ID, MELEE_WEAPONS } from '../data/melee'
 import { getLevel } from '../lib/build'
 import { playSfx } from '../lib/sfx'
 import { deployableImage, deployableStats, equipmentLocked, hasSecondSlot } from '../lib/equipment'
-import { armorBreakdown, type ArmorStatKey, type Stats } from '../lib/stats'
+import {
+  armorBreakdown,
+  meleeBreakdown,
+  totalConcealment,
+  type ArmorStatKey,
+  type MeleeStatKey,
+  type MeleeStatRow,
+  type MeleeStatValue,
+  type Stats,
+} from '../lib/stats'
 import type { BuildState, Lang } from '../lib/types'
 import { PerkCardIcon } from './PerkCardIcon'
 import { StatsSummary } from './SkillTreeView'
@@ -347,6 +357,301 @@ export function ArmorView({
               )}
             </p>
           )}
+        </aside>
+      </div>
+    </div>
+  )
+}
+
+const MELEE_STAT_LABELS: Record<MeleeStatKey, [string, string]> = {
+  damage: ['Урон', 'Damage'],
+  knockdown: ['Нокдаун', 'Knockdown'],
+  charge: ['Замах', 'Swing'],
+  range: ['Дистанция', 'Range'],
+  concealment: ['Скрытность', 'Concealment'],
+}
+
+const MELEE_EFFECT_SHORT: Record<'poison' | 'tase', [string, string]> = {
+  poison: ['ЯД', 'PSN'],
+  tase: ['ШОК', 'SHK'],
+}
+
+const MELEE_EFFECT_FULL: Record<'poison' | 'tase', [string, string]> = {
+  poison: ['Яд', 'Poison'],
+  tase: ['Электрошок', 'Shock'],
+}
+
+/** `30 (80)` for ranged stats, a single value when min == max. */
+function formatMeleeSpan(value: MeleeStatValue, row: MeleeStatRow, signed = false): string {
+  const one = (n: number) => formatStatValue(n, row.digits, row.suffix ?? '', signed)
+  if (!row.pair) return one(value.min)
+  if (value.min === value.max) return one(value.min)
+  return `${one(value.min)} (${one(value.max)})`
+}
+
+type MeleeFilter = 'all' | 'concealed' | 'effect' | 'damage'
+type MeleeSort = 'default' | 'damage' | 'concealment' | 'range' | 'swing'
+
+export function MeleeView({
+  state,
+  lang,
+  stats,
+  onChange,
+}: {
+  state: BuildState
+  lang: Lang
+  stats: Stats
+  onChange: (meleeId: string) => void
+}) {
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<MeleeFilter>('all')
+  const [sort, setSort] = useState<MeleeSort>('default')
+  const [hovered, setHovered] = useState<string | null>(null)
+
+  const shownId = hovered ?? state.meleeId
+  const shown = MELEE_BY_ID[shownId] ?? MELEE_BY_ID.weapon
+  const breakdown = useMemo(() => meleeBreakdown(state, shown), [state, shown])
+  const totalConc = totalConcealment(state)
+  const isSelected = shown.id === state.meleeId
+  const shownName = lang === 'ru' ? shown.name.ru : shown.name.en
+  const altName = lang === 'ru' ? shown.name.en : shown.name.ru
+
+  const items = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    const list = MELEE_WEAPONS.filter((w) => {
+      if (
+        q &&
+        !w.name.ru.toLowerCase().includes(q) &&
+        !w.name.en.toLowerCase().includes(q)
+      ) {
+        return false
+      }
+      if (filter === 'concealed') return w.concealment >= 30
+      if (filter === 'effect') return w.effect === 'poison' || w.effect === 'tase'
+      if (filter === 'damage') return w.damage.max >= 200
+      return true
+    })
+    const sorted = [...list]
+    if (sort === 'damage') sorted.sort((a, b) => b.damage.max - a.damage.max)
+    else if (sort === 'concealment') sorted.sort((a, b) => b.concealment - a.concealment)
+    else if (sort === 'range') sorted.sort((a, b) => b.range - a.range)
+    else if (sort === 'swing') sorted.sort((a, b) => a.chargeTime - b.chargeTime)
+    return sorted
+  }, [query, filter, sort])
+
+  const filters: Array<[MeleeFilter, string, string]> = [
+    ['all', 'Все', 'All'],
+    ['concealed', 'Скрытность 30+', 'Concealment 30+'],
+    ['effect', 'Яд и шок', 'Poison & shock'],
+    ['damage', 'Высокий урон', 'High damage'],
+  ]
+
+  const sorts: Array<[MeleeSort, string, string]> = [
+    ['default', 'По умолчанию', 'Default'],
+    ['damage', 'По урону', 'Damage'],
+    ['concealment', 'По скрытности', 'Concealment'],
+    ['range', 'По дистанции', 'Range'],
+    ['swing', 'По замаху', 'Swing speed'],
+  ]
+
+  const activeBonuses: string[] = []
+  if (breakdown.bonuses.pumpingIron > 0) activeBonuses.push(tx(lang, 'Качалка', 'Pumping Iron'))
+  if (breakdown.bonuses.berserker > 0)
+    activeBonuses.push(
+      tx(
+        lang,
+        `Берсерк +${Math.round(breakdown.bonuses.berserker * 100)}%`,
+        `Berserker +${Math.round(breakdown.bonuses.berserker * 100)}%`,
+      ),
+    )
+  if (breakdown.bonuses.martialArts > 0)
+    activeBonuses.push(tx(lang, 'Боевые искусства ПРО', 'Martial Arts Aced'))
+  if (breakdown.bonuses.innerPockets > 0)
+    activeBonuses.push(tx(lang, 'Скрытый карман', 'Inner Pockets'))
+  if (breakdown.bonuses.bloodthirst) activeBonuses.push(tx(lang, 'Кровожадность', 'Bloodthirst'))
+
+  return (
+    <div className="loadout">
+      <div className="loadout-head">
+        <h2 className="loadout-title">{tx(lang, 'Ближний бой', 'Melee')}</h2>
+        <span className="loadout-hint">
+          {tx(lang, 'Оружие ближнего боя · урон · скрытность', 'Melee weapons · damage · concealment')}
+        </span>
+      </div>
+
+      <div className="armor-layout melee-layout">
+        <div className="armor-grid-panel melee-grid-panel">
+          <div className="melee-toolbar">
+            <label className="melee-search">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="M10.5 10.5L14 14" />
+              </svg>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={tx(lang, 'Поиск оружия…', 'Search weapons…')}
+                aria-label={tx(lang, 'Поиск оружия', 'Search weapons')}
+              />
+            </label>
+            <span className="melee-count">
+              {items.length} / {MELEE_WEAPONS.length}
+            </span>
+          </div>
+
+          <div className="melee-filters" role="group" aria-label={tx(lang, 'Фильтры', 'Filters')}>
+            {filters.map(([id, ru, en]) => (
+              <button
+                key={id}
+                type="button"
+                className={cx('melee-chip', filter === id && 'is-active')}
+                onClick={() => {
+                  playSfx('hover')
+                  setFilter(id)
+                }}
+                aria-pressed={filter === id}
+              >
+                {tx(lang, ru, en)}
+              </button>
+            ))}
+            <label className="melee-sort">
+              <span>{tx(lang, 'Сортировка', 'Sort')}</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value as MeleeSort)}>
+                {sorts.map(([id, ru, en]) => (
+                  <option key={id} value={id}>
+                    {tx(lang, ru, en)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="melee-scroll" data-scroll-blur>
+            {items.length === 0 ? (
+              <p className="melee-empty">
+                {tx(lang, 'Ничего не найдено. Меняй фильтры.', 'Nothing found. Change the filters.')}
+              </p>
+            ) : (
+              <div className="melee-grid">
+                {items.map((w) => {
+                  const selected = w.id === state.meleeId
+                  const active = w.id === shown.id
+                  const name = lang === 'ru' ? w.name.ru : w.name.en
+                  return (
+                    <button
+                      key={w.id}
+                      type="button"
+                      className={cx('melee-cell', selected && 'is-selected', active && !selected && 'is-active')}
+                      onClick={() => {
+                        playSfx('equip')
+                        onChange(w.id)
+                      }}
+                      onMouseEnter={() => {
+                        playSfx('hover')
+                        setHovered(w.id)
+                      }}
+                      onMouseLeave={() => setHovered(null)}
+                      onFocus={() => setHovered(w.id)}
+                      onBlur={() => setHovered(null)}
+                      aria-pressed={selected}
+                      aria-label={name}
+                    >
+                      <span className="melee-cell-art">
+                        <img src={w.image} alt={name} loading="lazy" draggable={false} />
+                        {w.effect && (
+                          <span className={cx('melee-badge', w.effect === 'poison' ? 'is-poison' : 'is-tase')}>
+                            {tx(lang, MELEE_EFFECT_SHORT[w.effect][0], MELEE_EFFECT_SHORT[w.effect][1])}
+                          </span>
+                        )}
+                      </span>
+                      <span className="melee-cell-name">{name}</span>
+                      <span className="melee-cell-conceal">
+                        {tx(lang, 'Скрытность', 'Concealment')} {w.concealment}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <aside className="armor-inspector melee-inspector">
+          <div className="melee-insp-icon">
+            <img src={shown.image} alt={shownName} loading="lazy" draggable={false} />
+          </div>
+
+          <div className="armor-insp-head">
+            <span className="armor-insp-kicker">{tx(lang, 'Инспектор ближнего боя', 'Melee inspector')}</span>
+            <h2>{shownName}</h2>
+            <p className="armor-insp-alt">{altName}</p>
+            <div className="melee-insp-tags">
+              <span className="armor-status is-available">
+                {shown.free ? tx(lang, 'Бесплатно', 'Free') : shown.dlc ? 'DLC' : tx(lang, 'Бесплатно', 'Free')}
+              </span>
+              {shown.effect && (
+                <span className={cx('melee-effect', shown.effect === 'poison' ? 'is-poison' : 'is-tase')}>
+                  {tx(lang, MELEE_EFFECT_FULL[shown.effect][0], MELEE_EFFECT_FULL[shown.effect][1])}
+                </span>
+              )}
+              <span className={cx('armor-status', isSelected ? 'is-selected' : 'is-available')}>
+                {isSelected ? tx(lang, 'Выбрано', 'Equipped') : tx(lang, 'Доступно', 'Available')}
+              </span>
+            </div>
+          </div>
+
+          <div className="armor-stats" role="table" aria-label={tx(lang, 'Характеристики', 'Statistics')}>
+            <div className="armor-stat-head" role="row">
+              <span role="columnheader" />
+              <span role="columnheader">{tx(lang, 'Всего', 'Total')}</span>
+              <span role="columnheader">{tx(lang, 'Станд.', 'Base')}</span>
+              <span role="columnheader">{tx(lang, 'Нав.', 'Bonus')}</span>
+            </div>
+            {breakdown.rows.map((row) => {
+              const [ru, en] = MELEE_STAT_LABELS[row.key]
+              const hasBonus = row.bonus.min !== 0 || row.bonus.max !== 0
+              return (
+                <div className="armor-stat-row" role="row" key={row.key}>
+                  <span className="armor-stat-label" role="cell">
+                    {tx(lang, ru, en)}
+                  </span>
+                  <span className="armor-stat-total" role="cell">
+                    {formatMeleeSpan(row.total, row)}
+                  </span>
+                  <span className="armor-stat-base" role="cell">
+                    {formatMeleeSpan(row.base, row)}
+                  </span>
+                  <span className={cx('armor-stat-bonus', hasBonus ? 'is-pos' : 'is-zero')} role="cell">
+                    {hasBonus ? formatMeleeSpan(row.bonus, row, true) : '—'}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+
+          {activeBonuses.length > 0 && (
+            <div className="melee-bonuses">
+              {activeBonuses.map((b) => (
+                <span key={b} className="melee-bonus-chip">
+                  {b}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="melee-live">
+            <div className="melee-live-row">
+              <span>{tx(lang, 'Скрытность билда', 'Build concealment')}</span>
+              <b>{totalConc}</b>
+            </div>
+            <div className="melee-live-row">
+              <span>{tx(lang, 'Риск обнаружения', 'Detection risk')}</span>
+              <b>{stats.detection}</b>
+            </div>
+          </div>
+
+          <StatsSummary stats={stats} lang={lang} />
         </aside>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { ARMOR_BY_ID, PERK_BY_ID, type ArmorDef, type PerkDef } from '../data/perks'
 import { perkStatsAt } from '../data/perkCardStats'
+import { DEFAULT_MELEE_ID, MELEE_BY_ID, type MeleeWeapon } from '../data/melee'
 import { getLevel } from './build'
 import { clamp, type BuildState } from './types'
 
@@ -57,11 +58,13 @@ export interface Stats {
 }
 
 /**
- * Concealment of a typical loud weapon set (primary + secondary + melee).
- * The in-game scale starts at 119 (risk 3), so this baseline together with the
- * Two-Piece Suit (30) lands on 122 and a Lightweight Ballistic Vest on 118.
+ * Concealment of the primary + secondary pair. Melee concealment is added on
+ * top, matching `blackmarketmanager:_get_concealment`.
  */
-export const WEAPON_SET_CONCEALMENT = 92
+export const PRIMARY_SECONDARY_CONCEALMENT = 62
+
+/** `#tweak_data.weapon.stats.concealment`: the game clamps total concealment here. */
+const MAX_CONCEALMENT = 119
 
 /** Concealment → detection risk anchors from the in-game table (descending risk). */
 const DETECTION_ANCHORS: Array<[concealment: number, risk: number]> = [
@@ -75,13 +78,28 @@ const DETECTION_ANCHORS: Array<[concealment: number, risk: number]> = [
   [119, 3],
 ]
 
-/** Total concealment: weapon set + armor + Inner Pockets / Blending In. */
+/** Selected melee weapon, falling back to the default for stale builds. */
+export function meleeWeapon(state: BuildState): MeleeWeapon {
+  return MELEE_BY_ID[state.meleeId] ?? MELEE_BY_ID[DEFAULT_MELEE_ID]
+}
+
+/** Melee concealment plus Inner Pockets basic (+2), as in `_get_melee_weapon_stats`. */
+export function meleeConcealment(state: BuildState): number {
+  const pockets = getLevel(state, 'inner-pockets') >= 1 ? 2 : 0
+  return meleeWeapon(state).concealment + pockets
+}
+
+/** Total concealment: weapon set + melee + armor + Inner Pockets / Blending In. */
 export function totalConcealment(state: BuildState): number {
   const armor = ARMOR_BY_ID[state.armor] ?? ARMOR_BY_ID.suit
   const innerPocketsAced = getLevel(state, 'inner-pockets') === 2
   const concealBonus =
     (state.perkCards >= 4 ? 1 : 0) + (armor.id !== 'suit' && innerPocketsAced ? 4 : 0)
-  return WEAPON_SET_CONCEALMENT + armor.concealment + concealBonus
+  return clamp(
+    PRIMARY_SECONDARY_CONCEALMENT + meleeConcealment(state) + armor.concealment + concealBonus,
+    1,
+    MAX_CONCEALMENT,
+  )
 }
 
 /** Interpolates the in-game concealment table; range 3 (suit) – 75 (loud gear). */
@@ -354,3 +372,127 @@ export function armorBreakdown(state: BuildState, armor: ArmorDef): ArmorBreakdo
     rows,
   }
 }
+
+export type MeleeStatKey = 'damage' | 'knockdown' | 'charge' | 'range' | 'concealment'
+
+export interface MeleeStatValue {
+  min: number
+  max: number
+}
+
+export interface MeleeStatRow {
+  key: MeleeStatKey
+  base: MeleeStatValue
+  bonus: MeleeStatValue
+  total: MeleeStatValue
+  /** true renders as `min (max)`, false as a single value. */
+  pair: boolean
+  digits: number
+  suffix?: string
+}
+
+export interface MeleeBonuses {
+  /** Pumping Iron damage bonus as a fraction (0 or 1). */
+  pumpingIron: number
+  /** Berserker melee bonus as a fraction (0..2.5). */
+  berserker: number
+  /** Martial Arts aced knockdown multiplier bonus (0 or 0.5). */
+  martialArts: number
+  /** Inner Pockets basic concealment bonus. */
+  innerPockets: number
+  bloodthirst: boolean
+}
+
+export interface MeleeBreakdown {
+  weapon: MeleeWeapon
+  rows: MeleeStatRow[]
+  bonuses: MeleeBonuses
+}
+
+const span = (min: number, max: number, multiplier = 1): MeleeStatValue => ({
+  min: Math.round(min * multiplier),
+  max: Math.round(max * multiplier),
+})
+
+const spanDiff = (total: MeleeStatValue, base: MeleeStatValue): MeleeStatValue => ({
+  min: total.min - base.min,
+  max: total.max - base.max,
+})
+
+/**
+ * Melee inspector rows modelled on `BlackMarketGui:_get_melee_weapon_stats`.
+ * Damage is multiplied by Pumping Iron (max of the non-special/special
+ * multipliers, like the game) and by Berserker at the current HP. Knockdown
+ * rides the same damage multipliers and Martial Arts aced (×1.5).
+ */
+export function meleeBreakdown(state: BuildState, weapon = meleeWeapon(state)): MeleeBreakdown {
+  const pumpingIron = getLevel(state, 'pumping-iron') >= 1 ? 1 : 0
+  const berserkerLevel = getLevel(state, 'berserker')
+  const berserker =
+    berserkerLevel >= 1 ? (Math.max(0, 50 - state.hpPercent) / 50) * 2.5 : 0
+  const martialArts = getLevel(state, 'martial-arts') === 2 ? 0.5 : 0
+  const innerPockets = getLevel(state, 'inner-pockets') >= 1 ? 2 : 0
+  const bloodthirst = getLevel(state, 'bloodthirst') >= 1
+
+  const damageMultiplier = (1 + pumpingIron) * (1 + berserker)
+  const knockdownMultiplier = damageMultiplier * (1 + martialArts)
+
+  const damageBase = span(weapon.damage.min, weapon.damage.max)
+  const damageTotal = span(weapon.damage.min, weapon.damage.max, damageMultiplier)
+  const knockdownBase = span(weapon.knockdown.min, weapon.knockdown.max)
+  const knockdownTotal = span(weapon.knockdown.min, weapon.knockdown.max, knockdownMultiplier)
+  const charge = weapon.chargeTime
+  const concealBase = { min: weapon.concealment, max: weapon.concealment }
+  const concealTotal = { min: concealBase.min + innerPockets, max: concealBase.max + innerPockets }
+
+  const rows: MeleeStatRow[] = [
+    {
+      key: 'damage',
+      base: damageBase,
+      bonus: spanDiff(damageTotal, damageBase),
+      total: damageTotal,
+      pair: true,
+      digits: 0,
+    },
+    {
+      key: 'knockdown',
+      base: knockdownBase,
+      bonus: spanDiff(knockdownTotal, knockdownBase),
+      total: knockdownTotal,
+      pair: true,
+      digits: 0,
+    },
+    {
+      key: 'charge',
+      base: { min: charge, max: charge },
+      bonus: { min: 0, max: 0 },
+      total: { min: charge, max: charge },
+      pair: false,
+      digits: charge % 1 === 0 ? 0 : 1,
+      suffix: 's',
+    },
+    {
+      key: 'range',
+      base: { min: weapon.range, max: weapon.range },
+      bonus: { min: 0, max: 0 },
+      total: { min: weapon.range, max: weapon.range },
+      pair: false,
+      digits: 0,
+    },
+    {
+      key: 'concealment',
+      base: concealBase,
+      bonus: { min: innerPockets, max: innerPockets },
+      total: concealTotal,
+      pair: false,
+      digits: 0,
+    },
+  ]
+
+  return {
+    weapon,
+    rows,
+    bonuses: { pumpingIron, berserker, martialArts, innerPockets, bloodthirst },
+  }
+}
+

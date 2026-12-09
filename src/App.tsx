@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BuildsView } from './components/BuildsView'
 import { MenuBackdrop } from './components/MenuBackdrop'
-import { ArmorView, EquipmentView, PerksView } from './components/LoadoutViews'
+import { ArmorView, EquipmentView, MeleeView, PerksView } from './components/LoadoutViews'
 import { PublishDialog } from './components/PublishDialog'
 import { ShareView } from './components/ShareView'
 import { SkillTreeView } from './components/SkillTreeView'
@@ -28,7 +28,7 @@ import { useDirectionalBlur } from './lib/useDirectionalBlur'
 import type { BuildState, Lang, SkillLevel } from './lib/types'
 import { EMPTY_BUILD } from './lib/types'
 
-type Tab = 'skills' | 'perks' | 'armor' | 'equipment' | 'builds' | 'share'
+type Tab = 'skills' | 'perks' | 'armor' | 'equipment' | 'melee' | 'builds' | 'share'
 
 const LANG_KEY = 'pd2.skilllab.lang'
 const FX_KEY = 'pd2.skilllab.fx'
@@ -38,6 +38,7 @@ const TABS: Array<[Tab, string, string]> = [
   ['perks', 'Перки', 'Perks'],
   ['armor', 'Броня', 'Armor'],
   ['equipment', 'Снаряжение', 'Equipment'],
+  ['melee', 'Ближний бой', 'Melee'],
   ['builds', 'Билды', 'Builds'],
   ['share', 'Поделиться', 'Share'],
 ]
@@ -394,6 +395,15 @@ export default function App() {
             lang={lang}
             stats={stats}
             onChange={(patch) => setBuild((prev) => normalizeLoadout({ ...prev, ...patch }))}
+          />
+        )}
+
+        {tab === 'melee' && (
+          <MeleeView
+            state={build}
+            lang={lang}
+            stats={stats}
+            onChange={(meleeId) => setBuild((prev) => normalizeLoadout({ ...prev, meleeId }))}
           />
         )}
 

@@ -1,5 +1,6 @@
 import { ALL_SKILL_IDS } from './build'
 import { ARMORS, PERKS, THROWABLES } from '../data/perks'
+import { DEFAULT_MELEE_ID, MELEE_WEAPONS } from '../data/melee'
 import { clamp, EMPTY_BUILD, type BuildState, type SkillLevel } from './types'
 
 const VERSION = 1
@@ -21,6 +22,8 @@ const EQUIPMENT_INDEX = [
   'spy-camera',
 ]
 const THROWABLE_INDEX = THROWABLES.map((t) => t.id)
+// Frozen codec order: never reorder, or previously shared links break.
+const MELEE_INDEX = MELEE_WEAPONS.map((w) => w.id)
 
 const toBase64Url = (bytes: number[]): string =>
   btoa(String.fromCharCode(...bytes))
@@ -67,6 +70,7 @@ export function encodeBuild(state: BuildState): string {
   bytes.push(state.infamy ? 1 : 0)
   bytes.push(clamp(Math.round(state.perkCards ?? 9), 1, 9))
   bytes.push(equipment2)
+  bytes.push(Math.max(0, MELEE_INDEX.indexOf(state.meleeId)))
   return toBase64Url(bytes)
 }
 
@@ -106,8 +110,23 @@ export function decodeBuild(code: string): BuildState | null {
   const infamy = (bytes[tail + 6] & 1) === 1
   // Older codes stop after `infamy`; default them to a full 9/9 deck.
   const perkCards = bytes.length > tail + 7 ? clamp(bytes[tail + 7] || 9, 1, 9) : 9
+  // Codes from before the melee field decode to the default weapon.
+  const meleeId =
+    bytes.length > tail + 9 ? (MELEE_INDEX[bytes[tail + 9]] ?? DEFAULT_MELEE_ID) : DEFAULT_MELEE_ID
 
-  return { skills, perk, armor, equipment, equipment2, throwable, detection, hpPercent, infamy, perkCards }
+  return {
+    skills,
+    perk,
+    armor,
+    equipment,
+    equipment2,
+    throwable,
+    meleeId,
+    detection,
+    hpPercent,
+    infamy,
+    perkCards,
+  }
 }
 
 export function readBuildFromHash(): BuildState | null {

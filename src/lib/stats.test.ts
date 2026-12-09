@@ -95,18 +95,21 @@ describe('derived detection risk', () => {
     expect(risks[risks.length - 1]).toBeGreaterThan(40)
   })
 
-  it('adds Inner Pockets and the tier-4 perk card to concealment', () => {
-    const base = totalConcealment(withArmor('lbv', { perkCards: 3 }))
-    const withCards = totalConcealment(withArmor('lbv', { perkCards: 4 }))
-    const withPockets = totalConcealment(
-      withArmor('lbv', { perkCards: 3, skills: { 'inner-pockets': 2 } }),
+  it('adds Inner Pockets melee and vest concealment', () => {
+    const base = totalConcealment(withArmor('ctv', { perkCards: 3 }))
+    const basic = totalConcealment(
+      withArmor('ctv', { perkCards: 3, skills: { 'inner-pockets': 1 } }),
     )
-    expect(withCards - base).toBe(1)
-    expect(withPockets - base).toBe(4)
-    // Inner Pockets does not help the suit.
-    expect(
-      totalConcealment(withArmor('suit', { skills: { 'inner-pockets': 2 } })),
-    ).toBe(totalConcealment(withArmor('suit')))
+    expect(basic - base).toBe(2)
+
+    const vestBase = totalConcealment(withArmor('hbv', { perkCards: 3 }))
+    const vestAced = totalConcealment(
+      withArmor('hbv', { perkCards: 3, skills: { 'inner-pockets': 2 } }),
+    )
+    // Aced keeps the +2 melee from basic and adds +4 vest concealment.
+    expect(vestAced - vestBase).toBe(6)
+    // Total concealment is clamped to the in-game maximum (119).
+    expect(totalConcealment(withArmor('suit', { perkCards: 9 }))).toBe(119)
   })
 
   it('ignores the legacy stored detection value', () => {

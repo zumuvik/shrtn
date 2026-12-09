@@ -1,4 +1,5 @@
 import type { BuildState, SkillLevel } from '../lib/types'
+import { DEFAULT_MELEE_ID } from './melee'
 
 export interface PresetBuild {
   id: string
@@ -422,6 +423,7 @@ export function presetToBuild(preset: PresetBuild): BuildState {
     equipment: preset.equipment,
     equipment2: '',
     throwable: preset.throwable,
+    meleeId: DEFAULT_MELEE_ID,
     detection: preset.detection,
     hpPercent: preset.hpPercent,
     infamy: preset.infamy,

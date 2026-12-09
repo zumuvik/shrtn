@@ -55,6 +55,7 @@ func sanitizeBuild(in BuildState) BuildState {
 		Equipment:  trimMax(in.Equipment, 40),
 		Equipment2: trimMax(in.Equipment2, 40),
 		Throwable:  trimMax(in.Throwable, 40),
+		MeleeID:    trimMax(in.MeleeID, 40),
 		Detection:  in.Detection,
 		HPPercent:  in.HPPercent,
 		Infamy:     in.Infamy,
@@ -65,6 +66,9 @@ func sanitizeBuild(in BuildState) BuildState {
 	}
 	if out.Armor == "" {
 		out.Armor = "suit"
+	}
+	if out.MeleeID == "" {
+		out.MeleeID = "weapon"
 	}
 	if out.Detection < 3 || out.Detection > 75 {
 		out.Detection = 3
