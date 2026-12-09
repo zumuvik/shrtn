@@ -520,16 +520,20 @@ body {
 .skill-columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
+  /* Four tier rows + footer. Every column subgrids these tracks, so a tier
+     line and its icon row sit at exactly the same y in all three subtrees. */
+  grid-template-rows: repeat(4, auto) auto;
+  align-content: end;
+  row-gap: 4px;
+  min-height: 520px;
   padding: 14px 0 0;
 }
 
 .skill-column {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 520px;
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
   padding: 0 10px;
   border-right: 1px solid rgba(190, 214, 232, 0.12);
   overflow: hidden;
@@ -550,14 +554,10 @@ body {
   pointer-events: none;
 }
 
+/* Transparent to layout: its four .tier-band children become direct grid items
+   of the column's subgrid, one per tier row. */
 .tier-stack {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 4px;
-  padding-bottom: 8px;
+  display: contents;
 }
 
 .tier-band {
@@ -697,11 +697,14 @@ body {
   font-size: 12px;
   font-weight: 400;
   line-height: 1.25;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.015em;
   text-transform: uppercase;
   text-align: center;
   color: #b9ccdc;
   max-width: 100%;
+  /* Reserve exactly two lines so one- and two-line names never shift the icon
+     row or the tier line below them. */
+  min-height: 2.5em;
 }
 
 .col-footer {
@@ -2328,7 +2331,7 @@ body {
   .skill-panel {
     min-height: 0;
   }
-  .skill-column {
+  .skill-columns {
     min-height: 440px;
   }
   .perks-main {
@@ -2383,8 +2386,10 @@ body {
   .reset-tree {
     margin-right: 8px;
   }
-  .skill-column {
+  .skill-columns {
     min-height: 400px;
+  }
+  .skill-column {
     padding: 0 4px;
   }
   .skill-slot {
@@ -2543,4 +2548,27 @@ body {
   .param-presets {
     margin-top: 4px;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/*  PAYDAY 2 cursors (extracted from guis/textures/mouse_pointer)      */
+/* ------------------------------------------------------------------ */
+
+html {
+  cursor: url('/assets/cursor/pd2-arrow.png') 0 0, default;
+}
+
+/* Clickable surfaces get the game's "link" hand. The extra :not() guards keep
+   disabled controls on their native not-allowed cursor. */
+:is(a, button, [role="button"], [role="tab"], [role="option"], label, summary, select, .cursor-pointer):not([disabled]):not([aria-disabled="true"]):not(.is-disabled):not(.armor-cell.is-locked):not(.equip-cell.is-locked) {
+  cursor: url('/assets/cursor/pd2-link.png') 8 0, pointer;
+}
+
+/* Text fields keep the I-beam. */
+:is(input, textarea, [contenteditable="true"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]) {
+  cursor: text;
+}
+
+:is([disabled], [aria-disabled="true"], .is-disabled, .armor-cell.is-locked, .equip-cell.is-locked) {
+  cursor: not-allowed;
 }
