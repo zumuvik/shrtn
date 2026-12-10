@@ -1973,10 +1973,10 @@ body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 6px 4px 22px;
+  padding: 8px 10px 22px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   scrollbar-color: #2a3b57 transparent;
   scrollbar-width: thin;
   mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
@@ -1990,122 +1990,100 @@ body {
   border-radius: 999px;
 }
 
-.perk-deck {
-  position: relative;
-  cursor: pointer;
-}
-
-.perk-deck-bands {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid rgba(150, 205, 240, 0.28);
-}
-.perk-deck.is-active .perk-deck-bands {
-  border-top-color: rgba(120, 195, 245, 0.55);
-}
-
-.perk-band {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-bottom: 1px solid rgba(150, 205, 240, 0.28);
-  background: linear-gradient(180deg, rgba(12, 24, 40, 0.38), rgba(8, 16, 28, 0.2));
-}
-.perk-deck.is-active .perk-band {
-  border-bottom-color: rgba(120, 195, 245, 0.55);
-}
-
-/* Cards sit bare on the band: no tiles, only the glyph and its caption. */
-.perk-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  min-height: 108px;
-  padding: 12px 16px 10px;
+.perk-row {
+  padding: 6px 4px 10px;
   border: 0;
-  background: none;
+  border-radius: 0;
   cursor: pointer;
-  transition: background 140ms ease;
+  opacity: 0.78;
+  transition: opacity 140ms ease;
 }
-.perk-card:hover,
-.perk-card:focus-visible,
-.perk-card.is-preview {
-  outline: none;
-  background: radial-gradient(120% 90% at 50% 20%, rgba(120, 195, 245, 0.16), transparent 70%);
-}
-
-.perk-card-glyph {
-  width: 76px;
-  aspect-ratio: 1 / 1;
-  display: block;
-  background-repeat: no-repeat;
-  opacity: 0.82;
-  transition: opacity 140ms ease, filter 140ms ease, transform 140ms ease;
-}
-.perk-card.is-unlocked .perk-card-glyph {
+.perk-row:hover {
   opacity: 1;
-  filter: drop-shadow(0 0 12px rgba(120, 195, 245, 0.55));
+  background: none;
 }
-.perk-card.is-locked .perk-card-glyph {
-  opacity: 0.4;
-}
-.perk-card:hover .perk-card-glyph,
-.perk-card:focus-visible .perk-card-glyph,
-.perk-card.is-preview .perk-card-glyph {
+.perk-row.is-active {
   opacity: 1;
-  filter: drop-shadow(0 0 16px rgba(145, 208, 255, 0.8));
-  transform: translateY(-2px);
+  background: none;
+  box-shadow: none;
 }
 
-.perk-card-label {
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  line-height: 1.25;
-  text-align: center;
-  text-transform: uppercase;
-  color: rgba(233, 240, 248, 0.8);
-  transition: color 140ms ease;
-}
-.perk-card.is-unlocked .perk-card-label,
-.perk-card:hover .perk-card-label,
-.perk-card:focus-visible .perk-card-label,
-.perk-card.is-preview .perk-card-label {
-  color: #f2f7fc;
-}
-
-.perk-deck-foot {
+.perk-row-head {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  padding: 10px 6px 18px;
+  gap: 10px;
+  margin-bottom: 8px;
 }
-.perk-deck-title {
+.perk-row-name {
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: 16px;
   font-weight: 500;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(226, 236, 246, 0.85);
+  color: #f2f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.perk-deck.is-active .perk-deck-title {
-  color: #b6d9ff;
-  text-shadow: 0 0 18px rgba(90, 160, 240, 0.45);
+.perk-row.is-active .perk-row-name {
+  color: #4ea6ff;
 }
-.perk-deck-count,
-.perk-deck-tag {
-  margin-left: auto;
+.perk-row-count {
+  flex: none;
   font-family: var(--font-display);
   font-size: 11px;
   letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: rgba(216, 228, 242, 0.45);
-}
-.perk-deck.is-active .perk-deck-count {
   color: #4ea6ff;
+}
+.perk-row-tag {
+  margin-left: auto;
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #4ea6ff;
+  white-space: nowrap;
+}
+
+.perk-row-cards {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.perk-play-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: #f2f5f9;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.perk-card-icon {
+  width: 62%;
+  aspect-ratio: 1 / 1;
+  display: block;
+  background-repeat: no-repeat;
+  /* White glyph sprite → black glyph on the light card. */
+  filter: invert(1);
+}
+.perk-play-card.is-locked .perk-card-icon {
+  filter: invert(1);
+  opacity: 0.55;
+}
+.perk-play-card:hover,
+.perk-play-card:focus-visible,
+.perk-play-card.is-preview {
+  outline: none;
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px #4ea6ff, 0 8px 14px rgba(0, 0, 0, 0.45);
 }
 
 .perks-empty {
@@ -2414,24 +2392,19 @@ body {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   }
   .perks-scroll {
-    padding: 6px 2px 18px;
+    padding: 10px 10px 18px;
   }
-  .perk-card {
-    min-height: 88px;
-    padding: 8px 8px 6px;
+  .perk-row {
+    padding: 8px 6px 9px;
   }
-  .perk-card-glyph {
-    width: 52px;
+  .perk-row-cards {
+    gap: 6px;
   }
-  .perk-card-label {
-    font-size: 11px;
+  .perk-row-name {
+    font-size: 12px;
     letter-spacing: 0.1em;
   }
-  .perk-deck-title {
-    font-size: 20px;
-    letter-spacing: 0.2em;
-  }
-  .perk-deck-tag {
+  .perk-row-tag {
     display: none;
   }
 }

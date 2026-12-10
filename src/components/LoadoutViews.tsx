@@ -28,13 +28,6 @@ function deckTag(p: PerkDef, lang: Lang): string {
   return parts.slice(0, 2).join(' · ') || tx(lang, '9 КАРТ', '9 CARDS')
 }
 
-/** Split the deck's cards into the game's two-per-band rows. */
-function chunk<T>(items: T[], size: number): T[][] {
-  const rows: T[][] = []
-  for (let i = 0; i < items.length; i += size) rows.push(items.slice(i, i + size))
-  return rows
-}
-
 export function PerksView({
   state,
   lang,
@@ -90,64 +83,53 @@ export function PerksView({
             return (
               <div
                 key={p.id}
-                className={cx('perk-deck', active && 'is-active')}
+                className={cx('perk-row', active && 'is-active')}
                 onClick={() => {
                   playSfx('equip')
                   onChange(p.id, 9)
                 }}
               >
-                <div className="perk-deck-bands" onMouseLeave={() => setPreview(null)}>
-                  {chunk(p.cards, 2).map((band) => (
-                    <div className="perk-band" key={band[0].tier}>
-                      {band.map((card) => {
-                        const unlocked = active && card.tier <= state.perkCards
-                        return (
-                          <button
-                            key={card.tier}
-                            type="button"
-                            className={cx(
-                              'perk-card',
-                              unlocked && 'is-unlocked',
-                              !unlocked && 'is-locked',
-                              preview?.deck === p.id && preview.tier === card.tier && 'is-preview',
-                            )}
-                            onMouseEnter={() => {
-                              playSfx('hover')
-                              setPreview({ deck: p.id, tier: card.tier })
-                            }}
-                            onFocus={() => setPreview({ deck: p.id, tier: card.tier })}
-                            onBlur={() => setPreview(null)}
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              playSfx('equip')
-                              onChange(p.id, card.tier)
-                              setPreview({ deck: p.id, tier: card.tier })
-                            }}
-                            aria-label={`${tx(lang, 'Карта', 'Card')} ${card.tier}: ${
-                              lang === 'ru' ? card.nameRu ?? card.name : card.name
-                            }`}
-                            aria-pressed={unlocked}
-                          >
-                            <PerkCardIcon
-                              deckId={p.id}
-                              tier={card.tier}
-                              className="perk-card-glyph"
-                            />
-                            <span className="perk-card-label">
-                              {lang === 'ru' ? card.nameRu ?? card.name : card.name}
-                            </span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  ))}
+                <div className="perk-row-head">
+                  <span className="perk-row-name">{lang === 'ru' ? p.name.ru : p.name.en}</span>
+                  {active && (
+                    <span className="perk-row-count">{state.perkCards} / 9</span>
+                  )}
+                  <span className="perk-row-tag">{deckTag(p, lang)}</span>
                 </div>
-                <div className="perk-deck-foot">
-                  <span className="perk-deck-title">
-                    {lang === 'ru' ? p.name.ru : p.name.en}
-                  </span>
-                  {active && <span className="perk-deck-count">{state.perkCards} / 9</span>}
-                  <span className="perk-deck-tag">{deckTag(p, lang)}</span>
+                <div className="perk-row-cards" onMouseLeave={() => setPreview(null)}>
+                  {p.cards.map((card) => {
+                    const unlocked = active && card.tier <= state.perkCards
+                    return (
+                      <button
+                        key={card.tier}
+                        type="button"
+                        className={cx(
+                          'perk-play-card',
+                          unlocked && 'is-unlocked',
+                          !unlocked && 'is-locked',
+                          preview?.deck === p.id && preview.tier === card.tier && 'is-preview',
+                        )}
+                        onMouseEnter={() => {
+                          playSfx('hover')
+                          setPreview({ deck: p.id, tier: card.tier })
+                        }}
+                        onFocus={() => setPreview({ deck: p.id, tier: card.tier })}
+                        onBlur={() => setPreview(null)}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          playSfx('equip')
+                          onChange(p.id, card.tier)
+                          setPreview({ deck: p.id, tier: card.tier })
+                        }}
+                        aria-label={`${tx(lang, 'Карта', 'Card')} ${card.tier}: ${
+                          lang === 'ru' ? card.nameRu ?? card.name : card.name
+                        }`}
+                        aria-pressed={unlocked}
+                      >
+                        <PerkCardIcon deckId={p.id} tier={card.tier} />
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
             )
