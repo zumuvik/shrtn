@@ -34,8 +34,8 @@ export type SfxName =
 const SFX_KEY = 'pd2.skilllab.sfx'
 const HOVER_THROTTLE_MS = 40
 const MAX_VOICES = 12
-/** Every cue plays at the same level: 50% of the source amplitude. */
-const SFX_VOLUME = 0.5
+/** Every cue plays at the same level: 30% of the source amplitude. */
+const SFX_VOLUME = 0.3
 
 const BASE = `${import.meta.env.BASE_URL}assets/sfx/`
 
