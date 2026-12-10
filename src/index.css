@@ -540,6 +540,23 @@ body {
   border-right: 1px solid rgba(190, 214, 232, 0.12);
   overflow: hidden;
 }
+/* The game highlights the whole subtree column the cursor is in. */
+.skill-column::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  pointer-events: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.skill-column.is-hot::after {
+  border-color: rgba(110, 200, 255, 0.5);
+  box-shadow:
+    inset 0 0 80px rgba(52, 132, 196, 0.22),
+    0 0 22px rgba(52, 132, 196, 0.16);
+}
 .skill-column:last-child {
   border-right: 0;
 }
@@ -595,15 +612,15 @@ body {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  gap: 14px;
+  gap: 10px;
 }
 
 .skill-slot {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  width: 92px;
+  gap: 8px;
+  width: 148px;
   padding: 0;
   background: transparent;
   border: 0;
@@ -622,9 +639,9 @@ body {
   position: relative;
   display: grid;
   place-items: center;
-  width: 62px;
-  height: 62px;
-  border-radius: 8px;
+  width: 82px;
+  height: 82px;
+  border-radius: 12px;
   background: none;
   transition: box-shadow 200ms ease, background 200ms ease;
 }
@@ -647,7 +664,9 @@ body {
   opacity: 0.95;
 }
 .skill-slot.is-basic .skill-badge {
-  box-shadow: 0 0 12px rgba(120, 195, 240, 0.22);
+  box-shadow:
+    inset 0 0 0 1px rgba(150, 205, 240, 0.28),
+    0 0 18px rgba(120, 195, 240, 0.22);
 }
 
 .skill-slot.is-aced .skill-glyph {
@@ -655,7 +674,9 @@ body {
   opacity: 1;
 }
 .skill-slot.is-aced .skill-badge {
-  box-shadow: 0 0 18px rgba(84, 200, 255, 0.45);
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 205, 255, 0.55),
+    0 0 26px rgba(84, 200, 255, 0.42);
 }
 
 .ace-card {
@@ -696,13 +717,14 @@ body {
 
 .skill-name {
   font-family: var(--font-display);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: 0.015em;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   text-align: center;
-  color: #b9ccdc;
+  overflow-wrap: break-word;
+  color: #c6d8e8;
   max-width: 100%;
   /* Reserve exactly two lines so one- and two-line names never shift the icon
      row or the tier line below them. */
@@ -711,22 +733,23 @@ body {
 
 .col-footer {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   margin-top: 16px;
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid rgba(190, 214, 232, 0.16);
 }
 .col-name {
   font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 400;
-  letter-spacing: 0.16em;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #e8f2fa;
+  color: rgba(126, 178, 216, 0.82);
+  transition: color 140ms ease, text-shadow 140ms ease;
 }
 .col-points {
   font-family: var(--font-display);
@@ -736,7 +759,26 @@ body {
 }
 .col-footer.is-hot .col-name {
   color: #fff;
-  text-shadow: 0 0 14px rgba(84, 200, 255, 0.5);
+  text-shadow: 0 0 16px rgba(84, 200, 255, 0.55);
+}
+/* "TOTAL POINTS 014" sits in the lower-right corner of the last subtree. */
+.col-total {
+  position: absolute;
+  right: 2px;
+  top: -22px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(126, 178, 216, 0.7);
+}
+.col-total em {
+  font-style: normal;
+  font-size: 12px;
+  color: #dbeaf6;
 }
 
 /* ------------------------------------------------------------------ */
