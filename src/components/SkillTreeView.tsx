@@ -55,7 +55,7 @@ function SkillSlot({
             <Glyph name="spade" className="ace-spade" />
           </span>
         )}
-        <SkillIcon id={def.id} size={64} className="skill-glyph" />
+        <SkillIcon id={def.id} size={46} className="skill-glyph" />
         {locked && <Glyph name="lock" className="lock-glyph" solid />}
       </span>
       <span className="skill-name">{name}</span>
@@ -71,8 +71,6 @@ function SubtreeColumn({
   setHovered,
   onCycle,
   onDowngrade,
-  last,
-  spent,
 }: {
   subtree: TreeDef['subtrees'][number]
   state: BuildState
@@ -81,11 +79,8 @@ function SubtreeColumn({
   setHovered: (id: string | null) => void
   onCycle: (id: string) => void
   onDowngrade: (id: string) => void
-  last: boolean
-  spent: number
 }) {
   const pts = subtreePoints(state, subtree.id)
-  const hot = hovered !== null && SUBTREE_BY_SKILL[hovered] === subtree.id
   const fill = Math.min(100, (pts / (state.infamy ? 16 : 18)) * 100)
   const tiers = useMemo(
     () =>
@@ -97,10 +92,7 @@ function SubtreeColumn({
   )
 
   return (
-    <section
-      className={cx('skill-column', hot && 'is-hot')}
-      style={{ ['--fill' as string]: `${fill}%` }}
-    >
+    <section className="skill-column" style={{ ['--fill' as string]: `${fill}%` }}>
       <span className="column-fill" aria-hidden />
       <div className="tier-stack">
         {tiers.map(({ tier, skills }) => {
@@ -133,15 +125,9 @@ function SubtreeColumn({
           )
         })}
       </div>
-      <footer className={cx('col-footer', hot && 'is-hot')}>
+      <footer className={cx('col-footer', hovered && SUBTREE_BY_SKILL[hovered] === subtree.id && 'is-hot')}>
         <span className="col-name">{lang === 'ru' ? subtree.name.ru : subtree.name.en}</span>
         <span className="col-points">{pts}</span>
-        {last && (
-          <span className="col-total">
-            {tx(lang, 'ВСЕГО ОЧКОВ', 'TOTAL POINTS')}
-            <em>{String(spent).padStart(3, '0')}</em>
-          </span>
-        )}
       </footer>
     </section>
   )
@@ -287,7 +273,7 @@ export function SkillTreeView({
         </div>
 
         <div className="skill-columns">
-          {tree.subtrees.map((sub, index) => (
+          {tree.subtrees.map((sub) => (
             <SubtreeColumn
               key={sub.id}
               subtree={sub}
@@ -297,8 +283,6 @@ export function SkillTreeView({
               setHovered={setHovered}
               onCycle={onCycle}
               onDowngrade={onDowngrade}
-              last={index === tree.subtrees.length - 1}
-              spent={120 - remaining}
             />
           ))}
         </div>
