@@ -88,6 +88,12 @@ func spa(dir string) http.Handler {
 
 		clean := filepath.Clean("/" + r.URL.Path)
 		file := filepath.Join(dir, filepath.FromSlash(clean))
+		switch clean {
+		case "/robots.txt":
+			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		case "/sitemap.xml":
+			w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+		}
 		if strings.HasPrefix(clean, "/assets/") {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 		}
