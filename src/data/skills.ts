@@ -328,7 +328,7 @@ export const TREES: TreeDef[] = [
             id: "sentry-targeting",
             tier: 2,
             en: { name: "Sentry Targeting Package", basic: "Your sentry guns gain a 100% increase in accuracy.", aced: "Your sentry guns rotation speed is increased by 150%. Your sentry guns also have 50% more ammunition." },
-            ru: { name: "\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430 \u0442\u043e\u0447\u043d\u043e\u0441\u0442\u0438", basic: "\u0422\u043e\u0447\u043d\u043e\u0441\u0442\u044c \u0442\u0443\u0440\u0435\u043b\u0435\u0439 +100%.", aced: "+150% \u043a \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u0438 \u043f\u043e\u0432\u043e\u0440\u043e\u0442\u0430 \u0438 +50% \u043a \u0431\u043e\u0435\u0437\u0430\u043f\u0430\u0441\u0443 \u0442\u0443\u0440\u0435\u043b\u0438." },
+            ru: { name: "\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430 \u0442\u043e\u0447\u043d\u043e\u0441\u0442\u0438 \u0442\u0443\u0440\u0435\u043b\u0438", basic: "\u0422\u043e\u0447\u043d\u043e\u0441\u0442\u044c \u0442\u0443\u0440\u0435\u043b\u0435\u0439 +100%.", aced: "+150% \u043a \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u0438 \u043f\u043e\u0432\u043e\u0440\u043e\u0442\u0430 \u0438 +50% \u043a \u0431\u043e\u0435\u0437\u0430\u043f\u0430\u0441\u0443 \u0442\u0443\u0440\u0435\u043b\u0438." },
           },
           {
             id: "eco-sentry",
@@ -375,7 +375,7 @@ export const TREES: TreeDef[] = [
           {
             id: "drill-sergeant",
             tier: 2,
-            en: { name: "Drill Sergeant", basic: "Your drill and saw timer is decreased by 15%.", aced: "Your drill and saw timer is decreased by an additional 15%." },
+            en: { name: "Drill Sawgeant", basic: "Your drill and saw timer is decreased by 15%.", aced: "Your drill and saw timer is decreased by an additional 15%." },
             ru: { name: "\u041a\u0430\u043f\u0438\u0442\u0430\u043d \u0434\u0440\u0435\u043b\u0438", basic: "\u0412\u0440\u0435\u043c\u044f \u0440\u0430\u0431\u043e\u0442\u044b \u0431\u0443\u0440\u0430 \u0438 \u043f\u0438\u043b\u044b \u0441\u043d\u0438\u0436\u0435\u043d\u043e \u043d\u0430 15%.", aced: "\u0412\u0440\u0435\u043c\u044f \u0440\u0430\u0431\u043e\u0442\u044b \u0431\u0443\u0440\u0430 \u0438 \u043f\u0438\u043b\u044b \u0441\u043d\u0438\u0436\u0435\u043d\u043e \u0435\u0449\u0451 \u043d\u0430 15%." },
           },
           {
@@ -696,7 +696,7 @@ export const TREES: TreeDef[] = [
             id: "berserker",
             tier: 3,
             en: { name: "Berserker", basic: "The lower your health, the more damage you do. When your health is below 50%, you will do up to 250% more melee and saw damage.", aced: "The lower your health, the more damage you do. When your health is below 50%, you will do up to 100% more damage with ranged weapons as well." },
-            ru: { name: "\u0411\u0435\u0440\u0441\u0435\u0440\u043a", basic: "\u041d\u0438\u0436\u0435 50% \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f \u2014 \u0434\u043e +250% \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e \u0438 \u043f\u0438\u043b\u043e\u0439.", aced: "\u041d\u0438\u0436\u0435 50% \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f \u2014 \u0434\u043e +100% \u0443\u0440\u043e\u043d\u0430 \u0441\u0442\u0440\u0435\u043b\u043a\u043e\u0432\u043e\u0433\u043e \u043e\u0440\u0443\u0436\u0438\u044f." },
+            ru: { name: "\u0411\u0435\u0440\u0441\u0435\u0440\u043a\u0435\u0440", basic: "\u041d\u0438\u0436\u0435 50% \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f \u2014 \u0434\u043e +250% \u0443\u0440\u043e\u043d\u0430 \u0432 \u0431\u043b\u0438\u0436\u043d\u0435\u043c \u0431\u043e\u044e \u0438 \u043f\u0438\u043b\u043e\u0439.", aced: "\u041d\u0438\u0436\u0435 50% \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u044f \u2014 \u0434\u043e +100% \u0443\u0440\u043e\u043d\u0430 \u0441\u0442\u0440\u0435\u043b\u043a\u043e\u0432\u043e\u0433\u043e \u043e\u0440\u0443\u0436\u0438\u044f." },
           },
           {
             id: "frenzy",
