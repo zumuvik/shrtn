@@ -89,42 +89,75 @@ function bonusLabel(partId: string): string | null {
 const RISK_MIN = 3
 const RISK_MAX = 75
 
+const mixColor = (
+  from: readonly [number, number, number],
+  to: readonly [number, number, number],
+  t: number,
+): string =>
+  `rgb(${from.map((v, i) => Math.round(v + (to[i] - v) * t)).join(',')})`
+
+// Game ring palette: both gauges desaturate toward the dark end as risk drops.
+const BLUE_DARK = [45, 95, 130] as const
+const BLUE_BRIGHT = [37, 196, 255] as const
+const RED_DARK = [95, 36, 25] as const
+const RED_BRIGHT = [229, 84, 42] as const
+
 /**
- * The Black Market suspicion gauge: two half-arcs anchored at 6 o'clock that
- * grow symmetrically toward 12 as risk rises (`(risk − 3) / 72`). The left arc
- * is blue, the right one crimson; at DR 75 they meet at the top.
+ * The authentic Black Market suspicion ring (see in-game screenshots):
+ * a blue arc centered at 6 o'clock whose total sweep grows with risk up to
+ * the lower half (180°), plus two crimson arcs that start beside the 12
+ * o'clock gap and grow down toward 9/3 o'clock as risk *falls*. Both colors
+ * brighten with the risk value; arc ends are flat. Drawn as explicit path
+ * arcs — dash-offset tricks on `<circle>` misposition in some engines.
  */
 function RiskRing({ risk }: { risk: number }) {
   const frac = Math.max(0, Math.min(1, (risk - RISK_MIN) / (RISK_MAX - RISK_MIN)))
   const r = 44
-  const circ = 2 * Math.PI * r
-  const arc = Math.max(3, frac * (circ / 2))
+  const cx = 55
+  const cy = 55
+  // Angles in degrees, clockwise, 0 = 12 o'clock.
+  const point = (deg: number): string => {
+    const a = ((deg - 90) * Math.PI) / 180
+    return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`
+  }
+  const arc = (from: number, to: number): string =>
+    `M ${point(from)} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${point(to)}`
+  const blueHalf = frac * 90
+  const gap = 6
+  // Crimson grows from the 12 o'clock gap down the top half as the raw risk
+  // value falls below 100 (screenshots: ~22°/side at DR 69, ~63°/side at 23).
+  const redLen = Math.max(0, (1 - risk / 100) * 90 - gap)
   return (
     <svg className="bm-ring" viewBox="0 0 110 110" role="img" aria-label={`risk ${risk}`}>
-      <circle className="bm-ring-track" cx="55" cy="55" r={r} fill="none" strokeWidth="9" />
-      <circle
-        className="bm-ring-left"
-        cx="55"
-        cy="55"
-        r={r}
-        fill="none"
-        strokeWidth="9"
-        strokeLinecap="round"
-        strokeDasharray={`${arc} ${circ}`}
-        transform="rotate(90 55 55)"
-      />
-      <circle
-        className="bm-ring-right"
-        cx="55"
-        cy="55"
-        r={r}
-        fill="none"
-        strokeWidth="9"
-        strokeLinecap="round"
-        strokeDasharray={`${arc} ${circ}`}
-        strokeDashoffset={arc - circ / 4}
-      />
-      <text className="bm-ring-value" x="55" y="55" textAnchor="middle" dominantBaseline="central">
+      <circle className="bm-ring-track" cx={cx} cy={cy} r={r} fill="none" strokeWidth="9" />
+      {redLen > 0.5 && (
+        <>
+          <path
+            className="bm-ring-red"
+            d={arc(360 - gap - redLen, 360 - gap)}
+            fill="none"
+            strokeWidth="9"
+            stroke={mixColor(RED_DARK, RED_BRIGHT, frac)}
+          />
+          <path
+            className="bm-ring-red"
+            d={arc(gap, gap + redLen)}
+            fill="none"
+            strokeWidth="9"
+            stroke={mixColor(RED_DARK, RED_BRIGHT, frac)}
+          />
+        </>
+      )}
+      {blueHalf > 0.5 && (
+        <path
+          className="bm-ring-blue"
+          d={arc(180 - blueHalf, 180 + blueHalf)}
+          fill="none"
+          strokeWidth="9"
+          stroke={mixColor(BLUE_DARK, BLUE_BRIGHT, frac)}
+        />
+      )}
+      <text className="bm-ring-value" x={cx} y={cy} textAnchor="middle" dominantBaseline="central">
         {risk}
       </text>
     </svg>

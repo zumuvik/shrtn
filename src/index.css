@@ -3546,17 +3546,11 @@ html {
   flex: none;
 }
 .bm-ring-track {
-  stroke: #16273a;
+  stroke: #141f2b;
 }
-.bm-ring-left {
-  stroke: #47c2ff;
-  filter: drop-shadow(0 0 5px rgba(71, 194, 255, 0.55));
-  transition: stroke-dasharray 220ms ease;
-}
-.bm-ring-right {
-  stroke: #e5485b;
-  filter: drop-shadow(0 0 5px rgba(229, 72, 91, 0.55));
-  transition: stroke-dasharray 220ms ease, stroke-dashoffset 220ms ease;
+/* Stroke colors are risk-driven and set inline (see RiskRing). */
+.bm-ring-blue {
+  filter: drop-shadow(0 0 4px rgba(37, 196, 255, 0.45));
 }
 .bm-ring-value {
   fill: #eef6fc;
