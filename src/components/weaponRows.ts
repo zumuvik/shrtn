@@ -46,5 +46,5 @@ export const PRESET_LABELS: Record<OptimizerPreset, { ru: string; en: string }> 
   'max-concealment': { ru: 'Макс. скрытность', en: 'Max concealment' },
   'max-stability': { ru: 'Макс. стабильность', en: 'Max stability' },
   'max-accuracy': { ru: 'Макс. точность', en: 'Max accuracy' },
-  'balanced-100': { ru: '100/100', en: '100/100' },
+  'balanced-100': { ru: 'Баланс', en: 'Balance' },
 }

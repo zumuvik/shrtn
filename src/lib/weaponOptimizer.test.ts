@@ -102,13 +102,34 @@ describe('optimizeWeaponMods preset semantics', () => {
       expect(score, random.join(',')).toBeLessThanOrEqual(target + 1e-9)
     }
   })
+
+  it('balanced-100 maximizes min(acc,stab) then the sum on Gecko 7.62 (galil)', () => {
+    const result = optimizeForWeapon('galil', 'balanced-100', { includeBoost: true })!
+    const minOf = (s: { accuracy: number | null; stability: number | null }) =>
+      Math.min(s.accuracy ?? 0, s.stability ?? 0)
+    const sumOf = (s: { accuracy: number | null; stability: number | null }) =>
+      (s.accuracy ?? 0) + (s.stability ?? 0)
+    const targetMin = minOf(result.stats)
+    const targetSum = sumOf(result.stats)
+    const pool = [...allowedIds('galil')]
+    for (let i = 0; i < 80; i += 1) {
+      const random = pool.filter(() => Math.random() < 0.25)
+      const stats = computeWeaponStats('galil', sanitizeWeaponMods('galil', random))!
+      const score = minOf(stats)
+      // Maximin first; only when the minimum ties may the sum exceed ours.
+      expect(
+        score > targetMin + 1e-9 || (Math.abs(score - targetMin) <= 1e-9 && sumOf(stats) > targetSum + 1e-9),
+        `galil random ${random.join(',')}: min ${score} sum ${sumOf(stats)} vs ${targetMin}/${targetSum}`,
+      ).toBe(false)
+    }
+  })
 })
 
-describe('per-weapon boost legality (skin-granted, not global 11)', () => {
-  // Regression: previously every weapon offered all 11 synthetic boosts, so the
-  // optimizer could install tiers a gun never drops in-game (e.g. three
-  // concealment clones on an AR). Boosts must come from weapon_skins[].bonus.
-  it('a plain rifle gets only its skin bonuses, never all tiers', () => {
+describe('per-weapon boost legality (create_bonuses whitelist, not global 12)', () => {
+  // Regression: previously every weapon offered the full synthetic boost list,
+  // so the optimizer could install tiers a gun never gets in-game. Boosts must
+  // follow the `create_bonuses` upgrade-definition whitelist.
+  it('a plain rifle gets only its whitelisted bonuses, never all tiers', () => {
     const ak = WEAPON_MOD_WEAPON_BOOSTS['ak74'] ?? []
     expect(ak.length).toBeGreaterThan(0)
     expect(ak.length).toBeLessThan(WEAPON_MOD_BOOST_POSITIONS.length)

@@ -480,10 +480,20 @@ export default function WeaponsView({
                   {tx(lang, 'Модификации', 'Modifications')}{' '}
                   <b className="mod-count">{installed.length}</b>
                 </h3>
-                <span className="mod-hint">
-                  {tx(lang, '2×ЛКМ по стволу — обвесы', 'Double-click a gun — mods')}
-                </span>
+                <button
+                  type="button"
+                  className="mod-customize-btn"
+                  onClick={() => {
+                    playSfx('equip')
+                    setCustomizeOpen(true)
+                  }}
+                >
+                  {tx(lang, 'Модифицировать', 'Customize')}
+                </button>
               </div>
+              <p className="mod-hint">
+                {tx(lang, 'или 2×ЛКМ по стволу · Enter на выбранном', 'or double-click a gun · Enter on the equipped one')}
+              </p>
 
               <div className="mod-presets" role="group" aria-label={tx(lang, 'Авто-подбор', 'Auto-select')}>
                 {OPTIMIZER_PRESETS.map((preset) => (

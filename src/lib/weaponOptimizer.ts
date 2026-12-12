@@ -104,14 +104,16 @@ function statsVec(stats: WeaponModStats | undefined): Vec {
 }
 
 /** Lexicographic objective components per preset (task spec order). */
-type Comp = 'damage' | 'accuracy' | 'stability' | 'concealment' | 'acc+stab'
+type Comp = 'damage' | 'accuracy' | 'stability' | 'concealment' | 'acc+stab' | 'min-acc-stab'
 const COMPONENTS: Record<OptimizerPreset, Comp[]> = {
   // Магазин не входит в индексную модель и остаётся за рамками целей.
   'max-damage': ['damage', 'acc+stab', 'concealment'],
   'max-concealment': ['concealment', 'damage', 'acc+stab'],
   'max-stability': ['stability', 'accuracy', 'damage', 'concealment'],
   'max-accuracy': ['accuracy', 'stability', 'damage', 'concealment'],
-  'balanced-100': ['acc+stab', 'damage', 'concealment'],
+  // Баланс: сначала поднимаем худший из двух (максимин 100/100), затем сумму,
+  // затем урон и скрытность. cap(x)=min(x,100) уже встроен в accValue/stabValue.
+  'balanced-100': ['min-acc-stab', 'acc+stab', 'damage', 'concealment'],
 }
 
 interface Option {
@@ -583,6 +585,8 @@ export function optimizeWeaponMods(
         return concValue(hiAcc.concealment + p.c) + oiAdd
       case 'acc+stab':
         return accValue(hiAcc.spread + p.s) + stabValue(hiAcc.recoil + p.r)
+      case 'min-acc-stab':
+        return Math.min(accValue(hiAcc.spread + p.s), stabValue(hiAcc.recoil + p.r))
     }
   }
 
@@ -602,6 +606,8 @@ export function optimizeWeaponMods(
         return concValue(hiAcc.concealment + suffix.concealment) + oiAdd
       case 'acc+stab':
         return accValue(hiAcc.spread + suffix.spread) + stabValue(hiAcc.recoil + suffix.recoil)
+      case 'min-acc-stab':
+        return Math.min(accValue(hiAcc.spread + suffix.spread), stabValue(hiAcc.recoil + suffix.recoil))
     }
   }
 
@@ -672,6 +678,8 @@ export function optimizeWeaponMods(
           return sv.concealment
         case 'acc+stab':
           return sv.accuracy + sv.stability
+        case 'min-acc-stab':
+          return Math.min(sv.accuracy, sv.stability)
       }
     })
   }
@@ -879,6 +887,7 @@ export function optimizeWeaponMods(
             concealment: concValue(exactAcc.concealment),
           }
           pred['acc+stab'] = pred.accuracy + pred.stability
+          pred['min-acc-stab'] = Math.min(pred.accuracy, pred.stability)
           if (bestScore) {
             let cmp = 0
             for (let i = 0; i < components.length; i += 1) {
@@ -974,6 +983,8 @@ export function optimizeWeaponMods(
           return option.vec.spread
         case 'acc+stab':
           return (option.vec.spread + option.vec.recoil) / 2
+        case 'min-acc-stab':
+          return Math.min(option.vec.spread, option.vec.recoil)
       }
     }
     for (const slot of slots) slot.options.sort((a, b) => rank(b) - rank(a))

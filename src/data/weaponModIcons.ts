@@ -675,6 +675,7 @@ export const WEAPON_MOD_ICON_IDS: ReadonlySet<string> = new Set([
   "wpn_fps_upg_bonus_recoil_p2",
   "wpn_fps_upg_bonus_spread_n1",
   "wpn_fps_upg_bonus_spread_p1",
+  "wpn_fps_upg_bonus_team_exp_money_p3",
   "wpn_fps_upg_bonus_total_ammo_p1",
   "wpn_fps_upg_bonus_total_ammo_p3",
   "wpn_fps_upg_contender_o_ironsight",

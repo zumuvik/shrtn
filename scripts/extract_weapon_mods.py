@@ -45,6 +45,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SLOT_FALLBACK = {
     "bonus": {"en": "Boost", "ru": "Бонус"},
     "drag_handle": {"en": "Charging Handle", "ru": "Рукоятка затвора"},
+    # Official RU singular is absent in the crates; derived from the official
+    # plural `bm_menu_second_sight_plural` = "вспомогательные прицелы".
+    "second_sight": {"en": "Secondary Sight", "ru": "Вспомогательный прицел"},
     "custom": {"en": "Custom", "ru": "Особое"},
     "adapter": {"en": "Adapter", "ru": "Адаптер"},
     "rail": {"en": "Rail", "ru": "Планка"},
@@ -79,6 +82,8 @@ CUSTOM_SCALARS = (
     "ignore_statistic",
     "rays",
     "burst_count",
+    "exp_multiplier",
+    "money_multiplier",
 )
 OVERRIDE_FIELDS = ("stats", "custom_stats", "perks", "forbids", "adds", "depends_on")
 
@@ -412,70 +417,108 @@ def main() -> int:
 
     print(f"candidate mods: {len(candidate_ids)}")
 
-    # Synthetic boost slot: `create_bonuses` parts with real stat effects.
+    # Boost slot: exactly the parts `WeaponFactoryTweakData:create_bonuses`
+    # defines (stats or custom_stats effects; team_exp_money_p3 included —
+    # it is the in-game "Командный бонус" XP/$ boost).
     bonus_ids = [
         part_id
         for part_id, part in sorted(parts.items())
         if part.get("type") == "bonus"
-        and part_id != "wpn_fps_upg_bonus_team_exp_money_p3"
-        and number_map(part.get("stats"), STAT_KEYS)
+        and (number_map(part.get("stats"), STAT_KEYS) or custom_map(part.get("custom_stats")))
     ]
     print(f"boost mods: {len(bonus_ids)}")
 
-    # Per-weapon boost legality mirrors the in-game skin economy: no bonus
-    # part appears in any factory `uses_parts` (verified over all factories);
-    # instead each `weapon_skins` entry grants its `bonus` key (an
-    # `economy.bonuses` id like `concealment_p1[_tem_p1]`) to its `weapon_id`
-    # (`BlackMarketManager:_calculate_weapon_concealment` reads exactly that).
-    # Section line-scan because the full skin tables use `[Idstring():key()]`
-    # keys the Lua evaluator cannot parse. Skins appear in two styles:
-    #   self.weapon_skins.NAME.weapon_id = "w"   (chained)
-    #   self.weapon_skins.NAME = { weapon_id = "w", bonus = "y", ... }  (inline)
-    weapon_bonuses: dict[str, set[str]] = {}
-    skins_src = (
-        lua_dir / "lib/tweak_data/blackmarket/weaponskinstweakdata.lua"
-    ).read_text(encoding="utf-8", errors="replace")
-    skin_marker = re.compile(r"self\.weapon_skins\.([A-Za-z0-9_]+)(?:\.([A-Za-z0-9_]+))?")
-    wid_in_line = re.compile(r'weapon_id\s*=\s*"([A-Za-z0-9_]+)"')
-    bonus_in_line = re.compile(r'(?<![A-Za-z_])bonus\s*=\s*"([A-Za-z0-9_]+)"')
-
-    def add_skin_bonus(weapon_id_key: str | None, raw_bonus: str) -> None:
-        if not weapon_id_key:
-            return
-        part_id = f"wpn_fps_upg_bonus_{re.sub(r'_tem_p\d+$', '', raw_bonus)}"
-        if part_id in bonus_ids:
-            weapon_bonuses.setdefault(weapon_id_key, set()).add(part_id)
-
-    skin_weapon: dict[str, str] = {}
-    cur_skin: str | None = None
-    for line in skins_src.splitlines():
-        marker = skin_marker.search(line)
-        if marker:
-            cur_skin = marker.group(1)
-            field = marker.group(2)
-            if field == "weapon_id":
-                hit = wid_in_line.search(line)
-                if hit:
-                    skin_weapon[cur_skin] = hit.group(1)
-            elif field == "bonus":
-                hit = bonus_in_line.search(line)
-                if hit:
-                    add_skin_bonus(skin_weapon.get(cur_skin), hit.group(1))
+    # Per-weapon boost legality replicates the second half of
+    # `create_bonuses` (weaponfactorytweakdata.lua:28566-28611): for every
+    # weapon upgrade definition (`tweak_data.upgrades.definitions` carrying
+    # weapon_id + factory_id) the whitelist below is appended to that
+    # factory's `uses_parts`. Filter semantics are copied verbatim: a part
+    # with BOTH `weapon` and `category` lists passes on either match, with
+    # only one list it must match that one, and `exclude_*` always veto.
+    # (Bonus parts appear in NO static uses_parts — verified over all 468
+    # factories; the insertion happens at tweakdata init time.)
+    BONUS_WHITELIST: dict[str, dict[str, list[str]]] = {
+        "wpn_fps_upg_bonus_team_exp_money_p3": {},
+        "wpn_fps_upg_bonus_concealment_p1": {},
+        "wpn_fps_upg_bonus_recoil_p1": {},
+        "wpn_fps_upg_bonus_spread_p1": {},
+        "wpn_fps_upg_bonus_spread_n1": {"category": ["shotgun", "grenade_launcher"]},
+        "wpn_fps_upg_bonus_damage_p1": {"weapon": ["flamethrower_mk2", "system"]},
+        "wpn_fps_upg_bonus_total_ammo_p1": {
+            "category": ["saw", "minigun", "flamethrower", "bow", "crossbow", "snp"],
+            "weapon": ["saiga"],
+        },
+        "wpn_fps_upg_bonus_concealment_p2": {"weapon": ["p90", "x_p90"]},
+        "wpn_fps_upg_bonus_concealment_p3": {
+            "weapon": [
+                "b92fs", "x_b92fs", "famas", "g26", "jowi",
+                "new_raging_bull", "x_rage", "ppk", "x_ppk",
+            ]
+        },
+        "wpn_fps_upg_bonus_recoil_p2": {
+            "weapon": ["deagle", "x_deagle", "komodo", "m16", "scar"]
+        },
+        "wpn_fps_upg_bonus_damage_p2": {"weapon": ["famas"]},
+        "wpn_fps_upg_bonus_total_ammo_p3": {"weapon": ["plainsrider"]},
+    }
+    print("evaluating upgradestweakdata.lua …")
+    upgrades_root = eval_file(str(lua_dir / "lib/tweak_data/upgradestweakdata.lua"))
+    factory_bonuses: dict[str, set[str]] = {}
+    for data in as_dict(upgrades_root.get("definitions")).values():
+        if not isinstance(data, dict):
             continue
-        hit = wid_in_line.search(line)
-        if hit and cur_skin:
-            skin_weapon[cur_skin] = hit.group(1)
-        hit = bonus_in_line.search(line)
-        if hit and cur_skin:
-            add_skin_bonus(skin_weapon.get(cur_skin), hit.group(1))
+        weapon_id = data.get("weapon_id")
+        factory_id = data.get("factory_id")
+        weapon_tweak = as_dict(weapon_root.get(weapon_id)) if isinstance(weapon_id, str) else {}
+        categories = as_list(weapon_tweak.get("categories"))
+        primary_category = categories[0] if categories and isinstance(categories[0], str) else None
+        if not (
+            isinstance(weapon_id, str)
+            and weapon_tweak
+            and isinstance(factory_id, str)
+            and factory_id in factory
+        ):
+            continue
+        bucket = factory_bonuses.setdefault(factory_id, set())
+        for part_id, params in BONUS_WHITELIST.items():
+            if part_id not in bonus_ids:
+                continue
+            weapon_pass = "weapon" not in params or weapon_id in params["weapon"]
+            category_pass = (
+                "category" not in params
+                or primary_category is not None
+                and primary_category in params["category"]
+            )
+            exclude_weapon_pass = (
+                "exclude_weapon" not in params or weapon_id not in params["exclude_weapon"]
+            )
+            exclude_category_pass = (
+                "exclude_category" not in params
+                or primary_category not in params.get("exclude_category", [])
+            )
+            either = "weapon" in params and "category" in params
+            all_pass = (
+                (weapon_pass or category_pass if either else weapon_pass and category_pass)
+                and exclude_weapon_pass
+                and exclude_category_pass
+            )
+            if all_pass:
+                bucket.add(part_id)
 
-    weapon_bonuses = {wid: plist for wid, plist in weapon_bonuses.items() if plist}
+    weapon_bonuses: dict[str, list[str]] = {}
+    for weapon_id, info in weapon_data.items():
+        legal = sorted(factory_bonuses.get(info["factory"], ()))
+        if legal:
+            weapon_bonuses[weapon_id] = legal
     granted = {p for plist in weapon_bonuses.values() for p in plist}
     print(
-        f"boost availability from skins: {len(weapon_bonuses)} weapons; "
+        f"boost availability from create_bonuses: {len(weapon_bonuses)} weapons; "
         f"bonus parts granted: {len(granted)}/{len(bonus_ids)}; "
         f"never granted: {sorted(set(bonus_ids) - granted)}"
     )
+    for probe in ("amcar", "flint", "galil", "new_m4", "judge", "famas"):
+        if probe in weapon_bonuses:
+            print(f"  {probe}: {weapon_bonuses[probe]}")
 
     # Assemble every part record needed at runtime.
     relevant: set[str] = set(bonus_ids)
@@ -582,12 +625,16 @@ def main() -> int:
 
     def slot_name(part_type: str) -> dict[str, str]:
         name = localized(f"bm_menu_{part_type}")
+        fallback = SLOT_FALLBACK.get(part_type)
         if not name["en"]:
-            fallback = SLOT_FALLBACK.get(part_type)
             if fallback:
                 name = dict(fallback)
             else:
                 name = {"en": part_type.replace("_", " ").title(), "ru": part_type.replace("_", " ").title()}
+        elif name["ru"] == name["en"] and fallback and fallback["ru"] != fallback["en"]:
+            # Official EN exists but the RU translation is absent in the
+            # crates (e.g. `bm_menu_second_sight`): use the curated RU.
+            name = {"en": name["en"], "ru": fallback["ru"]}
         return name
 
     def mod_name(part_id: str) -> dict[str, str]:

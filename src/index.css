@@ -3102,10 +3102,28 @@ html {
   font-size: 14px;
 }
 .mod-hint {
+  margin: -4px 0 0;
   font-size: 9px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--faint);
+}
+.mod-customize-btn {
+  padding: 8px 18px;
+  border: 1px solid var(--frame-strong);
+  background: linear-gradient(180deg, rgba(84, 200, 255, 0.2), rgba(84, 200, 255, 0.05));
+  color: #eef6fc;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+.mod-customize-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 14px rgba(84, 200, 255, 0.4);
+  background: rgba(84, 200, 255, 0.28);
 }
 
 /* ------------------------------------------------------------------ */
@@ -3128,12 +3146,12 @@ html {
 }
 .bm-frame {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 372px;
-  gap: 0 22px;
-  width: min(1360px, 100%);
-  max-height: 96vh;
+  grid-template-columns: minmax(0, 1fr) 430px;
+  gap: 0 26px;
+  width: min(1560px, 95vw);
+  height: min(90vh, 1040px);
   overflow: hidden;
-  padding: clamp(12px, 2vh, 22px) clamp(14px, 2vw, 26px);
+  padding: clamp(14px, 2vh, 24px) clamp(18px, 2vw, 32px);
   border: 1px solid var(--frame);
   background:
     radial-gradient(120% 90% at 20% 0%, rgba(29, 111, 168, 0.14), transparent 55%),
@@ -3240,7 +3258,7 @@ html {
   padding: 4px 0 2px;
 }
 .bm-weapon-art {
-  height: clamp(120px, 24vh, 220px);
+  height: clamp(200px, 36vh, 400px);
   max-width: 100%;
   width: auto;
   object-fit: contain;
@@ -3265,9 +3283,9 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
-  padding: 3px;
+  width: 54px;
+  height: 54px;
+  padding: 4px;
   border: 1px solid var(--frame);
   background: rgba(16, 28, 41, 0.8);
   cursor: pointer;
@@ -3277,8 +3295,8 @@ html {
   border-color: var(--accent);
 }
 .bm-equipped-chip img {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
 }
 .bm-picker {
@@ -3297,13 +3315,13 @@ html {
 .bm-tab {
   position: relative;
   flex: none;
-  padding: 6px 14px;
+  padding: 8px 18px;
   border: 1px solid transparent;
   background: transparent;
   color: #7ab7ff;
   font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  font-size: 14px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
@@ -3332,9 +3350,9 @@ html {
 }
 .bm-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
-  gap: 8px;
-  max-height: clamp(150px, 30vh, 264px);
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  max-height: clamp(180px, 34vh, 330px);
   overflow-y: auto;
   padding: 2px 4px 6px 2px;
   scrollbar-width: thin;
@@ -3344,8 +3362,8 @@ html {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 8px 6px 20px;
+  gap: 5px;
+  padding: 10px 8px 24px;
   border: 1px solid var(--frame);
   background: rgba(16, 28, 41, 0.72);
   color: var(--dim);
@@ -3361,12 +3379,12 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 76px;
-  height: 76px;
+  width: 92px;
+  height: 92px;
 }
 .bm-card-icon {
-  max-width: 72px;
-  max-height: 72px;
+  max-width: 88px;
+  max-height: 88px;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -3376,9 +3394,9 @@ html {
   fill: #46627d;
 }
 .bm-card-name {
-  font-size: 11px;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
+  font-size: 12.5px;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
   text-align: center;
   color: #c6d7e6;
   display: -webkit-box;
@@ -3462,8 +3480,8 @@ html {
 .bm-insp-title {
   margin: 2px 0 0;
   font-family: var(--font-display);
-  font-size: 17px;
-  letter-spacing: 0.06em;
+  font-size: 20px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--accent);
 }
@@ -3481,26 +3499,27 @@ html {
 .bm-stats {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 .bm-stat-head,
 .bm-stat-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 62px 62px 68px;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) 76px 76px 84px;
+  gap: 8px;
   align-items: baseline;
 }
 .bm-stat-head {
   font-family: var(--font-display);
-  font-size: 9px;
-  letter-spacing: 0.14em;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--faint);
-  padding-bottom: 4px;
+  padding-bottom: 5px;
   border-bottom: 1px solid rgba(190, 214, 232, 0.18);
 }
 .bm-stat-row {
-  font-size: 12px;
+  font-size: 15px;
+  line-height: 1.45;
 }
 .bm-stat-label {
   color: var(--dim);
@@ -3540,30 +3559,31 @@ html {
   gap: 10px;
   margin-top: 6px;
 }
-/* In-game ring box: 64 px texture at 0.75 scale. */
+/* Game texture box is 64 px at 0.75 scale; rendered a touch larger while
+ * keeping the exact SVG geometry (viewBox 64). */
 .bm-ring {
-  width: 48px;
-  height: 48px;
+  width: 68px;
+  height: 68px;
   flex: none;
   overflow: visible;
 }
 .bm-ring-value {
   fill: #ffffff;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: 0;
 }
 .bm-risk-side {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
 }
 .bm-risk-label {
   font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.05em;
+  font-size: 15px;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #eef4f8;
 }

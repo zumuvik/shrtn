@@ -69,21 +69,42 @@ function ModIcon({ partId, type }: { partId: string | null; type: string }) {
   )
 }
 
-/** Signed stat chip for boost cards (+1 / −1 / +3%), so tiers are readable. */
-function bonusLabel(partId: string): string | null {
-  const stats = WEAPON_MOD_PARTS[partId]?.stats
-  if (!stats) return null
-  for (const key of ['concealment', 'damage', 'spread', 'recoil'] as const) {
-    const value = stats[key]
-    if (typeof value === 'number' && value !== 0) {
-      return `${value > 0 ? '+' : '−'}${Math.abs(value)}`
+/**
+ * Real in-game stat gain for a boost card (display units, not raw index
+ * shifts): accuracy/stability/damage/concealment deltas come from the same
+ * engine the inspector uses; ammo and team XP/$ come from the part data.
+ * Measured against the loadout WITHOUT any boost so the label is stable
+ * regardless of which tier is currently equipped.
+ */
+function makeBonusLabel(weaponId: string, installed: readonly string[]) {
+  return (modId: string): string | null => {
+    const part = WEAPON_MOD_PARTS[modId]
+    if (!part) return null
+    const custom = (part as { customStats?: Record<string, number | boolean | string> })
+      .customStats
+    const expMul = typeof custom?.exp_multiplier === 'number' ? custom.exp_multiplier : null
+    const moneyMul = typeof custom?.money_multiplier === 'number' ? custom.money_multiplier : null
+    if (expMul !== null || moneyMul !== null) {
+      const pct = Math.round(((expMul ?? moneyMul ?? 1) - 1) * 100)
+      return pct > 0 ? `+${pct}% XP/$` : null
     }
+    const stats = part.stats ?? {}
+    const signed = (value: number | undefined): string | null => {
+      if (typeof value !== 'number' || value === 0) return null
+      const text = Number.isInteger(value) ? String(Math.abs(value)) : Math.abs(value).toFixed(1)
+      return `${value > 0 ? '+' : '−'}${text}`
+    }
+    const without = installed.filter((id) => WEAPON_MOD_PARTS[id]?.type !== 'bonus')
+    const delta = weaponStatDelta(weaponId, without, modId)
+    if (stats.concealment) return signed(delta.concealment)
+    if (stats.spread) return signed(delta.accuracy)
+    if (stats.recoil) return signed(delta.stability)
+    if (stats.damage) return signed(delta.damage)
+    if (typeof stats.total_ammo_mod === 'number' && stats.total_ammo_mod !== 0) {
+      return `+${stats.total_ammo_mod}%`
+    }
+    return null
   }
-  const ammo = stats.total_ammo_mod
-  if (typeof ammo === 'number' && ammo !== 0) {
-    return `${ammo > 0 ? '+' : '−'}${Math.abs(ammo)}%`
-  }
-  return null
 }
 
 // Extracted from `guis/textures/pd2/blackmarket/inv_detection_meter`
@@ -202,6 +223,7 @@ export default function WeaponCustomizeView({
     () => computeWeaponStats(weapon.id, installed),
     [weapon.id, installed],
   )
+  const bonusLabel = makeBonusLabel(weapon.id, installed)
   const stockStats = useMemo(() => computeWeaponStats(weapon.id, []), [weapon.id])
   const opticalIllusions = getLevel(state, 'optical-illusions') === 2
   const activeSlot = slots.find((entry) => entry.type === activeType) ?? null
