@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BuildsView } from './components/BuildsView'
 import { MenuBackdrop } from './components/MenuBackdrop'
 import { ArmorView, EquipmentView, MeleeView, PerksView } from './components/LoadoutViews'
@@ -28,7 +28,10 @@ import { useDirectionalBlur } from './lib/useDirectionalBlur'
 import type { BuildState, Lang, SkillLevel } from './lib/types'
 import { EMPTY_BUILD } from './lib/types'
 
-type Tab = 'skills' | 'perks' | 'armor' | 'equipment' | 'melee' | 'builds' | 'share'
+// The full weapon dataset lives in its own chunk; the codec only needs ids.
+const WeaponsView = lazy(() => import('./components/WeaponsView'))
+
+type Tab = 'skills' | 'perks' | 'armor' | 'equipment' | 'weapons' | 'melee' | 'builds' | 'share'
 
 const LANG_KEY = 'pd2.skilllab.lang'
 const FX_KEY = 'pd2.skilllab.fx'
@@ -38,6 +41,7 @@ const TABS: Array<[Tab, string, string]> = [
   ['perks', 'Перки', 'Perks'],
   ['armor', 'Броня', 'Armor'],
   ['equipment', 'Снаряжение', 'Equipment'],
+  ['weapons', 'Оружие', 'Weapons'],
   ['melee', 'Ближний бой', 'Melee'],
   ['builds', 'Билды', 'Builds'],
   ['share', 'Поделиться', 'Share'],
@@ -395,6 +399,25 @@ export default function App() {
             stats={stats}
             onChange={(patch) => setBuild((prev) => normalizeLoadout({ ...prev, ...patch }))}
           />
+        )}
+
+        {tab === 'weapons' && (
+          <Suspense
+            fallback={
+              <div className="loadout">
+                <p className="melee-empty">
+                  {tx(lang, 'Загрузка арсенала…', 'Loading arsenal…')}
+                </p>
+              </div>
+            }
+          >
+            <WeaponsView
+              state={build}
+              lang={lang}
+              stats={stats}
+              onChange={(patch) => setBuild((prev) => normalizeLoadout({ ...prev, ...patch }))}
+            />
+          </Suspense>
         )}
 
         {tab === 'melee' && (
