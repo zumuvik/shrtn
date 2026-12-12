@@ -3,6 +3,8 @@ dist/
 bin/
 server/bin/
 server/pd2skilllab
+__pycache__/
+*.pyc
 *.log
 .DS_Store
 
