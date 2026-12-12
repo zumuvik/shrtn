@@ -11,13 +11,16 @@ const iconFiles = new Set(
   ),
 )
 
-/** Drop the trailing melee byte to emulate a share link from before this field. */
+/** Drop the melee + weapon bytes to emulate a share link from before melee. */
 function withoutMeleeByte(code: string): string {
   const normalized = code.replace(/-/g, '+').replace(/_/g, '/')
   const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4)
   const binary = atob(padded)
   const bytes: number[] = []
   for (let i = 0; i < binary.length; i += 1) bytes.push(binary.charCodeAt(i))
+  bytes[0] = 1
+  bytes.pop()
+  bytes.pop()
   bytes.pop()
   return btoa(String.fromCharCode(...bytes))
     .replace(/\+/g, '-')

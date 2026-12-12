@@ -1,9 +1,22 @@
 import { ALL_SKILL_IDS } from './build'
 import { ARMORS, PERKS, THROWABLES } from '../data/perks'
 import { DEFAULT_MELEE_ID, MELEE_WEAPONS } from '../data/melee'
+import {
+  DEFAULT_PRIMARY_ID,
+  DEFAULT_SECONDARY_ID,
+  PRIMARY_WEAPON_IDS,
+  SECONDARY_WEAPON_IDS,
+} from '../data/weaponIndex'
+import { WEAPON_MOD_IDS } from '../data/weaponModIndex'
+import { modPosition, sanitizeWeaponMods } from './weaponConcealment'
 import { clamp, EMPTY_BUILD, type BuildState, type SkillLevel } from './types'
 
-const VERSION = 1
+// v3 appended installed weapon mods as positions in the frozen WEAPON_MOD_IDS
+// list; the section is omitted entirely for default blueprints. v2 appended the
+// primary/secondary weapon indices. v1 codes (no weapons) are still decoded and
+// fall back to the default loadout.
+const VERSION = 3
+const SUPPORTED_VERSIONS = new Set([1, 2, 3])
 
 const PERK_INDEX = PERKS.map((p) => p.id)
 const ARMOR_INDEX = ARMORS.map((a) => a.id)
@@ -24,6 +37,9 @@ const EQUIPMENT_INDEX = [
 const THROWABLE_INDEX = THROWABLES.map((t) => t.id)
 // Frozen codec order: never reorder, or previously shared links break.
 const MELEE_INDEX = MELEE_WEAPONS.map((w) => w.id)
+// Frozen codec order: never reorder, or previously shared links break.
+const PRIMARY_INDEX = PRIMARY_WEAPON_IDS
+const SECONDARY_INDEX = SECONDARY_WEAPON_IDS
 
 const toBase64Url = (bytes: number[]): string =>
   btoa(String.fromCharCode(...bytes))
@@ -71,13 +87,37 @@ export function encodeBuild(state: BuildState): string {
   bytes.push(clamp(Math.round(state.perkCards ?? 9), 1, 9))
   bytes.push(equipment2)
   bytes.push(Math.max(0, MELEE_INDEX.indexOf(state.meleeId)))
+  bytes.push(Math.max(0, PRIMARY_INDEX.indexOf(state.primaryId)))
+  bytes.push(Math.max(0, SECONDARY_INDEX.indexOf(state.secondaryId)))
+
+  const modSections: number[][] = []
+  let hasMods = false
+  for (const slot of ['primary', 'secondary'] as const) {
+    const weaponId = slot === 'primary' ? state.primaryId : state.secondaryId
+    const positions: number[] = []
+    for (const id of sanitizeWeaponMods(weaponId, state.weaponMods?.[slot])) {
+      const position = modPosition(id)
+      if (position !== undefined && position < 65536) positions.push(position)
+    }
+    if (positions.length) hasMods = true
+    modSections.push(positions)
+  }
+  if (hasMods) {
+    for (const positions of modSections) {
+      bytes.push(clamp(positions.length, 0, 255))
+      for (const position of positions.slice(0, 255)) {
+        bytes.push((position >> 8) & 0xff, position & 0xff)
+      }
+    }
+  }
   return toBase64Url(bytes)
 }
 
 export function decodeBuild(code: string): BuildState | null {
   if (!code) return null
   const bytes = fromBase64Url(code.trim())
-  if (!bytes || bytes.length < 25 || bytes[0] !== VERSION) return null
+  if (!bytes || bytes.length < 4 || !SUPPORTED_VERSIONS.has(bytes[0])) return null
+  const version = bytes[0]
 
   const skills: Record<string, SkillLevel> = {}
   let bitPos = 0
@@ -113,6 +153,40 @@ export function decodeBuild(code: string): BuildState | null {
   // Codes from before the melee field decode to the default weapon.
   const meleeId =
     bytes.length > tail + 9 ? (MELEE_INDEX[bytes[tail + 9]] ?? DEFAULT_MELEE_ID) : DEFAULT_MELEE_ID
+  // v1 codes predate the weapon slots: default both to the stock loadout.
+  const primaryId =
+    version >= 2 && bytes.length > tail + 10
+      ? (PRIMARY_INDEX[bytes[tail + 10]] ?? DEFAULT_PRIMARY_ID)
+      : DEFAULT_PRIMARY_ID
+  const secondaryId =
+    version >= 2 && bytes.length > tail + 11
+      ? (SECONDARY_INDEX[bytes[tail + 11]] ?? DEFAULT_SECONDARY_ID)
+      : DEFAULT_SECONDARY_ID
+
+  // v3 appends a mods section only when at least one slot deviates from the
+  // default blueprint: [pCount][positions...][sCount][positions...], positions
+  // are 2-byte big-endian indices into the frozen WEAPON_MOD_IDS list.
+  const weaponMods: Partial<Record<'primary' | 'secondary', string[]>> = {}
+  if (version >= 3 && bytes.length > tail + 12) {
+    let offset = tail + 12
+    for (const slot of ['primary', 'secondary'] as const) {
+      const count = bytes[offset]
+      offset += 1
+      if (count === undefined) break
+      const ids: string[] = []
+      for (let i = 0; i < count; i += 1) {
+        const hi = bytes[offset]
+        const lo = bytes[offset + 1]
+        if (hi === undefined || lo === undefined) break
+        offset += 2
+        const id = WEAPON_MOD_IDS[(hi << 8) | lo]
+        if (id !== undefined) ids.push(id)
+      }
+      const weaponId = slot === 'primary' ? primaryId : secondaryId
+      const clean = sanitizeWeaponMods(weaponId, ids)
+      if (clean.length) weaponMods[slot] = clean
+    }
+  }
 
   return {
     skills,
@@ -122,10 +196,13 @@ export function decodeBuild(code: string): BuildState | null {
     equipment2,
     throwable,
     meleeId,
+    primaryId,
+    secondaryId,
     detection,
     hpPercent,
     infamy,
     perkCards,
+    ...(Object.keys(weaponMods).length ? { weaponMods } : {}),
   }
 }
 
