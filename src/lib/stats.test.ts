@@ -5,6 +5,7 @@ import {
   computeStats,
   detectionRisk,
   lowBlowCrit,
+  riskFromConcealment,
   sneakyBastardDodge,
   totalConcealment,
   yakuzaBonuses,
@@ -72,6 +73,20 @@ describe('Yakuza health scaling', () => {
   })
 })
 
+describe('riskFromConcealment matches the game step table', () => {
+  // Exact values from tweak_data.weapon.stats.concealment at each tier index
+  // (index = Σ − 90). These match the game's Black Market readout, whereas the
+  // old linear interpolation drifted by up to 4 points between breakpoints.
+  const cases: Array<[number, number]> = [
+    [1, 75], [91, 75], [92, 69], [93, 63], [94, 58], [95, 55], [96, 52],
+    [100, 43], [101, 35], [105, 23], [110, 16], [114, 10], [118, 4], [119, 3],
+    [120, 3], [200, 3],
+  ]
+  it.each(cases)('total concealment %i → risk %i', (conc, risk) => {
+    expect(riskFromConcealment(conc)).toBe(risk)
+  })
+})
+
 describe('derived detection risk', () => {
   const withArmor = (armor: string, extra: Partial<BuildState> = {}): BuildState => ({
     ...EMPTY_BUILD,
@@ -80,9 +95,14 @@ describe('derived detection risk', () => {
   })
 
   it('keeps suits and light vests at the lowest risk', () => {
-    expect(detectionRisk(withArmor('suit'))).toBe(3)
-    expect(detectionRisk(withArmor('lbv'))).toBeLessThanOrEqual(4)
-    expect(detectionRisk(withArmor('lbv'))).toBeGreaterThanOrEqual(3)
+    const quiet = {
+      primaryId: 'x_shrew',
+      secondaryId: 'glock_17',
+    }
+    expect(detectionRisk(withArmor('suit', quiet))).toBe(3)
+    const lbvRisk = detectionRisk(withArmor('lbv', quiet))
+    expect(lbvRisk).toBeGreaterThanOrEqual(3)
+    expect(lbvRisk).toBeLessThanOrEqual(10)
   })
 
   it('raises the risk as the armor gets heavier', () => {
@@ -108,8 +128,9 @@ describe('derived detection risk', () => {
     )
     // Aced keeps the +2 melee from basic and adds +4 vest concealment.
     expect(vestAced - vestBase).toBe(6)
-    // Total concealment is clamped to the in-game maximum (119).
-    expect(totalConcealment(withArmor('suit', { perkCards: 9 }))).toBe(119)
+    // Default pair (amcar + glock 17) with the suit reaches 112: weapon pair
+    // 51 + melee 30 + suit 30 + Blending In 1.
+    expect(totalConcealment(withArmor('suit', { perkCards: 9 }))).toBe(112)
   })
 
   it('ignores the legacy stored detection value', () => {

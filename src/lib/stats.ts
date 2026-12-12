@@ -1,7 +1,13 @@
 import { ARMOR_BY_ID, PERK_BY_ID, type ArmorDef, type PerkDef } from '../data/perks'
 import { perkStatsAt } from '../data/perkCardStats'
 import { DEFAULT_MELEE_ID, MELEE_BY_ID, type MeleeWeapon } from '../data/melee'
+import {
+  DEFAULT_PRIMARY_ID,
+  DEFAULT_SECONDARY_ID,
+  WEAPON_CONCEALMENT,
+} from '../data/weaponIndex'
 import { getLevel } from './build'
+import { weaponConcealment, weaponSilencer } from './weaponConcealment'
 import { clamp, type BuildState } from './types'
 
 export const BASE_HP = 230
@@ -58,25 +64,69 @@ export interface Stats {
 }
 
 /**
- * Concealment of the primary + secondary pair. Melee concealment is added on
- * top, matching `blackmarketmanager:_get_concealment`.
+ * Concealment of the equipped primary + secondary pair, matching
+ * `blackmarketmanager:_get_concealment`. Includes installed mods and the
+ * Optical Illusions Ace silencer bonus.
  */
-export const PRIMARY_SECONDARY_CONCEALMENT = 62
+export function weaponPairConcealment(state: BuildState): number {
+  const primaryId =
+    WEAPON_CONCEALMENT[state.primaryId] !== undefined
+      ? state.primaryId
+      : DEFAULT_PRIMARY_ID
+  const secondaryId =
+    WEAPON_CONCEALMENT[state.secondaryId] !== undefined
+      ? state.secondaryId
+      : DEFAULT_SECONDARY_ID
+  const primaryMods = state.weaponMods?.primary
+  const secondaryMods = state.weaponMods?.secondary
+  let total =
+    weaponConcealment(primaryId, primaryMods) +
+    weaponConcealment(secondaryId, secondaryMods)
+  if (getLevel(state, 'optical-illusions') === 2) {
+    total += weaponSilencer(primaryId, primaryMods).bonus
+    total += weaponSilencer(secondaryId, secondaryMods).bonus
+  }
+  return total
+}
 
 /** `#tweak_data.weapon.stats.concealment`: the game clamps total concealment here. */
 const MAX_CONCEALMENT = 119
 
-/** Concealment → detection risk anchors from the in-game table (descending risk). */
-const DETECTION_ANCHORS: Array<[concealment: number, risk: number]> = [
-  [91, 75],
-  [95, 55],
-  [100, 43],
-  [105, 23],
-  [110, 16],
-  [114, 10],
-  [118, 4],
-  [119, 3],
+/**
+ * `tweak_data.weapon.stats.concealment` — the 30-entry visibility multiplier
+ * table (`weapontweakdata.lua`). Detection risk is a step function of the
+ * concealment *index*, not a linear map of the concealment points: the game
+ * computes `index = clamp(Σconcealment - 90, 1, 30)` and looks the tier up
+ * here, so risk only changes at the table's non-uniform breakpoints.
+ */
+const CONCEALMENT_TIERS = [
+  0.3, 0.4, 0.5, 0.6, 0.65, 0.7, 0.75, 0.8, 0.825, 0.85, 1, 1.05, 1.1, 1.15,
+  1.2, 1.225, 1.25, 1.275, 1.3, 1.325, 1.35, 1.375, 1.4, 1.425, 1.45, 1.475,
+  1.5, 1.525, 1.55, 1.6,
 ]
+
+/**
+ * `BlackMarketManager:_calculate_suspicion_offset` with the GUI's
+ * `SUSPICION_OFFSET_LERP = 0.75`: `round(75 · (1 − (tier − min) / (max − min)))`,
+ * precomputed per index so the ring is an exact 1:1 lookup, never interpolated.
+ */
+function tierToRisk(tier: number): number {
+  const min = CONCEALMENT_TIERS[0]
+  const max = CONCEALMENT_TIERS[CONCEALMENT_TIERS.length - 1]
+  const susp = clamp(1 - (tier - min) / (max - min), 0, 1)
+  return Math.round(75 * susp)
+}
+
+/** Index 0 unused; slots 1..29 mirror the reachable game tiers. Index 30
+ * (risk 0) is unreachable: visibility clamps to ≥1, so total concealment
+ * tops out at index 29 → risk 3 (the in-game "MINIMUM DETECTION" state). */
+const DETECTION_RISK_BY_INDEX = [0, ...CONCEALMENT_TIERS.map(tierToRisk)]
+
+/** Maps a total-concealment point sum to the game's detection risk (3–75). */
+export function riskFromConcealment(concealment: number): number {
+  const index = clamp(concealment - 90, 1, CONCEALMENT_TIERS.length - 1)
+  return DETECTION_RISK_BY_INDEX[index]
+}
 
 /** Selected melee weapon, falling back to the default for stale builds. */
 export function meleeWeapon(state: BuildState): MeleeWeapon {
@@ -96,26 +146,15 @@ export function totalConcealment(state: BuildState): number {
   const concealBonus =
     (state.perkCards >= 4 ? 1 : 0) + (armor.id !== 'suit' && innerPocketsAced ? 4 : 0)
   return clamp(
-    PRIMARY_SECONDARY_CONCEALMENT + meleeConcealment(state) + armor.concealment + concealBonus,
+    weaponPairConcealment(state) + meleeConcealment(state) + armor.concealment + concealBonus,
     1,
     MAX_CONCEALMENT,
   )
 }
 
-/** Interpolates the in-game concealment table; range 3 (suit) – 75 (loud gear). */
+/** Exact step lookup of the game's concealment table; range 3 (suit) – 75 (loud gear). */
 export function detectionRisk(state: BuildState): number {
-  const concealment = totalConcealment(state)
-  if (concealment >= DETECTION_ANCHORS[DETECTION_ANCHORS.length - 1][0]) return 3
-  if (concealment <= DETECTION_ANCHORS[0][0]) return 75
-  for (let i = 0; i < DETECTION_ANCHORS.length - 1; i += 1) {
-    const [c0, r0] = DETECTION_ANCHORS[i]
-    const [c1, r1] = DETECTION_ANCHORS[i + 1]
-    if (concealment <= c1) {
-      const t = (concealment - c0) / (c1 - c0)
-      return Math.round(r0 + (r1 - r0) * t)
-    }
-  }
-  return 3
+  return riskFromConcealment(totalConcealment(state))
 }
 
 /** Low Blow: 3% crit per 3 (basic) or 1 (aced) detection risk under 35, capped at 30%. */
