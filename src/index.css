@@ -3537,47 +3537,43 @@ html {
 .bm-risk {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 8px;
+  gap: 10px;
+  margin-top: 6px;
 }
+/* In-game ring box: 64 px texture at 0.75 scale. */
 .bm-ring {
-  width: 112px;
-  height: 112px;
+  width: 48px;
+  height: 48px;
   flex: none;
-}
-.bm-ring-track {
-  stroke: #141f2b;
-}
-/* Stroke colors are risk-driven and set inline (see RiskRing). */
-.bm-ring-blue {
-  filter: drop-shadow(0 0 4px rgba(37, 196, 255, 0.45));
+  overflow: visible;
 }
 .bm-ring-value {
-  fill: #eef6fc;
+  fill: #ffffff;
   font-family: var(--font-display);
-  font-size: 30px;
-  letter-spacing: 0.04em;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 .bm-risk-side {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
 }
 .bm-risk-label {
   font-family: var(--font-display);
   font-size: 12px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #eef4f8;
 }
 .bm-risk-preview {
   align-self: flex-start;
-  padding: 2px 8px;
+  padding: 1px 6px;
   border: 1px solid rgba(84, 200, 255, 0.5);
   border-radius: 3px;
-  font-size: 12px;
-  letter-spacing: 0.05em;
+  font-size: 11px;
+  letter-spacing: 0.03em;
   color: #8fd6ff;
   background: rgba(84, 200, 255, 0.08);
 }

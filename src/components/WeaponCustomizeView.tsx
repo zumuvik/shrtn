@@ -86,78 +86,63 @@ function bonusLabel(partId: string): string | null {
   return null
 }
 
-const RISK_MIN = 3
-const RISK_MAX = 75
-
-const mixColor = (
-  from: readonly [number, number, number],
-  to: readonly [number, number, number],
-  t: number,
-): string =>
-  `rgb(${from.map((v, i) => Math.round(v + (to[i] - v) * t)).join(',')})`
-
-// Game ring palette: both gauges desaturate toward the dark end as risk drops.
-const BLUE_DARK = [45, 95, 130] as const
-const BLUE_BRIGHT = [37, 196, 255] as const
-const RED_DARK = [95, 36, 25] as const
-const RED_BRIGHT = [229, 84, 42] as const
+// Extracted from `guis/textures/pd2/blackmarket/inv_detection_meter`
+// (assets_02_0.crate, 64×64, content in the left half; the right half is a
+// mirrored copy via `set_texture_rect(64,0,-64,64)`):
+//   blue arc 180°→270° (6h→9h), radii 25–30 (≈5px), rgba(0,169,255,211)
+//   red  arc 270°→340° (9h→11:20), radii 20–30 (≈10px), rgba(255,42,0,230)
+//   ~20°/side gap before 12h
+// `VertexColorTexturedRadial` sweeps the vertex RED channel over 360°, while
+// the texture arc starts at 180°; blackmarketgui sets
+// Color(0.5 + suspicion·0.5, 1, 1) ⇒ net fill per side = suspicion·180°,
+// measured from 6 o'clock upward (verified against in-game screenshots:
+// DR 23 → 41°/side blue, DR 69 → blue full + ~34-49°/side crimson). The
+// vertex tint only darkens the baked red arc; blue stays constant.
+const RING_BLUE = 'rgb(0,169,255)'
+const ringRed = (tint: number) => `rgb(${Math.round(255 * tint)},42,0)`
 
 /**
- * The authentic Black Market suspicion ring (see in-game screenshots):
- * a blue arc centered at 6 o'clock whose total sweep grows with risk up to
- * the lower half (180°), plus two crimson arcs that start beside the 12
- * o'clock gap and grow down toward 9/3 o'clock as risk *falls*. Both colors
- * brighten with the risk value; arc ends are flat. Drawn as explicit path
- * arcs — dash-offset tricks on `<circle>` misposition in some engines.
+ * Authentic Black Market detection ring: faint full track (the game's
+ * background bitmap, alpha 0.2) plus a filled arc growing from 6 o'clock —
+ * blue up to 9/3 o'clock, then crimson toward the 12 o'clock gap. Geometry
+ * and colors mirror the extracted texture at the in-game 0.75 scale.
  */
-function RiskRing({ risk }: { risk: number }) {
-  const frac = Math.max(0, Math.min(1, (risk - RISK_MIN) / (RISK_MAX - RISK_MIN)))
-  const r = 44
-  const cx = 55
-  const cy = 55
-  // Angles in degrees, clockwise, 0 = 12 o'clock.
-  const point = (deg: number): string => {
-    const a = ((deg - 90) * Math.PI) / 180
-    return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`
+export function RiskRing({ risk }: { risk: number }) {
+  const value = Math.max(0, Math.min(0.75, risk / 100))
+  const sweep = value * 180 // degrees per side, from 6 o'clock upward
+  const cx = 32
+  const cy = 32
+  const point = (deg: number, r: number): string => {
+    const a = (deg * Math.PI) / 180
+    return `${(cx + r * Math.sin(a)).toFixed(2)} ${(cy - r * Math.cos(a)).toFixed(2)}`
   }
-  const arc = (from: number, to: number): string =>
-    `M ${point(from)} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${point(to)}`
-  const blueHalf = frac * 90
-  const gap = 6
-  // Crimson grows from the 12 o'clock gap down the top half as the raw risk
-  // value falls below 100 (screenshots: ~22°/side at DR 69, ~63°/side at 23).
-  const redLen = Math.max(0, (1 - risk / 100) * 90 - gap)
-  return (
-    <svg className="bm-ring" viewBox="0 0 110 110" role="img" aria-label={`risk ${risk}`}>
-      <circle className="bm-ring-track" cx={cx} cy={cy} r={r} fill="none" strokeWidth="9" />
-      {redLen > 0.5 && (
+  const arc = (from: number, to: number, r: number): string =>
+    `M ${point(from, r)} A ${r} ${r} 0 ${Math.abs(to - from) > 180 ? 1 : 0} ${to > from ? 1 : 0} ${point(to, r)}`
+  const blueR = 27.5
+  const redR = 25.5
+  const blueSpan = Math.min(sweep, 90)
+  const redSpan = Math.max(0, Math.min(sweep - 90, 70))
+  const layer = (bSpan: number, rSpan: number, redStroke: string) => (
+    <>
+      {bSpan > 0.2 && (
         <>
-          <path
-            className="bm-ring-red"
-            d={arc(360 - gap - redLen, 360 - gap)}
-            fill="none"
-            strokeWidth="9"
-            stroke={mixColor(RED_DARK, RED_BRIGHT, frac)}
-          />
-          <path
-            className="bm-ring-red"
-            d={arc(gap, gap + redLen)}
-            fill="none"
-            strokeWidth="9"
-            stroke={mixColor(RED_DARK, RED_BRIGHT, frac)}
-          />
+          <path d={arc(180, 180 + bSpan, blueR)} fill="none" strokeWidth="5" stroke={RING_BLUE} />
+          <path d={arc(180, 180 - bSpan, blueR)} fill="none" strokeWidth="5" stroke={RING_BLUE} />
         </>
       )}
-      {blueHalf > 0.5 && (
-        <path
-          className="bm-ring-blue"
-          d={arc(180 - blueHalf, 180 + blueHalf)}
-          fill="none"
-          strokeWidth="9"
-          stroke={mixColor(BLUE_DARK, BLUE_BRIGHT, frac)}
-        />
+      {rSpan > 0.2 && (
+        <>
+          <path d={arc(270, 270 + rSpan, redR)} fill="none" strokeWidth="10" stroke={redStroke} />
+          <path d={arc(90, 90 - rSpan, redR)} fill="none" strokeWidth="10" stroke={redStroke} />
+        </>
       )}
-      <text className="bm-ring-value" x={cx} y={cy} textAnchor="middle" dominantBaseline="central">
+    </>
+  )
+  return (
+    <svg className="bm-ring" viewBox="0 0 64 64" role="img" aria-label={`risk ${risk}`}>
+      <g opacity={0.2}>{layer(90, 70, ringRed(1))}</g>
+      <g opacity={0.86}>{layer(blueSpan, redSpan, ringRed(0.5 + value * 0.5))}</g>
+      <text className="bm-ring-value" x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central">
         {risk}
       </text>
     </svg>
