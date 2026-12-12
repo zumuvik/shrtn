@@ -8,7 +8,7 @@ import {
   type SkillDef,
   type TreeDef,
 } from '../data/skills'
-import { getLevel, subtreePoints, subtreePointsBelow } from '../lib/build'
+import { getLevel, subtreeFillPercent, subtreePoints, subtreePointsBelow } from '../lib/build'
 import { nudgeStage } from '../lib/motion'
 import { playSfx } from '../lib/sfx'
 import type { Stats } from '../lib/stats'
@@ -81,7 +81,7 @@ function SubtreeColumn({
   onDowngrade: (id: string) => void
 }) {
   const pts = subtreePoints(state, subtree.id)
-  const fill = Math.min(100, (pts / (state.infamy ? 16 : 18)) * 100)
+  const fill = subtreeFillPercent(pts, state.infamy)
   const tiers = useMemo(
     () =>
       ([4, 3, 2, 1] as const).map((tier) => ({
@@ -93,8 +93,8 @@ function SubtreeColumn({
 
   return (
     <section className="skill-column" style={{ ['--fill' as string]: `${fill}%` }}>
-      <span className="column-fill" aria-hidden />
       <div className="tier-stack">
+        <span className="column-fill" aria-hidden />
         {tiers.map(({ tier, skills }) => {
           const below = subtreePointsBelow(state, subtree.id, tier)
           const required = tierThreshold(tier, state.infamy)

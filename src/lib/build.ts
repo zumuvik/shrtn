@@ -11,7 +11,17 @@ import {
 } from '../data/skills'
 import { ARMOR_BY_ID, EQUIPMENT_BY_ID, PERK_GADGET, THROWABLE_BY_ID } from '../data/perks'
 import { DEFAULT_MELEE_ID, MELEE_BY_ID } from '../data/melee'
-import { clamp, EMPTY_BUILD, MAX_POINTS, type BuildState, type SkillLevel } from './types'
+import {
+  DEFAULT_PRIMARY_ID,
+  DEFAULT_SECONDARY_ID,
+  PRIMARY_WEAPON_IDS,
+  SECONDARY_WEAPON_IDS,
+} from '../data/weaponIndex'
+import { clamp, EMPTY_BUILD, MAX_POINTS, type BuildState, type SkillLevel, type WeaponSlotKey } from './types'
+import { sanitizeWeaponMods } from './weaponConcealment'
+
+const PRIMARY_WEAPON_SET = new Set(PRIMARY_WEAPON_IDS)
+const SECONDARY_WEAPON_SET = new Set(SECONDARY_WEAPON_IDS)
 
 export const getLevel = (state: BuildState, id: string): SkillLevel => state.skills[id] ?? 0
 
@@ -35,6 +45,23 @@ export function subtreePoints(state: BuildState, subtreeId: string): number {
     if (SUBTREE_BY_SKILL[def.id] !== subtreeId) return sum
     return sum + skillPoints(def, getLevel(state, def.id))
   }, 0)
+}
+
+/**
+ * Vertical fill of a subtree column as a percentage of its four-tier area.
+ *
+ * The scale is piecewise-linear between the unlock thresholds so every tier
+ * boundary sits at 25% of the column: 0 / 1 / 3 / t4 points map to
+ * 0 / 25 / 50 / 75%. Points above the tier-4 threshold fill the last quarter,
+ * which is exactly the cost of a tier-4 skill (4 + 8 = 12 points).
+ */
+export function subtreeFillPercent(points: number, infamy: boolean): number {
+  const tier4 = tierThreshold(4, infamy)
+  if (points <= 0) return 0
+  if (points <= 1) return (points / 1) * 25
+  if (points <= 3) return 25 + ((points - 1) / 2) * 25
+  if (points <= tier4) return 50 + ((points - 3) / (tier4 - 3)) * 25
+  return 75 + Math.min((points - tier4) / 12, 1) * 25
 }
 
 export function treePoints(state: BuildState, treeId: string): number {
@@ -181,6 +208,26 @@ export function normalizeLoadout(state: BuildState): BuildState {
   if (!MELEE_BY_ID[next.meleeId]) {
     next = { ...next, meleeId: DEFAULT_MELEE_ID }
   }
+  if (!PRIMARY_WEAPON_SET.has(next.primaryId)) {
+    next = { ...next, primaryId: DEFAULT_PRIMARY_ID }
+  }
+  if (!SECONDARY_WEAPON_SET.has(next.secondaryId)) {
+    next = { ...next, secondaryId: DEFAULT_SECONDARY_ID }
+  }
+  if (next.weaponMods) {
+    const mods: Partial<Record<WeaponSlotKey, string[]>> = {}
+    let changed = false
+    for (const slot of ['primary', 'secondary'] as const) {
+      const prev = next.weaponMods[slot]
+      const clean = sanitizeWeaponMods(slot === 'primary' ? next.primaryId : next.secondaryId, prev)
+      if (clean.length) mods[slot] = clean
+      changed =
+        changed ||
+        clean.length !== (prev?.length ?? 0) ||
+        clean.some((id, i) => id !== prev?.[i])
+    }
+    if (changed) next = { ...next, weaponMods: Object.keys(mods).length ? mods : undefined }
+  }
   const gadget = PERK_GADGET[next.perk]
   if (gadget && next.throwable !== gadget) next = { ...next, throwable: gadget }
   else if (!gadget && THROWABLE_BY_ID[next.throwable]?.perk) {
@@ -275,7 +322,7 @@ export function sanitizeBuild(input: Partial<BuildState> | null | undefined): Bu
     const raw = input.skills?.[def.id]
     if (raw === 1 || raw === 2) skills[def.id] = raw
   }
-  return normalizeLoadout({
+  const resolved = normalizeLoadout({
     ...base,
     skills,
     perk: typeof input.perk === 'string' ? input.perk : base.perk,
@@ -284,11 +331,23 @@ export function sanitizeBuild(input: Partial<BuildState> | null | undefined): Bu
     equipment2: typeof input.equipment2 === 'string' ? input.equipment2 : base.equipment2,
     throwable: typeof input.throwable === 'string' ? input.throwable : base.throwable,
     meleeId: typeof input.meleeId === 'string' ? input.meleeId : base.meleeId,
+    primaryId: typeof input.primaryId === 'string' ? input.primaryId : base.primaryId,
+    secondaryId: typeof input.secondaryId === 'string' ? input.secondaryId : base.secondaryId,
     detection: clamp(Math.round(input.detection ?? base.detection), 3, 75),
     hpPercent: clamp(Math.round(input.hpPercent ?? base.hpPercent), 0, 100),
     infamy: Boolean(input.infamy),
     perkCards: clamp(Math.round(input.perkCards ?? base.perkCards), 1, 9),
   })
+
+  const weaponMods: Partial<Record<WeaponSlotKey, string[]>> = {}
+  for (const slot of ['primary', 'secondary'] as const) {
+    const parts = input.weaponMods?.[slot]
+    if (!Array.isArray(parts)) continue
+    const weaponId = slot === 'primary' ? resolved.primaryId : resolved.secondaryId
+    const clean = sanitizeWeaponMods(weaponId, parts).slice(0, 64)
+    if (clean.length) weaponMods[slot] = clean
+  }
+  return Object.keys(weaponMods).length ? { ...resolved, weaponMods } : resolved
 }
 
 export const ALL_SKILL_IDS = ALL_SKILLS.map((s) => s.id)

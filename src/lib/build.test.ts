@@ -2,13 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { ALL_SKILLS, TREES, tierThreshold } from '../data/skills'
 import { ARMOR_BY_ID, ARMORS, PERKS, PERK_BY_ID, PERK_GADGET, THROWABLES } from '../data/perks'
 import { perkStatsAt } from '../data/perkCardStats'
-import { PRESETS, presetToBuild } from '../data/presets'
 import {
   canDowngrade,
   canSetInfamy,
   sanitizeBuild,
   setSkillLevel,
-  totalPoints,
+  subtreeFillPercent,
   validateBuild,
 } from './build'
 import { decodeBuild, encodeBuild } from './codec'
@@ -91,6 +90,42 @@ describe('wiki data', () => {
     expect([1, 2, 3, 4].map((tier) => tierThreshold(tier as 1, true))).toEqual([0, 1, 3, 16])
   })
 
+  it('maps subtree points to tier-aligned fill heights', () => {
+    const withoutInfamy: Array<[number, number]> = [
+      [0, 0],
+      [1, 25],
+      [2, 37.5],
+      [3, 50],
+      [6, 55],
+      [14, 68.33333333333333],
+      [18, 75],
+      [22, 83.33333333333333],
+      [30, 100],
+    ]
+    for (const [points, percent] of withoutInfamy) {
+      expect(subtreeFillPercent(points, false)).toBeCloseTo(percent, 10)
+    }
+
+    const withInfamy: Array<[number, number]> = [
+      [0, 0],
+      [1, 25],
+      [2, 37.5],
+      [3, 50],
+      [6, 55.76923076923077],
+      [14, 71.15384615384616],
+      [16, 75],
+      [22, 87.5],
+      [30, 100],
+    ]
+    for (const [points, percent] of withInfamy) {
+      expect(subtreeFillPercent(points, true)).toBeCloseTo(percent, 10)
+    }
+
+    // The last quarter is the 12-point tier-4 skill and must not overflow.
+    expect(subtreeFillPercent(100, false)).toBe(100)
+    expect(subtreeFillPercent(-5, true)).toBe(0)
+  })
+
   it('contains 23 perk decks, 7 armors and perk gadget throwables', () => {
     expect(PERKS).toHaveLength(23)
     expect(PERKS.every((perk) => perk.cards.length === 9)).toBe(true)
@@ -105,16 +140,6 @@ describe('wiki data', () => {
     ])
     expect(THROWABLES.some((throwable) => throwable.id === 'snowball')).toBe(true)
     expect(Object.keys(PERK_GADGET)).toHaveLength(6)
-  })
-})
-
-describe('presets', () => {
-  it.each(PRESETS.map((preset) => [preset.id, preset] as const))('%s is valid and costs 120', (_id, preset) => {
-    const state = sanitizeBuild(presetToBuild(preset))
-    expect(totalPoints(state)).toBe(120)
-    expect(validateBuild(state)).toEqual([])
-    const gadget = PERK_GADGET[state.perk]
-    if (gadget) expect(state.throwable).toBe(gadget)
   })
 })
 

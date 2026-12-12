@@ -1,7 +1,11 @@
 import { DEFAULT_MELEE_ID } from '../data/melee'
+import { DEFAULT_PRIMARY_ID, DEFAULT_SECONDARY_ID } from '../data/weaponIndex'
 
 export type Lang = 'ru' | 'en'
 export type SkillLevel = 0 | 1 | 2
+
+/** Weapon slots that can carry mods (blueprint part ids). Reserved for now. */
+export type WeaponSlotKey = 'primary' | 'secondary'
 
 export interface BuildState {
   skills: Record<string, SkillLevel>
@@ -13,6 +17,15 @@ export interface BuildState {
   throwable: string
   /** Selected melee weapon id from MELEE_BY_ID. */
   meleeId: string
+  /** Selected primary weapon id from PRIMARY_WEAPON_IDS. */
+  primaryId: string
+  /** Selected secondary weapon id from SECONDARY_WEAPON_IDS. */
+  secondaryId: string
+  /**
+   * Installed weapon mods per slot, keyed by part id. Optional so builds made
+   * before the weapon screen (and future mod support) keep working.
+   */
+  weaponMods?: Partial<Record<WeaponSlotKey, string[]>>
   /** Detection risk, 3..75. */
   detection: number
   /** Remaining health in percent, 0..100 (drives Berserker). */
@@ -33,6 +46,8 @@ export const EMPTY_BUILD: BuildState = {
   equipment2: '',
   throwable: 'frag',
   meleeId: DEFAULT_MELEE_ID,
+  primaryId: DEFAULT_PRIMARY_ID,
+  secondaryId: DEFAULT_SECONDARY_ID,
   detection: 3,
   hpPercent: 100,
   infamy: false,
