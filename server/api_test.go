@@ -56,6 +56,8 @@ func TestFrontendPublishPayloadDecodes(t *testing.T) {
 			"equipment2":"ammo-bag",
 			"throwable":"frag",
 			"meleeId":"cqc",
+			"primaryId":"ak74",
+			"secondaryId":"p226",
 			"detection":3,
 			"hpPercent":100,
 			"infamy":false,
@@ -76,10 +78,16 @@ func TestFrontendPublishPayloadDecodes(t *testing.T) {
 	if in.Build.MeleeID != "cqc" {
 		t.Fatalf("meleeId lost: %+v", in.Build)
 	}
+	if in.Build.PrimaryID != "ak74" || in.Build.SecondaryID != "p226" {
+		t.Fatalf("weapon ids lost: %+v", in.Build)
+	}
 
 	out := sanitizeBuild(in.Build)
 	if out.Equipment2 != "ammo-bag" || out.PerkCards != 9 || out.MeleeID != "cqc" {
 		t.Fatalf("sanitizeBuild dropped new fields: %+v", out)
+	}
+	if out.PrimaryID != "ak74" || out.SecondaryID != "p226" {
+		t.Fatalf("sanitizeBuild dropped weapon ids: %+v", out)
 	}
 }
 
@@ -97,5 +105,73 @@ func TestSanitizeBuildDefaultsMelee(t *testing.T) {
 	out = sanitizeBuild(BuildState{MeleeID: "cqc"})
 	if out.MeleeID != "cqc" {
 		t.Fatalf("valid melee = %q, want cqc", out.MeleeID)
+	}
+}
+
+// Older builds.json records have no weapon ids; saving them must not fail and
+// the API normalizes empty slots to the stock primary/secondary.
+func TestSanitizeBuildDefaultsWeapons(t *testing.T) {
+	out := sanitizeBuild(BuildState{Perk: "rogue", Armor: "suit"})
+	if out.PrimaryID != "amcar" || out.SecondaryID != "glock_17" {
+		t.Fatalf("weapon defaults = %q/%q, want amcar/glock_17", out.PrimaryID, out.SecondaryID)
+	}
+	out = sanitizeBuild(BuildState{PrimaryID: "  ", SecondaryID: " "})
+	if out.PrimaryID != "amcar" || out.SecondaryID != "glock_17" {
+		t.Fatalf("blank weapons = %q/%q, want defaults", out.PrimaryID, out.SecondaryID)
+	}
+	out = sanitizeBuild(BuildState{PrimaryID: "ak74", SecondaryID: "saw_secondary"})
+	if out.PrimaryID != "ak74" || out.SecondaryID != "saw_secondary" {
+		t.Fatalf("valid weapons = %q/%q", out.PrimaryID, out.SecondaryID)
+	}
+}
+
+// Builds published from the weapon screen carry installed mod part ids per
+// slot; the API must keep them and drop junk slots/entries.
+func TestSanitizeBuildWeaponMods(t *testing.T) {
+	out := sanitizeBuild(BuildState{
+		WeaponMods: map[string][]string{
+			"primary":   {"wpn_fps_upg_ass_m4_m_quad", "  ", strings.Repeat("x", 65)},
+			"secondary": {},
+			"melee":     {"wpn_fps_mel_bayonet"},
+		},
+	})
+	if len(out.WeaponMods["primary"]) != 1 || out.WeaponMods["primary"][0] != "wpn_fps_upg_ass_m4_m_quad" {
+		t.Fatalf("primary mods = %v", out.WeaponMods["primary"])
+	}
+	if _, ok := out.WeaponMods["secondary"]; ok {
+		t.Fatalf("empty slot kept: %v", out.WeaponMods)
+	}
+	if _, ok := out.WeaponMods["melee"]; ok {
+		t.Fatalf("unknown slot kept: %v", out.WeaponMods)
+	}
+
+	// A stock build stores no weaponMods at all.
+	stock := sanitizeBuild(BuildState{})
+	if stock.WeaponMods != nil {
+		t.Fatalf("stock build has weaponMods: %v", stock.WeaponMods)
+	}
+
+	const payload = `{"build":{"skills":{},"perk":"rogue","armor":"suit","equipment":"doctor-bag","equipment2":"","throwable":"frag","detection":3,"hpPercent":100,"infamy":false,"perkCards":9,"weaponMods":{"primary":["wpn_fps_upg_ass_m4_m_quad"]}}}`
+	decoder := json.NewDecoder(strings.NewReader(payload))
+	decoder.DisallowUnknownFields()
+	var in struct {
+		Build BuildState `json:"build"`
+	}
+	if err := decoder.Decode(&in); err != nil {
+		t.Fatalf("payload with weaponMods rejected: %v", err)
+	}
+	if len(in.Build.WeaponMods["primary"]) != 1 {
+		t.Fatalf("weaponMods lost on decode: %+v", in.Build)
+	}
+
+	raw, err := json.Marshal(sanitizeBuild(in.Build))
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if !strings.Contains(string(raw), `"weaponMods"`) {
+		t.Fatalf("weaponMods missing from JSON: %s", raw)
+	}
+	if strings.Contains(string(raw), `"weaponMods":null`) {
+		t.Fatalf("stock build serializes weaponMods:null: %s", raw)
 	}
 }

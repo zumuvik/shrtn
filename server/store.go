@@ -12,17 +12,23 @@ import (
 
 // BuildState mirrors the compact front-end build state.
 type BuildState struct {
-	Skills     map[string]int `json:"skills"`
-	Perk       string         `json:"perk"`
-	Armor      string         `json:"armor"`
-	Equipment  string         `json:"equipment"`
-	Equipment2 string         `json:"equipment2"`
-	Throwable  string         `json:"throwable"`
-	MeleeID    string         `json:"meleeId,omitempty"`
-	Detection  int            `json:"detection"`
-	HPPercent  int            `json:"hpPercent"`
-	Infamy     bool           `json:"infamy"`
-	PerkCards  int            `json:"perkCards"`
+	Skills      map[string]int `json:"skills"`
+	Perk        string         `json:"perk"`
+	Armor       string         `json:"armor"`
+	Equipment   string         `json:"equipment"`
+	Equipment2  string         `json:"equipment2"`
+	Throwable   string         `json:"throwable"`
+	MeleeID     string         `json:"meleeId,omitempty"`
+	PrimaryID   string         `json:"primaryId,omitempty"`
+	SecondaryID string         `json:"secondaryId,omitempty"`
+	// WeaponMods holds installed blueprint part ids per weapon slot
+	// ("primary"/"secondary"). Absent for stock blueprints and for builds
+	// saved before the modification screen existed.
+	WeaponMods map[string][]string `json:"weaponMods,omitempty"`
+	Detection  int                 `json:"detection"`
+	HPPercent  int                 `json:"hpPercent"`
+	Infamy     bool                `json:"infamy"`
+	PerkCards  int                 `json:"perkCards"`
 }
 
 // Build is a catalog entry stored on disk and served over the API.

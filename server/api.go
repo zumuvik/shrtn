@@ -49,17 +49,19 @@ func trimMax(s string, max int) string {
 
 func sanitizeBuild(in BuildState) BuildState {
 	out := BuildState{
-		Skills:     map[string]int{},
-		Perk:       trimMax(in.Perk, 40),
-		Armor:      trimMax(in.Armor, 40),
-		Equipment:  trimMax(in.Equipment, 40),
-		Equipment2: trimMax(in.Equipment2, 40),
-		Throwable:  trimMax(in.Throwable, 40),
-		MeleeID:    trimMax(in.MeleeID, 40),
-		Detection:  in.Detection,
-		HPPercent:  in.HPPercent,
-		Infamy:     in.Infamy,
-		PerkCards:  in.PerkCards,
+		Skills:      map[string]int{},
+		Perk:        trimMax(in.Perk, 40),
+		Armor:       trimMax(in.Armor, 40),
+		Equipment:   trimMax(in.Equipment, 40),
+		Equipment2:  trimMax(in.Equipment2, 40),
+		Throwable:   trimMax(in.Throwable, 40),
+		MeleeID:     trimMax(in.MeleeID, 40),
+		PrimaryID:   trimMax(in.PrimaryID, 64),
+		SecondaryID: trimMax(in.SecondaryID, 64),
+		Detection:   in.Detection,
+		HPPercent:   in.HPPercent,
+		Infamy:      in.Infamy,
+		PerkCards:   in.PerkCards,
 	}
 	if out.Perk == "" {
 		out.Perk = "rogue"
@@ -69,6 +71,13 @@ func sanitizeBuild(in BuildState) BuildState {
 	}
 	if out.MeleeID == "" {
 		out.MeleeID = "weapon"
+	}
+	// Builds saved before the weapon screen fall back to the stock loadout.
+	if out.PrimaryID == "" {
+		out.PrimaryID = "amcar"
+	}
+	if out.SecondaryID == "" {
+		out.SecondaryID = "glock_17"
 	}
 	if out.Detection < 3 || out.Detection > 75 {
 		out.Detection = 3
@@ -89,6 +98,26 @@ func sanitizeBuild(in BuildState) BuildState {
 		}
 		out.Skills[trimMax(id, 64)] = level
 		count++
+	}
+	for slot, parts := range in.WeaponMods {
+		if slot != "primary" && slot != "secondary" {
+			continue
+		}
+		clean := make([]string, 0, len(parts))
+		for _, part := range parts {
+			part = strings.TrimSpace(part)
+			if part == "" || len(part) > 64 || len(clean) >= 32 {
+				continue
+			}
+			clean = append(clean, part)
+		}
+		if len(clean) == 0 {
+			continue
+		}
+		if out.WeaponMods == nil {
+			out.WeaponMods = map[string][]string{}
+		}
+		out.WeaponMods[slot] = clean
 	}
 	return out
 }
