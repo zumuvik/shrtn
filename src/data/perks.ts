@@ -467,7 +467,7 @@ export const EQUIPMENT: EquipmentDef[] = [
   {
     id: "ammo-bag",
     name: { en: "Ammo Bag", ru: "Сумка с патронами" },
-    image: "/assets/deployables/ammo_bag.png",
+    image: "/assets/deployables/ammo_bag.webp",
     base: 1,
     countLabel: { en: ["bag", "bags"], ru: ["сумка", "сумки", "сумок"] },
     uses: 4,
@@ -480,7 +480,7 @@ export const EQUIPMENT: EquipmentDef[] = [
   {
     id: "armor-bag",
     name: { en: "Armor Bag", ru: "Сумка с бронёй" },
-    image: "/assets/deployables/armor_kit.png",
+    image: "/assets/deployables/armor_kit.webp",
     base: 1,
     countLabel: { en: ["bag", "bags"], ru: ["сумка", "сумки", "сумок"] },
     uses: 1,
@@ -493,7 +493,7 @@ export const EQUIPMENT: EquipmentDef[] = [
   {
     id: "body-bag",
     name: { en: "Body Bag Case", ru: "Кейс с мешками для трупов" },
-    image: "/assets/deployables/bodybags_bag.png",
+    image: "/assets/deployables/bodybags_bag.webp",
     base: 1,
     countLabel: { en: ["case", "cases"], ru: ["контейнер", "контейнера", "контейнеров"] },
     uses: 3,
@@ -506,7 +506,7 @@ export const EQUIPMENT: EquipmentDef[] = [
   {
     id: "doctor-bag",
     name: { en: "Doctor Bag", ru: "Медицинская сумка" },
-    image: "/assets/deployables/doctor_bag.png",
+    image: "/assets/deployables/doctor_bag.webp",
     base: 1,
     countLabel: { en: ["bag", "bags"], ru: ["сумка", "сумки", "сумок"] },
     uses: 2,
@@ -519,7 +519,7 @@ export const EQUIPMENT: EquipmentDef[] = [
   {
     id: "ecm",
     name: { en: "ECM Jammer", ru: "Генератор помех" },
-    image: "/assets/deployables/ecm_jammer.png",
+    image: "/assets/deployables/ecm_jammer.webp",
     base: 1,
     countLabel: { en: ["jammer", "jammers"], ru: ["глушилка", "глушилки", "глушилок"] },
     description: {
@@ -530,7 +530,7 @@ export const EQUIPMENT: EquipmentDef[] = [
   {
     id: "fak",
     name: { en: "First Aid Kit", ru: "Аптечка первой помощи" },
-    image: "/assets/deployables/first_aid_kit.png",
+    image: "/assets/deployables/first_aid_kit.webp",
     base: 4,
     countLabel: { en: ["kit", "kits"], ru: ["аптечка", "аптечки", "аптечек"] },
     uses: 1,
@@ -543,7 +543,7 @@ export const EQUIPMENT: EquipmentDef[] = [
   {
     id: "ordnance-bag",
     name: { en: "Ordnance Bag", ru: "Сумка с боеприпасами" },
-    image: "/assets/deployables/ordnance_bag.png",
+    image: "/assets/deployables/ordnance_bag.webp",
     base: 1,
     countLabel: { en: ["bag", "bags"], ru: ["сумка", "сумки", "сумок"] },
     uses: 4,
@@ -556,7 +556,7 @@ export const EQUIPMENT: EquipmentDef[] = [
   {
     id: "sentry",
     name: { en: "Sentry Gun", ru: "Турель" },
-    image: "/assets/deployables/sentry_gun.png",
+    image: "/assets/deployables/sentry_gun.webp",
     base: 1,
     countLabel: { en: ["sentry", "sentries"], ru: ["турель", "турели", "турелей"] },
     uses: 100,
@@ -570,7 +570,7 @@ export const EQUIPMENT: EquipmentDef[] = [
   {
     id: "sentry-silent",
     name: { en: "Suppressed Sentry Gun", ru: "Приглушенная турель" },
-    image: "/assets/deployables/sentry_gun_silent.png",
+    image: "/assets/deployables/sentry_gun_silent.webp",
     base: 1,
     countLabel: { en: ["sentry", "sentries"], ru: ["турель", "турели", "турелей"] },
     uses: 100,
@@ -585,7 +585,7 @@ export const EQUIPMENT: EquipmentDef[] = [
   {
     id: "spy-camera",
     name: { en: "Spy Camera", ru: "Шпионская камера" },
-    image: "/assets/deployables/spy_camera.png",
+    image: "/assets/deployables/spy_camera.webp",
     base: 2,
     countLabel: { en: ["camera", "cameras"], ru: ["камера", "камеры", "камер"] },
     description: {
@@ -596,7 +596,7 @@ export const EQUIPMENT: EquipmentDef[] = [
   {
     id: "trip-mine",
     name: { en: "Trip Mines and Shaped Charges", ru: "Мины и кумулятивные заряды" },
-    image: "/assets/deployables/trip_mine.png",
+    image: "/assets/deployables/trip_mine.webp",
     base: 3,
     countLabel: { en: ["mine", "mines"], ru: ["мина", "мины", "мин"] },
     uses: 3,
@@ -629,7 +629,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "frag",
     name: { en: "Frag Grenade", ru: "Осколочная граната" },
-    image: "/assets/throwables/frag.png",
+    image: "/assets/throwables/frag.webp",
     kind: "throwable",
     capacity: 3,
     damage: 1600,
@@ -642,7 +642,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "concussion",
     name: { en: "Concussion Grenade", ru: "Светошумовая граната" },
-    image: "/assets/throwables/concussion.png",
+    image: "/assets/throwables/concussion.webp",
     kind: "throwable",
     capacity: 6,
     splash: 15,
@@ -654,7 +654,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "molotov",
     name: { en: "Molotov Cocktail", ru: "Коктейль Молотова" },
-    image: "/assets/throwables/molotov.png",
+    image: "/assets/throwables/molotov.webp",
     kind: "throwable",
     capacity: 3,
     damage: 30,
@@ -667,7 +667,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "dynamite",
     name: { en: "Dynamite", ru: "Динамит" },
-    image: "/assets/throwables/dynamite.png",
+    image: "/assets/throwables/dynamite.webp",
     kind: "throwable",
     capacity: 3,
     damage: 1600,
@@ -680,7 +680,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "hef",
     name: { en: "HEF Grenade", ru: "Осколочная граната «HEF»" },
-    image: "/assets/throwables/hef.png",
+    image: "/assets/throwables/hef.webp",
     kind: "throwable",
     capacity: 3,
     damage: 1600,
@@ -693,7 +693,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "incendiary",
     name: { en: "Incendiary Grenade", ru: "Зажигательная граната" },
-    image: "/assets/throwables/incendiary.png",
+    image: "/assets/throwables/incendiary.webp",
     kind: "throwable",
     capacity: 6,
     damage: 30,
@@ -706,7 +706,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "matryoshka",
     name: { en: "Matryoshka Grenade", ru: "Граната «Матрёшка»" },
-    image: "/assets/throwables/matryoshka.png",
+    image: "/assets/throwables/matryoshka.webp",
     kind: "throwable",
     capacity: 3,
     damage: 1600,
@@ -719,7 +719,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "viper",
     name: { en: "Viper Grenade", ru: "Граната «Гадюка»" },
-    image: "/assets/throwables/viper.png",
+    image: "/assets/throwables/viper.webp",
     kind: "throwable",
     capacity: 2,
     damage: 1000,
@@ -732,7 +732,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "sticky",
     name: { en: "Adhesive Grenade", ru: "Клейкая граната" },
-    image: "/assets/throwables/sticky.png",
+    image: "/assets/throwables/sticky.webp",
     kind: "throwable",
     capacity: 3,
     damage: 1200,
@@ -745,7 +745,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "x1-zapper",
     name: { en: "X1-ZAPper", ru: "X1-ZAPper" },
-    image: "/assets/throwables/x1_zapper.png",
+    image: "/assets/throwables/x1_zapper.webp",
     kind: "throwable",
     capacity: 4,
     damage: 600,
@@ -758,7 +758,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "snowball",
     name: { en: "Snowball", ru: "Снежок" },
-    image: "/assets/throwables/snowball.png",
+    image: "/assets/throwables/snowball.webp",
     kind: "throwable",
     capacity: 6,
     recovery: "regen",
@@ -773,7 +773,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "shuriken",
     name: { en: "Shuriken", ru: "Сюрикен" },
-    image: "/assets/throwables/shuriken.png",
+    image: "/assets/throwables/shuriken.webp",
     kind: "throwable",
     capacity: 10,
     recovery: "pickup",
@@ -786,7 +786,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "javelin",
     name: { en: "Javelin", ru: "Копье" },
-    image: "/assets/throwables/javelin.png",
+    image: "/assets/throwables/javelin.webp",
     kind: "throwable",
     capacity: 3,
     recovery: "pickup",
@@ -799,7 +799,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "throwing-knife",
     name: { en: "Throwing Knife", ru: "Метательный нож" },
-    image: "/assets/throwables/throwing_knife.png",
+    image: "/assets/throwables/throwing_knife.webp",
     kind: "throwable",
     capacity: 6,
     recovery: "pickup",
@@ -812,7 +812,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "throwing-axe",
     name: { en: "Throwing Axe", ru: "Метательный топор" },
-    image: "/assets/throwables/throwing_axe.png",
+    image: "/assets/throwables/throwing_axe.webp",
     kind: "throwable",
     capacity: 6,
     recovery: "pickup",
@@ -825,7 +825,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "ace-of-spades",
     name: { en: "Ace of Spades", ru: "Туз пик" },
-    image: "/assets/throwables/ace_of_spades.png",
+    image: "/assets/throwables/ace_of_spades.webp",
     kind: "throwable",
     capacity: 21,
     recovery: "pickup",
@@ -838,7 +838,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "pocket-ecm",
     name: { en: "Pocket ECM Device", ru: "Карманный генератор помех" },
-    image: "/assets/throwables/pocket_ecm.png",
+    image: "/assets/throwables/pocket_ecm.webp",
     perk: "hacker",
     kind: "gadget",
     capacity: 2,
@@ -851,7 +851,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "hip-flask",
     name: { en: "Stoic's Hip Flask", ru: "Фляга Стоика" },
-    image: "/assets/throwables/hip_flask.png",
+    image: "/assets/throwables/hip_flask.webp",
     perk: "stoic",
     kind: "gadget",
     capacity: 1,
@@ -864,7 +864,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "leech-ampule",
     name: { en: "Leech Ampule", ru: "Ампула Кровопийцы" },
-    image: "/assets/throwables/leech_ampule.png",
+    image: "/assets/throwables/leech_ampule.webp",
     perk: "leech",
     kind: "gadget",
     capacity: 1,
@@ -877,7 +877,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "injector",
     name: { en: "Injector", ru: "Инъектор" },
-    image: "/assets/throwables/injector.png",
+    image: "/assets/throwables/injector.webp",
     perk: "kingpin",
     kind: "gadget",
     capacity: 1,
@@ -890,7 +890,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "smoke-bomb",
     name: { en: "Smoke Bomb", ru: "Дымовая шашка" },
-    image: "/assets/throwables/smoke_bomb.png",
+    image: "/assets/throwables/smoke_bomb.webp",
     perk: "sicario",
     kind: "gadget",
     capacity: 1,
@@ -903,7 +903,7 @@ export const THROWABLES: ThrowableDef[] = [
   {
     id: "gas-dispenser",
     name: { en: "Gas Dispenser", ru: "Газовый дозатор" },
-    image: "/assets/throwables/gas_dispenser.png",
+    image: "/assets/throwables/gas_dispenser.webp",
     perk: "tag-team",
     kind: "gadget",
     capacity: 1,

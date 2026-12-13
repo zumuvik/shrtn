@@ -4,7 +4,7 @@
 Read-only over the local game files. Produces:
   - src/data/weaponIndex.ts   (frozen ids + concealment, used by codec/stats)
   - src/data/weapons.ts       (full dataset, imported lazily by the UI)
-  - public/assets/weapons/<id>.png
+  - public/assets/weapons/<id>.webp
 
 The Lua sources are evaluated with a small expression/statement interpreter
 instead of regexes, so cloned weapons (`deep_clone`) and arithmetic fields
@@ -33,7 +33,7 @@ from extract_melee import (  # noqa: E402
     index_textures,
     load_etr_overrides,
     read_strings_groups,
-    write_png,
+    write_webp,
 )
 
 # --------------------------------------------------------------------------
@@ -1221,7 +1221,7 @@ def main() -> int:
                 "factoryId": entry.get("factory_id") if isinstance(entry.get("factory_id"), str) else None,
                 "parentId": tweak.get("parent_weapon_id") if isinstance(tweak.get("parent_weapon_id"), str) else None,
                 "stats": stats,
-                "image": f"/assets/weapons/{weapon_id}.png",
+                "image": f"/assets/weapons/{weapon_id}.webp",
             }
         )
 
@@ -1282,7 +1282,7 @@ def main() -> int:
                 continue
             _, (crate_name, entry, _, _) = chosen[weapon_id]
             dds = extract_texture(str(assets_dir), crate_name, entry)
-            write_png(dds, icons_dir / f"{weapon_id}.png")
+            write_webp(dds, icons_dir / f"{weapon_id}.webp")
 
     # Frozen codec order: keep ids already present in weaponIndex.ts, append new.
     index_path = root_dir / "src/data/weaponIndex.ts"

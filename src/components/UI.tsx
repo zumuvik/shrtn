@@ -6,6 +6,21 @@ export const cx = (...parts: Array<string | false | null | undefined>) =>
 
 export const tx = (lang: Lang, ru: string, en: string) => (lang === 'ru' ? ru : en)
 
+const CYRILLIC = /[а-яёА-ЯЁ]/
+
+/**
+ * The official name in the *other* language, printed under a heading so players
+ * recognise an item by the name guides and the Steam community use.
+ *
+ * English stays visible in RU mode, but Russian never appears in EN mode: the
+ * point of switching is an English interface, and a stray Cyrillic subtitle
+ * reads as an untranslated bug rather than a deliberate reference.
+ */
+export function otherName(lang: Lang, ru: string, en: string): string {
+  const other = lang === 'ru' ? en : ru
+  return lang === 'en' && CYRILLIC.test(other) ? '' : other
+}
+
 export function Toast({ message, onClose }: { message: string; onClose: () => void }) {
   return (
     <div className="fixed inset-x-0 bottom-5 z-[80] flex justify-center px-4">

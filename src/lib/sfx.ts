@@ -32,10 +32,33 @@ export type SfxName =
   | 'error'
 
 const SFX_KEY = 'pd2.skilllab.sfx'
-const HOVER_THROTTLE_MS = 40
+const SFX_VOLUME_KEY = 'pd2.skilllab.sfx.volume'
+/** Hover cues fire on every mouse move, so they are rate limited hard. */
+const HOVER_THROTTLE_MS = 60
 const MAX_VOICES = 12
-/** Every cue plays at the same level: 30% of the source amplitude. */
-const SFX_VOLUME = 0.3
+
+/**
+ * Target peak amplitude per cue, measured against the source sample.
+ *
+ * These used to share one linear master of 0.30, which is far too loud for a
+ * cue that repeats on mouse-over and about right for a one-shot click. The
+ * values below are what the previous 0.30 master plus the old per-cue balance
+ * felt like, split out so hover sits clearly under the clicks.
+ */
+const SAMPLE_GAIN: Record<SfxName, number> = {
+  hover: 0.05,
+  tab: 0.09,
+  skillBasic: 0.09,
+  skillAce: 0.1,
+  refund: 0.08,
+  equip: 0.09,
+  error: 0.1,
+}
+
+/** The procedural stand-ins are authored for a 0.30 bus; keep them there. */
+const FALLBACK_BUS_GAIN = 0.3
+const DEFAULT_VOLUME = 1
+const MIN_AUDIBLE = 0.001
 
 const BASE = `${import.meta.env.BASE_URL}assets/sfx/`
 
@@ -51,8 +74,9 @@ const FILES: Record<SfxName, string> = {
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
+let fallbackBus: GainNode | null = null
 let noiseBuffer: AudioBuffer | null = null
-let enabled = readEnabled()
+let volume = readVolume()
 let lastHover = 0
 let loadPromise: Promise<void> | null = null
 
@@ -60,32 +84,62 @@ const buffers = new Map<SfxName, AudioBuffer>()
 const failed = new Set<SfxName>()
 const voices: AudioBufferSourceNode[] = []
 
-function readEnabled() {
+/**
+ * Stored as 0..100 so it survives as readable JSON in localStorage.
+ *
+ * An older build persisted only on/off under SFX_KEY; a stored '0' still means
+ * muted rather than silently turning the cues back on for that user.
+ */
+function readVolume(): number {
   try {
-    return localStorage.getItem(SFX_KEY) !== '0'
+    const raw = localStorage.getItem(SFX_VOLUME_KEY)
+    if (raw !== null) {
+      const parsed = Number(raw)
+      if (Number.isFinite(parsed)) return clampVolume(parsed / 100)
+    }
+    if (localStorage.getItem(SFX_KEY) === '0') return 0
   } catch {
-    return true
+    /* storage may be unavailable (private mode) */
+  }
+  return DEFAULT_VOLUME
+}
+
+function clampVolume(value: number): number {
+  return Math.min(1, Math.max(0, value))
+}
+
+function persistVolume(value: number) {
+  try {
+    localStorage.setItem(SFX_VOLUME_KEY, String(Math.round(value * 100)))
+    localStorage.setItem(SFX_KEY, value > 0 ? '1' : '0')
+  } catch {
+    /* storage may be unavailable (private mode) */
   }
 }
 
 export function isSfxEnabled() {
-  return enabled
+  return volume > 0
 }
 
-export function setSfxEnabled(value: boolean) {
-  enabled = value
-  try {
-    localStorage.setItem(SFX_KEY, value ? '1' : '0')
-  } catch {
-    /* storage may be unavailable (private mode) */
-  }
-  if (!value) lastHover = 0
+export function getSfxVolume() {
+  return volume
+}
+
+export function setSfxVolume(value: number) {
+  volume = clampVolume(value)
+  persistVolume(volume)
+  if (volume === 0) lastHover = 0
   if (master && ctx) {
-    master.gain.setTargetAtTime(value ? SFX_VOLUME : 0, ctx.currentTime, 0.01)
+    master.gain.setTargetAtTime(volume, ctx.currentTime, 0.01)
   }
-  if (value && ctx && ctx.state === 'suspended') {
+  if (volume > 0 && ctx && ctx.state === 'suspended') {
     void ctx.resume().catch(() => undefined)
   }
+}
+
+/** Kept for the existing on/off call sites: mutes or restores the default level. */
+export function setSfxEnabled(value: boolean) {
+  setSfxVolume(value ? (volume > 0 ? volume : DEFAULT_VOLUME) : 0)
 }
 
 function ensureContext() {
@@ -97,8 +151,13 @@ function ensureContext() {
     if (!Ctor) return null
     ctx = new Ctor()
     master = ctx.createGain()
-    master.gain.value = enabled ? SFX_VOLUME : 0
+    master.gain.value = volume
     master.connect(ctx.destination)
+    // The synth stand-ins are written against a fixed bus level, so they keep
+    // their own trim instead of inheriting the per-cue sample gains.
+    fallbackBus = ctx.createGain()
+    fallbackBus.gain.value = FALLBACK_BUS_GAIN
+    fallbackBus.connect(master)
   }
   return ctx
 }
@@ -158,9 +217,9 @@ function playSample(context: AudioContext, out: GainNode, name: SfxName) {
   const source = context.createBufferSource()
   source.buffer = buffer
   const gain = context.createGain()
-  // Per-voice gain stays at unity: SFX_VOLUME on the master bus is the
-  // single volume control for every cue.
-  gain.gain.value = 1
+  // The master bus carries only the user's slider; the per-cue level lives here
+  // so hover stays clearly quieter than a click.
+  gain.gain.value = SAMPLE_GAIN[name]
   source.connect(gain)
   gain.connect(out)
   voices.push(source)
@@ -273,17 +332,17 @@ function playFallback(context: AudioContext, out: GainNode, name: SfxName) {
 }
 
 export function playSfx(name: SfxName) {
-  if (!enabled) return
+  if (volume < MIN_AUDIBLE) return
   // Never create the context outside a user gesture (autoplay policy).
   const context = ctx
-  if (!context || !master || context.state !== 'running') return
+  if (!context || !master || !fallbackBus || context.state !== 'running') return
   if (name === 'hover') {
     const now = performance.now()
     if (now - lastHover < HOVER_THROTTLE_MS) return
     lastHover = now
   }
   if (playSample(context, master, name)) return
-  if (failed.has(name)) playFallback(context, master, name)
+  if (failed.has(name)) playFallback(context, fallbackBus, name)
 }
 
 export function installAudioUnlock() {

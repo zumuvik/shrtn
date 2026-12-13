@@ -130,7 +130,7 @@ export const WEAPONS: Weapon[] = [
       threat: 14,
       reload: 3.87,
     },
-    image: "/assets/weapons/ak74.png",
+    image: "/assets/weapons/ak74.webp",
   },
   {
     id: "akm",
@@ -157,7 +157,7 @@ export const WEAPONS: Weapon[] = [
       threat: 22,
       reload: 3.87,
     },
-    image: "/assets/weapons/akm.png",
+    image: "/assets/weapons/akm.webp",
   },
   {
     id: "flint",
@@ -184,7 +184,7 @@ export const WEAPONS: Weapon[] = [
       threat: 14,
       reload: 3.37,
     },
-    image: "/assets/weapons/flint.png",
+    image: "/assets/weapons/flint.webp",
   },
   {
     id: "ak5",
@@ -211,7 +211,7 @@ export const WEAPONS: Weapon[] = [
       threat: 14,
       reload: 3.08,
     },
-    image: "/assets/weapons/ak5.png",
+    image: "/assets/weapons/ak5.webp",
   },
   {
     id: "amcar",
@@ -238,7 +238,7 @@ export const WEAPONS: Weapon[] = [
       threat: 14,
       reload: 3,
     },
-    image: "/assets/weapons/amcar.png",
+    image: "/assets/weapons/amcar.webp",
   },
   {
     id: "m16",
@@ -265,7 +265,7 @@ export const WEAPONS: Weapon[] = [
       threat: 14,
       reload: 3.73,
     },
-    image: "/assets/weapons/m16.png",
+    image: "/assets/weapons/m16.webp",
   },
   {
     id: "tecci",
@@ -292,7 +292,7 @@ export const WEAPONS: Weapon[] = [
       threat: 14,
       reload: 4.7,
     },
-    image: "/assets/weapons/tecci.png",
+    image: "/assets/weapons/tecci.webp",
   },
   {
     id: "new_m4",
@@ -319,7 +319,7 @@ export const WEAPONS: Weapon[] = [
       threat: 14,
       reload: 3.43,
     },
-    image: "/assets/weapons/new_m4.png",
+    image: "/assets/weapons/new_m4.webp",
   },
   {
     id: "sub2000",
@@ -346,7 +346,7 @@ export const WEAPONS: Weapon[] = [
       threat: 31,
       reload: 3.3,
     },
-    image: "/assets/weapons/sub2000.png",
+    image: "/assets/weapons/sub2000.webp",
   },
   {
     id: "famas",
@@ -373,7 +373,7 @@ export const WEAPONS: Weapon[] = [
       threat: 14,
       reload: 3.78,
     },
-    image: "/assets/weapons/famas.png",
+    image: "/assets/weapons/famas.webp",
   },
   {
     id: "s552",
@@ -400,7 +400,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 2.4,
     },
-    image: "/assets/weapons/s552.png",
+    image: "/assets/weapons/s552.webp",
   },
   {
     id: "scar",
@@ -427,7 +427,7 @@ export const WEAPONS: Weapon[] = [
       threat: 22,
       reload: 3.15,
     },
-    image: "/assets/weapons/scar.png",
+    image: "/assets/weapons/scar.webp",
   },
   {
     id: "fal",
@@ -454,7 +454,7 @@ export const WEAPONS: Weapon[] = [
       threat: 22,
       reload: 3.28,
     },
-    image: "/assets/weapons/fal.png",
+    image: "/assets/weapons/fal.webp",
   },
   {
     id: "ching",
@@ -481,7 +481,7 @@ export const WEAPONS: Weapon[] = [
       threat: 31,
       reload: 1.52,
     },
-    image: "/assets/weapons/ching.png",
+    image: "/assets/weapons/ching.webp",
   },
   {
     id: "galil",
@@ -508,7 +508,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 4.2,
     },
-    image: "/assets/weapons/galil.png",
+    image: "/assets/weapons/galil.webp",
   },
   {
     id: "g3",
@@ -535,7 +535,7 @@ export const WEAPONS: Weapon[] = [
       threat: 26,
       reload: 2,
     },
-    image: "/assets/weapons/g3.png",
+    image: "/assets/weapons/g3.webp",
   },
   {
     id: "akm_gold",
@@ -562,7 +562,7 @@ export const WEAPONS: Weapon[] = [
       threat: 22,
       reload: 3.87,
     },
-    image: "/assets/weapons/akm_gold.png",
+    image: "/assets/weapons/akm_gold.webp",
   },
   {
     id: "g36",
@@ -589,7 +589,7 @@ export const WEAPONS: Weapon[] = [
       threat: 13,
       reload: 3.85,
     },
-    image: "/assets/weapons/g36.png",
+    image: "/assets/weapons/g36.webp",
   },
   {
     id: "groza",
@@ -616,7 +616,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 2.9,
     },
-    image: "/assets/weapons/groza.png",
+    image: "/assets/weapons/groza.webp",
   },
   {
     id: "shak12",
@@ -643,7 +643,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.9,
     },
-    image: "/assets/weapons/shak12.png",
+    image: "/assets/weapons/shak12.webp",
   },
   {
     id: "vhs",
@@ -670,7 +670,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 4.75,
     },
-    image: "/assets/weapons/vhs.png",
+    image: "/assets/weapons/vhs.webp",
   },
   {
     id: "contraband",
@@ -697,7 +697,7 @@ export const WEAPONS: Weapon[] = [
       threat: 22,
       reload: 3.2,
     },
-    image: "/assets/weapons/contraband.png",
+    image: "/assets/weapons/contraband.webp",
   },
   {
     id: "new_m14",
@@ -724,7 +724,7 @@ export const WEAPONS: Weapon[] = [
       threat: 31,
       reload: 3.15,
     },
-    image: "/assets/weapons/new_m14.png",
+    image: "/assets/weapons/new_m14.webp",
   },
   {
     id: "l85a2",
@@ -751,7 +751,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 4.5,
     },
-    image: "/assets/weapons/l85a2.png",
+    image: "/assets/weapons/l85a2.webp",
   },
   {
     id: "tkb",
@@ -778,7 +778,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 3.5,
     },
-    image: "/assets/weapons/tkb.png",
+    image: "/assets/weapons/tkb.webp",
   },
   {
     id: "komodo",
@@ -805,7 +805,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3.35,
     },
-    image: "/assets/weapons/komodo.png",
+    image: "/assets/weapons/komodo.webp",
   },
   {
     id: "aug",
@@ -832,7 +832,7 @@ export const WEAPONS: Weapon[] = [
       threat: 14,
       reload: 3.3,
     },
-    image: "/assets/weapons/aug.png",
+    image: "/assets/weapons/aug.webp",
   },
   {
     id: "corgi",
@@ -859,7 +859,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 2.9,
     },
-    image: "/assets/weapons/corgi.png",
+    image: "/assets/weapons/corgi.webp",
   },
   {
     id: "asval",
@@ -886,7 +886,7 @@ export const WEAPONS: Weapon[] = [
       threat: 0,
       reload: 3.7,
     },
-    image: "/assets/weapons/asval.png",
+    image: "/assets/weapons/asval.webp",
   },
   {
     id: "hcar",
@@ -913,7 +913,7 @@ export const WEAPONS: Weapon[] = [
       threat: 34,
       reload: 3.7,
     },
-    image: "/assets/weapons/hcar.png",
+    image: "/assets/weapons/hcar.webp",
   },
   {
     id: "hk21",
@@ -940,7 +940,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 6.7,
     },
-    image: "/assets/weapons/hk21.png",
+    image: "/assets/weapons/hk21.webp",
   },
   {
     id: "mg42",
@@ -967,7 +967,7 @@ export const WEAPONS: Weapon[] = [
       threat: 31,
       reload: 6.5,
     },
-    image: "/assets/weapons/mg42.png",
+    image: "/assets/weapons/mg42.webp",
   },
   {
     id: "kacchainsaw",
@@ -994,7 +994,7 @@ export const WEAPONS: Weapon[] = [
       threat: 34,
       reload: 6,
     },
-    image: "/assets/weapons/kacchainsaw.png",
+    image: "/assets/weapons/kacchainsaw.webp",
   },
   {
     id: "par",
@@ -1021,7 +1021,7 @@ export const WEAPONS: Weapon[] = [
       threat: 31,
       reload: 6.5,
     },
-    image: "/assets/weapons/par.png",
+    image: "/assets/weapons/par.webp",
   },
   {
     id: "m249",
@@ -1048,7 +1048,7 @@ export const WEAPONS: Weapon[] = [
       threat: 31,
       reload: 5.62,
     },
-    image: "/assets/weapons/m249.png",
+    image: "/assets/weapons/m249.webp",
   },
   {
     id: "m60",
@@ -1075,7 +1075,7 @@ export const WEAPONS: Weapon[] = [
       threat: 34,
       reload: 6.25,
     },
-    image: "/assets/weapons/m60.png",
+    image: "/assets/weapons/m60.webp",
   },
   {
     id: "rpk",
@@ -1102,7 +1102,7 @@ export const WEAPONS: Weapon[] = [
       threat: 22,
       reload: 4.56,
     },
-    image: "/assets/weapons/rpk.png",
+    image: "/assets/weapons/rpk.webp",
   },
   {
     id: "hk51b",
@@ -1129,7 +1129,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 3.65,
     },
-    image: "/assets/weapons/hk51b.png",
+    image: "/assets/weapons/hk51b.webp",
   },
   {
     id: "x_sparrow",
@@ -1156,7 +1156,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/x_sparrow.png",
+    image: "/assets/weapons/x_sparrow.webp",
   },
   {
     id: "x_b92fs",
@@ -1183,7 +1183,7 @@ export const WEAPONS: Weapon[] = [
       threat: 6,
       reload: 4,
     },
-    image: "/assets/weapons/x_b92fs.png",
+    image: "/assets/weapons/x_b92fs.webp",
   },
   {
     id: "x_beer",
@@ -1210,7 +1210,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 4,
     },
-    image: "/assets/weapons/x_beer.png",
+    image: "/assets/weapons/x_beer.webp",
   },
   {
     id: "x_rage",
@@ -1237,7 +1237,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 4,
     },
-    image: "/assets/weapons/x_rage.png",
+    image: "/assets/weapons/x_rage.webp",
   },
   {
     id: "x_c96",
@@ -1264,7 +1264,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 4,
     },
-    image: "/assets/weapons/x_c96.png",
+    image: "/assets/weapons/x_c96.webp",
   },
   {
     id: "x_chinchilla",
@@ -1291,7 +1291,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 3.47,
     },
-    image: "/assets/weapons/x_chinchilla.png",
+    image: "/assets/weapons/x_chinchilla.webp",
   },
   {
     id: "x_g17",
@@ -1318,7 +1318,7 @@ export const WEAPONS: Weapon[] = [
       threat: 8,
       reload: 4,
     },
-    image: "/assets/weapons/x_g17.png",
+    image: "/assets/weapons/x_g17.webp",
   },
   {
     id: "jowi",
@@ -1345,7 +1345,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/jowi.png",
+    image: "/assets/weapons/jowi.webp",
   },
   {
     id: "x_g22c",
@@ -1372,7 +1372,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/x_g22c.png",
+    image: "/assets/weapons/x_g22c.webp",
   },
   {
     id: "x_packrat",
@@ -1399,7 +1399,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/x_packrat.png",
+    image: "/assets/weapons/x_packrat.webp",
   },
   {
     id: "x_m1911",
@@ -1426,7 +1426,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/x_m1911.png",
+    image: "/assets/weapons/x_m1911.webp",
   },
   {
     id: "x_shrew",
@@ -1453,7 +1453,7 @@ export const WEAPONS: Weapon[] = [
       threat: 8,
       reload: 4,
     },
-    image: "/assets/weapons/x_shrew.png",
+    image: "/assets/weapons/x_shrew.webp",
   },
   {
     id: "x_1911",
@@ -1480,7 +1480,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 4,
     },
-    image: "/assets/weapons/x_1911.png",
+    image: "/assets/weapons/x_1911.webp",
   },
   {
     id: "x_czech",
@@ -1507,7 +1507,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 4,
     },
-    image: "/assets/weapons/x_czech.png",
+    image: "/assets/weapons/x_czech.webp",
   },
   {
     id: "x_deagle",
@@ -1534,7 +1534,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 4,
     },
-    image: "/assets/weapons/x_deagle.png",
+    image: "/assets/weapons/x_deagle.webp",
   },
   {
     id: "x_model3",
@@ -1561,7 +1561,7 @@ export const WEAPONS: Weapon[] = [
       threat: 22,
       reload: 3.47,
     },
-    image: "/assets/weapons/x_model3.png",
+    image: "/assets/weapons/x_model3.webp",
   },
   {
     id: "x_maxim9",
@@ -1588,7 +1588,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/x_maxim9.png",
+    image: "/assets/weapons/x_maxim9.webp",
   },
   {
     id: "x_ppk",
@@ -1615,7 +1615,7 @@ export const WEAPONS: Weapon[] = [
       threat: 4,
       reload: 4,
     },
-    image: "/assets/weapons/x_ppk.png",
+    image: "/assets/weapons/x_ppk.webp",
   },
   {
     id: "x_holt",
@@ -1642,7 +1642,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/x_holt.png",
+    image: "/assets/weapons/x_holt.webp",
   },
   {
     id: "x_stech",
@@ -1669,7 +1669,7 @@ export const WEAPONS: Weapon[] = [
       threat: 8,
       reload: 4,
     },
-    image: "/assets/weapons/x_stech.png",
+    image: "/assets/weapons/x_stech.webp",
   },
   {
     id: "x_usp",
@@ -1696,7 +1696,7 @@ export const WEAPONS: Weapon[] = [
       threat: 8,
       reload: 4,
     },
-    image: "/assets/weapons/x_usp.png",
+    image: "/assets/weapons/x_usp.webp",
   },
   {
     id: "x_korth",
@@ -1723,7 +1723,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 4,
     },
-    image: "/assets/weapons/x_korth.png",
+    image: "/assets/weapons/x_korth.webp",
   },
   {
     id: "x_type54",
@@ -1750,7 +1750,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 4,
     },
-    image: "/assets/weapons/x_type54.png",
+    image: "/assets/weapons/x_type54.webp",
   },
   {
     id: "x_hs2000",
@@ -1777,7 +1777,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/x_hs2000.png",
+    image: "/assets/weapons/x_hs2000.webp",
   },
   {
     id: "x_legacy",
@@ -1804,7 +1804,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/x_legacy.png",
+    image: "/assets/weapons/x_legacy.webp",
   },
   {
     id: "x_2006m",
@@ -1831,7 +1831,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 4,
     },
-    image: "/assets/weapons/x_2006m.png",
+    image: "/assets/weapons/x_2006m.webp",
   },
   {
     id: "x_breech",
@@ -1858,7 +1858,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/x_breech.png",
+    image: "/assets/weapons/x_breech.webp",
   },
   {
     id: "x_p226",
@@ -1885,7 +1885,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/x_p226.png",
+    image: "/assets/weapons/x_p226.webp",
   },
   {
     id: "x_pmm",
@@ -1912,7 +1912,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/x_pmm.png",
+    image: "/assets/weapons/x_pmm.webp",
   },
   {
     id: "x_g18c",
@@ -1939,7 +1939,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 4,
     },
-    image: "/assets/weapons/x_g18c.png",
+    image: "/assets/weapons/x_g18c.webp",
   },
   {
     id: "x_pl14",
@@ -1966,7 +1966,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 4,
     },
-    image: "/assets/weapons/x_pl14.png",
+    image: "/assets/weapons/x_pl14.webp",
   },
   {
     id: "x_vityaz",
@@ -1993,7 +1993,7 @@ export const WEAPONS: Weapon[] = [
       threat: 6,
       reload: 3,
     },
-    image: "/assets/weapons/x_vityaz.png",
+    image: "/assets/weapons/x_vityaz.webp",
   },
   {
     id: "x_tec9",
@@ -2020,7 +2020,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3,
     },
-    image: "/assets/weapons/x_tec9.png",
+    image: "/assets/weapons/x_tec9.webp",
   },
   {
     id: "x_m1928",
@@ -2047,7 +2047,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3,
     },
-    image: "/assets/weapons/x_m1928.png",
+    image: "/assets/weapons/x_m1928.webp",
   },
   {
     id: "x_mp9",
@@ -2074,7 +2074,7 @@ export const WEAPONS: Weapon[] = [
       threat: 8,
       reload: 3,
     },
-    image: "/assets/weapons/x_mp9.png",
+    image: "/assets/weapons/x_mp9.webp",
   },
   {
     id: "x_scorpion",
@@ -2101,7 +2101,7 @@ export const WEAPONS: Weapon[] = [
       threat: 6,
       reload: 3,
     },
-    image: "/assets/weapons/x_scorpion.png",
+    image: "/assets/weapons/x_scorpion.webp",
   },
   {
     id: "x_mp5",
@@ -2128,7 +2128,7 @@ export const WEAPONS: Weapon[] = [
       threat: 6,
       reload: 3,
     },
-    image: "/assets/weapons/x_mp5.png",
+    image: "/assets/weapons/x_mp5.webp",
   },
   {
     id: "x_hajk",
@@ -2155,7 +2155,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3,
     },
-    image: "/assets/weapons/x_hajk.png",
+    image: "/assets/weapons/x_hajk.webp",
   },
   {
     id: "x_sr2",
@@ -2182,7 +2182,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.5,
     },
-    image: "/assets/weapons/x_sr2.png",
+    image: "/assets/weapons/x_sr2.webp",
   },
   {
     id: "x_schakal",
@@ -2209,7 +2209,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3,
     },
-    image: "/assets/weapons/x_schakal.png",
+    image: "/assets/weapons/x_schakal.webp",
   },
   {
     id: "x_cobray",
@@ -2236,7 +2236,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3,
     },
-    image: "/assets/weapons/x_cobray.png",
+    image: "/assets/weapons/x_cobray.webp",
   },
   {
     id: "x_p90",
@@ -2263,7 +2263,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3,
     },
-    image: "/assets/weapons/x_p90.png",
+    image: "/assets/weapons/x_p90.webp",
   },
   {
     id: "x_akmsu",
@@ -2290,7 +2290,7 @@ export const WEAPONS: Weapon[] = [
       threat: 22,
       reload: 3.5,
     },
-    image: "/assets/weapons/x_akmsu.png",
+    image: "/assets/weapons/x_akmsu.webp",
   },
   {
     id: "x_polymer",
@@ -2317,7 +2317,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3,
     },
-    image: "/assets/weapons/x_polymer.png",
+    image: "/assets/weapons/x_polymer.webp",
   },
   {
     id: "x_mac10",
@@ -2344,7 +2344,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3,
     },
-    image: "/assets/weapons/x_mac10.png",
+    image: "/assets/weapons/x_mac10.webp",
   },
   {
     id: "x_baka",
@@ -2371,7 +2371,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3,
     },
-    image: "/assets/weapons/x_baka.png",
+    image: "/assets/weapons/x_baka.webp",
   },
   {
     id: "x_pm9",
@@ -2398,7 +2398,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.7,
     },
-    image: "/assets/weapons/x_pm9.png",
+    image: "/assets/weapons/x_pm9.webp",
   },
   {
     id: "x_erma",
@@ -2425,7 +2425,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3,
     },
-    image: "/assets/weapons/x_erma.png",
+    image: "/assets/weapons/x_erma.webp",
   },
   {
     id: "x_olympic",
@@ -2452,7 +2452,7 @@ export const WEAPONS: Weapon[] = [
       threat: 14,
       reload: 3,
     },
-    image: "/assets/weapons/x_olympic.png",
+    image: "/assets/weapons/x_olympic.webp",
   },
   {
     id: "x_sterling",
@@ -2479,7 +2479,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3,
     },
-    image: "/assets/weapons/x_sterling.png",
+    image: "/assets/weapons/x_sterling.webp",
   },
   {
     id: "x_shepheard",
@@ -2506,7 +2506,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3,
     },
-    image: "/assets/weapons/x_shepheard.png",
+    image: "/assets/weapons/x_shepheard.webp",
   },
   {
     id: "x_mp7",
@@ -2533,7 +2533,7 @@ export const WEAPONS: Weapon[] = [
       threat: 8,
       reload: 3,
     },
-    image: "/assets/weapons/x_mp7.png",
+    image: "/assets/weapons/x_mp7.webp",
   },
   {
     id: "x_m45",
@@ -2560,7 +2560,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3,
     },
-    image: "/assets/weapons/x_m45.png",
+    image: "/assets/weapons/x_m45.webp",
   },
   {
     id: "x_coal",
@@ -2587,7 +2587,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3,
     },
-    image: "/assets/weapons/x_coal.png",
+    image: "/assets/weapons/x_coal.webp",
   },
   {
     id: "x_uzi",
@@ -2614,7 +2614,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3,
     },
-    image: "/assets/weapons/x_uzi.png",
+    image: "/assets/weapons/x_uzi.webp",
   },
   {
     id: "x_rota",
@@ -2641,7 +2641,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 3.5,
     },
-    image: "/assets/weapons/x_rota.png",
+    image: "/assets/weapons/x_rota.webp",
   },
   {
     id: "x_judge",
@@ -2668,7 +2668,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 3.5,
     },
-    image: "/assets/weapons/x_judge.png",
+    image: "/assets/weapons/x_judge.webp",
   },
   {
     id: "x_sko12",
@@ -2695,7 +2695,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 3.5,
     },
-    image: "/assets/weapons/x_sko12.png",
+    image: "/assets/weapons/x_sko12.webp",
   },
   {
     id: "x_basset",
@@ -2722,7 +2722,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 3.5,
     },
-    image: "/assets/weapons/x_basset.png",
+    image: "/assets/weapons/x_basset.webp",
   },
   {
     id: "ecp",
@@ -2749,7 +2749,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3,
     },
-    image: "/assets/weapons/ecp.png",
+    image: "/assets/weapons/ecp.webp",
   },
   {
     id: "elastic",
@@ -2776,7 +2776,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 1.3,
     },
-    image: "/assets/weapons/elastic.png",
+    image: "/assets/weapons/elastic.webp",
   },
   {
     id: "long",
@@ -2803,7 +2803,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 1.5,
     },
-    image: "/assets/weapons/long.png",
+    image: "/assets/weapons/long.webp",
   },
   {
     id: "flamethrower_mk2",
@@ -2830,7 +2830,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 8.5,
     },
-    image: "/assets/weapons/flamethrower_mk2.png",
+    image: "/assets/weapons/flamethrower_mk2.webp",
   },
   {
     id: "gre_m79",
@@ -2857,7 +2857,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 3.1,
     },
-    image: "/assets/weapons/gre_m79.png",
+    image: "/assets/weapons/gre_m79.webp",
   },
   {
     id: "hailstorm",
@@ -2884,7 +2884,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 4.3,
     },
-    image: "/assets/weapons/hailstorm.png",
+    image: "/assets/weapons/hailstorm.webp",
   },
   {
     id: "arblast",
@@ -2911,7 +2911,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.5,
     },
-    image: "/assets/weapons/arblast.png",
+    image: "/assets/weapons/arblast.webp",
   },
   {
     id: "frankish",
@@ -2938,7 +2938,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 1.5,
     },
-    image: "/assets/weapons/frankish.png",
+    image: "/assets/weapons/frankish.webp",
   },
   {
     id: "saw",
@@ -2965,7 +2965,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 3.75,
     },
-    image: "/assets/weapons/saw.png",
+    image: "/assets/weapons/saw.webp",
   },
   {
     id: "m32",
@@ -2992,7 +2992,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 15.29,
     },
-    image: "/assets/weapons/m32.png",
+    image: "/assets/weapons/m32.webp",
   },
   {
     id: "plainsrider",
@@ -3019,7 +3019,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 1,
     },
-    image: "/assets/weapons/plainsrider.png",
+    image: "/assets/weapons/plainsrider.webp",
   },
   {
     id: "m134",
@@ -3046,7 +3046,7 @@ export const WEAPONS: Weapon[] = [
       threat: 31,
       reload: 7.8,
     },
-    image: "/assets/weapons/m134.png",
+    image: "/assets/weapons/m134.webp",
   },
   {
     id: "shuno",
@@ -3073,7 +3073,7 @@ export const WEAPONS: Weapon[] = [
       threat: 31,
       reload: 7.8,
     },
-    image: "/assets/weapons/shuno.png",
+    image: "/assets/weapons/shuno.webp",
   },
   {
     id: "boot",
@@ -3100,7 +3100,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 4.143,
     },
-    image: "/assets/weapons/boot.png",
+    image: "/assets/weapons/boot.webp",
   },
   {
     id: "supernova",
@@ -3127,7 +3127,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 4.7667,
     },
-    image: "/assets/weapons/supernova.png",
+    image: "/assets/weapons/supernova.webp",
   },
   {
     id: "saiga",
@@ -3154,7 +3154,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 3.95,
     },
-    image: "/assets/weapons/saiga.png",
+    image: "/assets/weapons/saiga.webp",
   },
   {
     id: "b682",
@@ -3181,7 +3181,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 2.7,
     },
-    image: "/assets/weapons/b682.png",
+    image: "/assets/weapons/b682.webp",
   },
   {
     id: "bleckert",
@@ -3208,7 +3208,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 0,
     },
-    image: "/assets/weapons/bleckert.png",
+    image: "/assets/weapons/bleckert.webp",
   },
   {
     id: "benelli",
@@ -3235,7 +3235,7 @@ export const WEAPONS: Weapon[] = [
       threat: 26,
       reload: null,
     },
-    image: "/assets/weapons/benelli.png",
+    image: "/assets/weapons/benelli.webp",
   },
   {
     id: "huntsman",
@@ -3262,7 +3262,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 2.5,
     },
-    image: "/assets/weapons/huntsman.png",
+    image: "/assets/weapons/huntsman.webp",
   },
   {
     id: "m590",
@@ -3289,7 +3289,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: null,
     },
-    image: "/assets/weapons/m590.png",
+    image: "/assets/weapons/m590.webp",
   },
   {
     id: "spas12",
@@ -3316,7 +3316,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: null,
     },
-    image: "/assets/weapons/spas12.png",
+    image: "/assets/weapons/spas12.webp",
   },
   {
     id: "ksg",
@@ -3343,7 +3343,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: null,
     },
-    image: "/assets/weapons/ksg.png",
+    image: "/assets/weapons/ksg.webp",
   },
   {
     id: "m1897",
@@ -3370,7 +3370,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 5.75,
     },
-    image: "/assets/weapons/m1897.png",
+    image: "/assets/weapons/m1897.webp",
   },
   {
     id: "r870",
@@ -3397,7 +3397,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: null,
     },
-    image: "/assets/weapons/r870.png",
+    image: "/assets/weapons/r870.webp",
   },
   {
     id: "aa12",
@@ -3424,7 +3424,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 4.1,
     },
-    image: "/assets/weapons/aa12.png",
+    image: "/assets/weapons/aa12.webp",
   },
   {
     id: "sko12",
@@ -3451,7 +3451,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 3.6,
     },
-    image: "/assets/weapons/sko12.png",
+    image: "/assets/weapons/sko12.webp",
   },
   {
     id: "awp",
@@ -3478,7 +3478,7 @@ export const WEAPONS: Weapon[] = [
       threat: 26,
       reload: 4,
     },
-    image: "/assets/weapons/awp.png",
+    image: "/assets/weapons/awp.webp",
   },
   {
     id: "sbl",
@@ -3505,7 +3505,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 7.0667,
     },
-    image: "/assets/weapons/sbl.png",
+    image: "/assets/weapons/sbl.webp",
   },
   {
     id: "tti",
@@ -3532,7 +3532,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3.3,
     },
-    image: "/assets/weapons/tti.png",
+    image: "/assets/weapons/tti.webp",
   },
   {
     id: "desertfox",
@@ -3559,7 +3559,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 3.86,
     },
-    image: "/assets/weapons/desertfox.png",
+    image: "/assets/weapons/desertfox.webp",
   },
   {
     id: "bessy",
@@ -3586,7 +3586,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 11.1,
     },
-    image: "/assets/weapons/bessy.png",
+    image: "/assets/weapons/bessy.webp",
   },
   {
     id: "siltstone",
@@ -3613,7 +3613,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3.3,
     },
-    image: "/assets/weapons/siltstone.png",
+    image: "/assets/weapons/siltstone.webp",
   },
   {
     id: "qbu88",
@@ -3640,7 +3640,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3.3,
     },
-    image: "/assets/weapons/qbu88.png",
+    image: "/assets/weapons/qbu88.webp",
   },
   {
     id: "wa2000",
@@ -3667,7 +3667,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 6.2,
     },
-    image: "/assets/weapons/wa2000.png",
+    image: "/assets/weapons/wa2000.webp",
   },
   {
     id: "mosin",
@@ -3694,7 +3694,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 3.85,
     },
-    image: "/assets/weapons/mosin.png",
+    image: "/assets/weapons/mosin.webp",
   },
   {
     id: "model70",
@@ -3721,7 +3721,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 4.5,
     },
-    image: "/assets/weapons/model70.png",
+    image: "/assets/weapons/model70.webp",
   },
   {
     id: "r700",
@@ -3748,7 +3748,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 4.7,
     },
-    image: "/assets/weapons/r700.png",
+    image: "/assets/weapons/r700.webp",
   },
   {
     id: "r93",
@@ -3775,7 +3775,7 @@ export const WEAPONS: Weapon[] = [
       threat: 31,
       reload: 3.82,
     },
-    image: "/assets/weapons/r93.png",
+    image: "/assets/weapons/r93.webp",
   },
   {
     id: "msr",
@@ -3802,7 +3802,7 @@ export const WEAPONS: Weapon[] = [
       threat: 26,
       reload: 3.7,
     },
-    image: "/assets/weapons/msr.png",
+    image: "/assets/weapons/msr.webp",
   },
   {
     id: "winchester1874",
@@ -3829,7 +3829,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 9.9,
     },
-    image: "/assets/weapons/winchester1874.png",
+    image: "/assets/weapons/winchester1874.webp",
   },
   {
     id: "m95",
@@ -3856,7 +3856,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 5.1,
     },
-    image: "/assets/weapons/m95.png",
+    image: "/assets/weapons/m95.webp",
   },
   {
     id: "lemming",
@@ -3883,7 +3883,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.15,
     },
-    image: "/assets/weapons/lemming.png",
+    image: "/assets/weapons/lemming.webp",
   },
   {
     id: "sparrow",
@@ -3910,7 +3910,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.12,
     },
-    image: "/assets/weapons/sparrow.png",
+    image: "/assets/weapons/sparrow.webp",
   },
   {
     id: "b92fs",
@@ -3937,7 +3937,7 @@ export const WEAPONS: Weapon[] = [
       threat: 6,
       reload: 2.12,
     },
-    image: "/assets/weapons/b92fs.png",
+    image: "/assets/weapons/b92fs.webp",
   },
   {
     id: "beer",
@@ -3964,7 +3964,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.12,
     },
-    image: "/assets/weapons/beer.png",
+    image: "/assets/weapons/beer.webp",
   },
   {
     id: "new_raging_bull",
@@ -3991,7 +3991,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 2.25,
     },
-    image: "/assets/weapons/new_raging_bull.png",
+    image: "/assets/weapons/new_raging_bull.webp",
   },
   {
     id: "c96",
@@ -4018,7 +4018,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 4.17,
     },
-    image: "/assets/weapons/c96.png",
+    image: "/assets/weapons/c96.webp",
   },
   {
     id: "chinchilla",
@@ -4045,7 +4045,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 2.97,
     },
-    image: "/assets/weapons/chinchilla.png",
+    image: "/assets/weapons/chinchilla.webp",
   },
   {
     id: "glock_17",
@@ -4072,7 +4072,7 @@ export const WEAPONS: Weapon[] = [
       threat: 8,
       reload: 2.12,
     },
-    image: "/assets/weapons/glock_17.png",
+    image: "/assets/weapons/glock_17.webp",
   },
   {
     id: "g26",
@@ -4099,7 +4099,7 @@ export const WEAPONS: Weapon[] = [
       threat: 4,
       reload: 2.12,
     },
-    image: "/assets/weapons/g26.png",
+    image: "/assets/weapons/g26.webp",
   },
   {
     id: "g22c",
@@ -4126,7 +4126,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.2,
     },
-    image: "/assets/weapons/g22c.png",
+    image: "/assets/weapons/g22c.webp",
   },
   {
     id: "packrat",
@@ -4153,7 +4153,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.32,
     },
-    image: "/assets/weapons/packrat.png",
+    image: "/assets/weapons/packrat.webp",
   },
   {
     id: "m1911",
@@ -4180,7 +4180,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.12,
     },
-    image: "/assets/weapons/m1911.png",
+    image: "/assets/weapons/m1911.webp",
   },
   {
     id: "shrew",
@@ -4207,7 +4207,7 @@ export const WEAPONS: Weapon[] = [
       threat: 8,
       reload: 2.12,
     },
-    image: "/assets/weapons/shrew.png",
+    image: "/assets/weapons/shrew.webp",
   },
   {
     id: "colt_1911",
@@ -4234,7 +4234,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.12,
     },
-    image: "/assets/weapons/colt_1911.png",
+    image: "/assets/weapons/colt_1911.webp",
   },
   {
     id: "czech",
@@ -4261,7 +4261,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.12,
     },
-    image: "/assets/weapons/czech.png",
+    image: "/assets/weapons/czech.webp",
   },
   {
     id: "deagle",
@@ -4288,7 +4288,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 3.1,
     },
-    image: "/assets/weapons/deagle.png",
+    image: "/assets/weapons/deagle.webp",
   },
   {
     id: "model3",
@@ -4315,7 +4315,7 @@ export const WEAPONS: Weapon[] = [
       threat: 22,
       reload: 2.47,
     },
-    image: "/assets/weapons/model3.png",
+    image: "/assets/weapons/model3.webp",
   },
   {
     id: "maxim9",
@@ -4342,7 +4342,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.15,
     },
-    image: "/assets/weapons/maxim9.png",
+    image: "/assets/weapons/maxim9.webp",
   },
   {
     id: "ppk",
@@ -4369,7 +4369,7 @@ export const WEAPONS: Weapon[] = [
       threat: 4,
       reload: 2.12,
     },
-    image: "/assets/weapons/ppk.png",
+    image: "/assets/weapons/ppk.webp",
   },
   {
     id: "holt",
@@ -4396,7 +4396,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.15,
     },
-    image: "/assets/weapons/holt.png",
+    image: "/assets/weapons/holt.webp",
   },
   {
     id: "stech",
@@ -4423,7 +4423,7 @@ export const WEAPONS: Weapon[] = [
       threat: 8,
       reload: 2.7,
     },
-    image: "/assets/weapons/stech.png",
+    image: "/assets/weapons/stech.webp",
   },
   {
     id: "usp",
@@ -4450,7 +4450,7 @@ export const WEAPONS: Weapon[] = [
       threat: 8,
       reload: 2.2,
     },
-    image: "/assets/weapons/usp.png",
+    image: "/assets/weapons/usp.webp",
   },
   {
     id: "korth",
@@ -4477,7 +4477,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 2.75,
     },
-    image: "/assets/weapons/korth.png",
+    image: "/assets/weapons/korth.webp",
   },
   {
     id: "type54",
@@ -4504,7 +4504,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.15,
     },
-    image: "/assets/weapons/type54.png",
+    image: "/assets/weapons/type54.webp",
   },
   {
     id: "hs2000",
@@ -4531,7 +4531,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.12,
     },
-    image: "/assets/weapons/hs2000.png",
+    image: "/assets/weapons/hs2000.webp",
   },
   {
     id: "legacy",
@@ -4558,7 +4558,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.15,
     },
-    image: "/assets/weapons/legacy.png",
+    image: "/assets/weapons/legacy.webp",
   },
   {
     id: "mateba",
@@ -4585,7 +4585,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 3.6,
     },
-    image: "/assets/weapons/mateba.png",
+    image: "/assets/weapons/mateba.webp",
   },
   {
     id: "breech",
@@ -4612,7 +4612,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.1,
     },
-    image: "/assets/weapons/breech.png",
+    image: "/assets/weapons/breech.webp",
   },
   {
     id: "peacemaker",
@@ -4639,7 +4639,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 7.7667,
     },
-    image: "/assets/weapons/peacemaker.png",
+    image: "/assets/weapons/peacemaker.webp",
   },
   {
     id: "welrod",
@@ -4666,7 +4666,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 3.33,
     },
-    image: "/assets/weapons/welrod.png",
+    image: "/assets/weapons/welrod.webp",
   },
   {
     id: "rsh12",
@@ -4693,7 +4693,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 2.25,
     },
-    image: "/assets/weapons/rsh12.png",
+    image: "/assets/weapons/rsh12.webp",
   },
   {
     id: "p226",
@@ -4720,7 +4720,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.12,
     },
-    image: "/assets/weapons/p226.png",
+    image: "/assets/weapons/p226.webp",
   },
   {
     id: "pmm",
@@ -4747,7 +4747,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.12,
     },
-    image: "/assets/weapons/pmm.png",
+    image: "/assets/weapons/pmm.webp",
   },
   {
     id: "glock_18c",
@@ -4774,7 +4774,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.12,
     },
-    image: "/assets/weapons/glock_18c.png",
+    image: "/assets/weapons/glock_18c.webp",
   },
   {
     id: "pl14",
@@ -4801,7 +4801,7 @@ export const WEAPONS: Weapon[] = [
       threat: 9,
       reload: 2.12,
     },
-    image: "/assets/weapons/pl14.png",
+    image: "/assets/weapons/pl14.webp",
   },
   {
     id: "vityaz",
@@ -4828,7 +4828,7 @@ export const WEAPONS: Weapon[] = [
       threat: 14,
       reload: 3.08,
     },
-    image: "/assets/weapons/vityaz.png",
+    image: "/assets/weapons/vityaz.webp",
   },
   {
     id: "speen",
@@ -4855,7 +4855,7 @@ export const WEAPONS: Weapon[] = [
       threat: 11,
       reload: 2.5,
     },
-    image: "/assets/weapons/speen.png",
+    image: "/assets/weapons/speen.webp",
   },
   {
     id: "tec9",
@@ -4882,7 +4882,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3.28,
     },
-    image: "/assets/weapons/tec9.png",
+    image: "/assets/weapons/tec9.webp",
   },
   {
     id: "m1928",
@@ -4909,7 +4909,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 4.5,
     },
-    image: "/assets/weapons/m1928.png",
+    image: "/assets/weapons/m1928.webp",
   },
   {
     id: "mp9",
@@ -4936,7 +4936,7 @@ export const WEAPONS: Weapon[] = [
       threat: 8,
       reload: 2.48,
     },
-    image: "/assets/weapons/mp9.png",
+    image: "/assets/weapons/mp9.webp",
   },
   {
     id: "scorpion",
@@ -4963,7 +4963,7 @@ export const WEAPONS: Weapon[] = [
       threat: 6,
       reload: 2.75,
     },
-    image: "/assets/weapons/scorpion.png",
+    image: "/assets/weapons/scorpion.webp",
   },
   {
     id: "new_mp5",
@@ -4990,7 +4990,7 @@ export const WEAPONS: Weapon[] = [
       threat: 6,
       reload: 3.6,
     },
-    image: "/assets/weapons/new_mp5.png",
+    image: "/assets/weapons/new_mp5.webp",
   },
   {
     id: "hajk",
@@ -5017,7 +5017,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3.5,
     },
-    image: "/assets/weapons/hajk.png",
+    image: "/assets/weapons/hajk.webp",
   },
   {
     id: "sr2",
@@ -5044,7 +5044,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 4,
     },
-    image: "/assets/weapons/sr2.png",
+    image: "/assets/weapons/sr2.webp",
   },
   {
     id: "schakal",
@@ -5071,7 +5071,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3.62,
     },
-    image: "/assets/weapons/schakal.png",
+    image: "/assets/weapons/schakal.webp",
   },
   {
     id: "cobray",
@@ -5098,7 +5098,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3,
     },
-    image: "/assets/weapons/cobray.png",
+    image: "/assets/weapons/cobray.webp",
   },
   {
     id: "p90",
@@ -5125,7 +5125,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3.4,
     },
-    image: "/assets/weapons/p90.png",
+    image: "/assets/weapons/p90.webp",
   },
   {
     id: "akmsu",
@@ -5152,7 +5152,7 @@ export const WEAPONS: Weapon[] = [
       threat: 22,
       reload: 3.9,
     },
-    image: "/assets/weapons/akmsu.png",
+    image: "/assets/weapons/akmsu.webp",
   },
   {
     id: "polymer",
@@ -5179,7 +5179,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.5,
     },
-    image: "/assets/weapons/polymer.png",
+    image: "/assets/weapons/polymer.webp",
   },
   {
     id: "mac10",
@@ -5206,7 +5206,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.7,
     },
-    image: "/assets/weapons/mac10.png",
+    image: "/assets/weapons/mac10.webp",
   },
   {
     id: "baka",
@@ -5233,7 +5233,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.6,
     },
-    image: "/assets/weapons/baka.png",
+    image: "/assets/weapons/baka.webp",
   },
   {
     id: "pm9",
@@ -5260,7 +5260,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.6,
     },
-    image: "/assets/weapons/pm9.png",
+    image: "/assets/weapons/pm9.webp",
   },
   {
     id: "erma",
@@ -5287,7 +5287,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3.05,
     },
-    image: "/assets/weapons/erma.png",
+    image: "/assets/weapons/erma.webp",
   },
   {
     id: "olympic",
@@ -5314,7 +5314,7 @@ export const WEAPONS: Weapon[] = [
       threat: 14,
       reload: 3.23,
     },
-    image: "/assets/weapons/olympic.png",
+    image: "/assets/weapons/olympic.webp",
   },
   {
     id: "sterling",
@@ -5341,7 +5341,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3.3,
     },
-    image: "/assets/weapons/sterling.png",
+    image: "/assets/weapons/sterling.webp",
   },
   {
     id: "shepheard",
@@ -5368,7 +5368,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.85,
     },
-    image: "/assets/weapons/shepheard.png",
+    image: "/assets/weapons/shepheard.webp",
   },
   {
     id: "mp7",
@@ -5395,7 +5395,7 @@ export const WEAPONS: Weapon[] = [
       threat: 8,
       reload: 2.45,
     },
-    image: "/assets/weapons/mp7.png",
+    image: "/assets/weapons/mp7.webp",
   },
   {
     id: "m45",
@@ -5422,7 +5422,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3.9,
     },
-    image: "/assets/weapons/m45.png",
+    image: "/assets/weapons/m45.webp",
   },
   {
     id: "coal",
@@ -5449,7 +5449,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 4.25,
     },
-    image: "/assets/weapons/coal.png",
+    image: "/assets/weapons/coal.webp",
   },
   {
     id: "uzi",
@@ -5476,7 +5476,7 @@ export const WEAPONS: Weapon[] = [
       threat: 12,
       reload: 3.52,
     },
-    image: "/assets/weapons/uzi.png",
+    image: "/assets/weapons/uzi.webp",
   },
   {
     id: "fmg9",
@@ -5503,7 +5503,7 @@ export const WEAPONS: Weapon[] = [
       threat: 22,
       reload: 2.48,
     },
-    image: "/assets/weapons/fmg9.png",
+    image: "/assets/weapons/fmg9.webp",
   },
   {
     id: "arbiter",
@@ -5530,7 +5530,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 4.5,
     },
-    image: "/assets/weapons/arbiter.png",
+    image: "/assets/weapons/arbiter.webp",
   },
   {
     id: "ms3gl",
@@ -5557,7 +5557,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 5.33,
     },
-    image: "/assets/weapons/ms3gl.png",
+    image: "/assets/weapons/ms3gl.webp",
   },
   {
     id: "money",
@@ -5584,7 +5584,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 8.5,
     },
-    image: "/assets/weapons/money.png",
+    image: "/assets/weapons/money.webp",
   },
   {
     id: "china",
@@ -5611,7 +5611,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 4.6,
     },
-    image: "/assets/weapons/china.png",
+    image: "/assets/weapons/china.webp",
   },
   {
     id: "ray",
@@ -5638,7 +5638,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 5.75,
     },
-    image: "/assets/weapons/ray.png",
+    image: "/assets/weapons/ray.webp",
   },
   {
     id: "slap",
@@ -5665,7 +5665,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 3.1,
     },
-    image: "/assets/weapons/slap.png",
+    image: "/assets/weapons/slap.webp",
   },
   {
     id: "dart",
@@ -5692,7 +5692,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 3.5,
     },
-    image: "/assets/weapons/dart.png",
+    image: "/assets/weapons/dart.webp",
   },
   {
     id: "flun",
@@ -5719,7 +5719,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 2.5,
     },
-    image: "/assets/weapons/flun.png",
+    image: "/assets/weapons/flun.webp",
   },
   {
     id: "rpg7",
@@ -5746,7 +5746,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 4.7,
     },
-    image: "/assets/weapons/rpg7.png",
+    image: "/assets/weapons/rpg7.webp",
   },
   {
     id: "system",
@@ -5773,7 +5773,7 @@ export const WEAPONS: Weapon[] = [
       threat: 37,
       reload: 8.5,
     },
-    image: "/assets/weapons/system.png",
+    image: "/assets/weapons/system.webp",
   },
   {
     id: "saw_secondary",
@@ -5800,7 +5800,7 @@ export const WEAPONS: Weapon[] = [
       threat: 24,
       reload: 3.75,
     },
-    image: "/assets/weapons/saw_secondary.png",
+    image: "/assets/weapons/saw_secondary.webp",
   },
   {
     id: "hunter",
@@ -5827,7 +5827,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 1.2,
     },
-    image: "/assets/weapons/hunter.png",
+    image: "/assets/weapons/hunter.webp",
   },
   {
     id: "ultima",
@@ -5854,7 +5854,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 0,
     },
-    image: "/assets/weapons/ultima.png",
+    image: "/assets/weapons/ultima.webp",
   },
   {
     id: "coach",
@@ -5881,7 +5881,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 2.2,
     },
-    image: "/assets/weapons/coach.png",
+    image: "/assets/weapons/coach.webp",
   },
   {
     id: "rota",
@@ -5908,7 +5908,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 2.55,
     },
-    image: "/assets/weapons/rota.png",
+    image: "/assets/weapons/rota.webp",
   },
   {
     id: "basset",
@@ -5935,7 +5935,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 2.9,
     },
-    image: "/assets/weapons/basset.png",
+    image: "/assets/weapons/basset.webp",
   },
   {
     id: "m37",
@@ -5962,7 +5962,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 5.75,
     },
-    image: "/assets/weapons/m37.png",
+    image: "/assets/weapons/m37.webp",
   },
   {
     id: "serbu",
@@ -5989,7 +5989,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: null,
     },
-    image: "/assets/weapons/serbu.png",
+    image: "/assets/weapons/serbu.webp",
   },
   {
     id: "striker",
@@ -6016,7 +6016,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 8.2667,
     },
-    image: "/assets/weapons/striker.png",
+    image: "/assets/weapons/striker.webp",
   },
   {
     id: "judge",
@@ -6043,7 +6043,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 2.25,
     },
-    image: "/assets/weapons/judge.png",
+    image: "/assets/weapons/judge.webp",
   },
   {
     id: "contender",
@@ -6070,7 +6070,7 @@ export const WEAPONS: Weapon[] = [
       threat: 10,
       reload: 1.3,
     },
-    image: "/assets/weapons/contender.png",
+    image: "/assets/weapons/contender.webp",
   },
   {
     id: "victor",
@@ -6097,7 +6097,7 @@ export const WEAPONS: Weapon[] = [
       threat: 26,
       reload: 3,
     },
-    image: "/assets/weapons/victor.png",
+    image: "/assets/weapons/victor.webp",
   },
   {
     id: "scout",
@@ -6124,7 +6124,7 @@ export const WEAPONS: Weapon[] = [
       threat: 28,
       reload: 5.3,
     },
-    image: "/assets/weapons/scout.png",
+    image: "/assets/weapons/scout.webp",
   },
 ]
 

@@ -14,9 +14,12 @@ import { clamp, EMPTY_BUILD, type BuildState, type SkillLevel } from './types'
 // v3 appended installed weapon mods as positions in the frozen WEAPON_MOD_IDS
 // list; the section is omitted entirely for default blueprints. v2 appended the
 // primary/secondary weapon indices. v1 codes (no weapons) are still decoded and
-// fall back to the default loadout.
-const VERSION = 3
-const SUPPORTED_VERSIONS = new Set([1, 2, 3])
+// fall back to the default loadout. v4 keeps the v3 byte layout but stores it
+// zero-run-length-encoded, which is much shorter for sparse skill grids.
+// Frozen: never reorder an index list or change the v1-v3 payloads, or links
+// people already shared stop opening.
+const VERSION = 4
+const SUPPORTED_VERSIONS = new Set([1, 2, 3, 4])
 
 const PERK_INDEX = PERKS.map((p) => p.id)
 const ARMOR_INDEX = ARMORS.map((a) => a.id)
@@ -60,9 +63,90 @@ const fromBase64Url = (value: string): number[] | null => {
   }
 }
 
+/**
+ * Zero-run-length codec for the v4 payload.
+ *
+ * `0xFF, n` (n < 0xFF) means "n + 1 zero bytes"; `0xFF, 0xFF` is a literal 0xFF.
+ * Every other byte, including a lone 0x00, is copied through, so a payload with
+ * no runs of four or more zeros never grows. Sparse skill grids are the common
+ * case and shrink a lot.
+ */
+const RLE_ESC = 0xff
+// A run of 255 encodes as 0xFF,0xFE; 0xFF,0xFF is reserved for a literal 0xFF.
+const RLE_MAX_RUN = 255
+const RLE_MIN_RUN = 4
+
+function rleEncode(bytes: number[]): number[] {
+  const out: number[] = []
+  let i = 0
+  while (i < bytes.length) {
+    if (bytes[i] === 0) {
+      let run = 0
+      while (i + run < bytes.length && bytes[i + run] === 0 && run < RLE_MAX_RUN) run += 1
+      if (run >= RLE_MIN_RUN) {
+        out.push(RLE_ESC, run - 1)
+        i += run
+        continue
+      }
+      for (let k = 0; k < run; k += 1) out.push(0)
+      i += run
+      continue
+    }
+    if (bytes[i] === RLE_ESC) out.push(RLE_ESC, RLE_ESC)
+    else out.push(bytes[i])
+    i += 1
+  }
+  return out
+}
+
+function rleDecode(bytes: number[]): number[] | null {
+  const out: number[] = []
+  let i = 0
+  while (i < bytes.length) {
+    const b = bytes[i]
+    i += 1
+    if (b !== RLE_ESC) {
+      out.push(b)
+      continue
+    }
+    const n = bytes[i]
+    if (n === undefined) return null
+    i += 1
+    if (n === RLE_ESC) out.push(RLE_ESC)
+    else for (let k = 0; k <= n; k += 1) out.push(0)
+  }
+  return out
+}
+
 /** Compact, deterministic build code: 2 bits per skill + a small settings tail. */
 export function encodeBuild(state: BuildState): string {
-  const bytes: number[] = [VERSION]
+  const bytes = encodeV3Bytes(state)
+  const packed = toBase64Url([VERSION, ...rleEncode(bytes.slice(1))])
+  // A payload of scattered non-zero bytes costs one extra char per literal 0xFF,
+  // so keep the plain v3 stream whenever packing would not actually help. Both
+  // shapes decode forever, and links already in the wild are untouched.
+  const plain = toBase64Url(bytes)
+  return packed.length < plain.length ? packed : plain
+}
+
+/**
+ * Frozen legacy encoders, exported so the compatibility tests can mint
+ * byte-accurate old links instead of guessing at a layout. A v1 code stops after
+ * the second equipment byte (no melee, no weapon slots), v2 adds the melee and
+ * weapon slots but no mod section, v3 is the full stream. v4 — what encodeBuild
+ * ships — is that same v3 stream run through the zero-run codec, so every older
+ * shape must keep decoding unchanged forever.
+ */
+export function encodeLegacy(state: BuildState, version: 1 | 2 | 3): string {
+  const bytes = encodeV3Bytes(state)
+  const tail = 1 + Math.ceil((ALL_SKILL_IDS.length * 2) / 8)
+  const end = version === 1 ? tail + 9 : version === 2 ? tail + 12 : bytes.length
+  return toBase64Url([version, ...bytes.slice(1, end)])
+}
+
+/** The frozen v3 byte stream: version byte, packed skills, settings tail, mods. */
+function encodeV3Bytes(state: BuildState): number[] {
+  const bytes: number[] = [3]
   let acc = 0
   let bits = 0
   for (const id of ALL_SKILL_IDS) {
@@ -110,14 +194,21 @@ export function encodeBuild(state: BuildState): string {
       }
     }
   }
-  return toBase64Url(bytes)
+  return bytes
 }
 
 export function decodeBuild(code: string): BuildState | null {
   if (!code) return null
-  const bytes = fromBase64Url(code.trim())
+  let bytes = fromBase64Url(code.trim())
   if (!bytes || bytes.length < 4 || !SUPPORTED_VERSIONS.has(bytes[0])) return null
   const version = bytes[0]
+  // v4 only changes how the v3 stream is packed, not what it contains: unpack it
+  // and fall through to the shared v1-v3 parser.
+  if (version === 4) {
+    const payload = rleDecode(bytes.slice(1))
+    if (!payload || payload.length < 3) return null
+    bytes = [3, ...payload]
+  }
 
   const skills: Record<string, SkillLevel> = {}
   let bitPos = 0

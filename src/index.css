@@ -1,19 +1,79 @@
 @import "tailwindcss";
 
-/* D-DIN Condensed — open (SIL OFL 1.1) stand-in for PAYDAY 2's DIN Engschrift. */
+/*
+ * Typography.
+ *
+ * D-DIN Condensed is the authentic PAYDAY 2 look but ships zero Cyrillic glyphs,
+ * so every Russian label silently fell through to Arial Narrow / system-ui —
+ * thin, uneven and nothing like the game. These two faces carry real Cyrillic,
+ * are condensed in the same DIN Engschrift spirit, and are vendored locally
+ * because the server's CSP (`default-src 'self'`, no font-src) would reject a
+ * Google Fonts link. unicode-range keeps each visitor downloading only the
+ * scripts they actually render.
+ */
 @font-face {
-  font-family: "D-DIN Condensed";
-  src: url("/fonts/d-din/D-DINCondensed.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "Oswald";
+  src: url("/fonts/pd2/oswald-cyrillic-ext.woff2") format("woff2");
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
 }
 @font-face {
-  font-family: "D-DIN Condensed";
-  src: url("/fonts/d-din/D-DINCondensed-Bold.woff2") format("woff2");
-  font-weight: 700;
+  font-family: "Oswald";
+  src: url("/fonts/pd2/oswald-cyrillic.woff2") format("woff2");
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Oswald";
+  src: url("/fonts/pd2/oswald-latin-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Oswald";
+  src: url("/fonts/pd2/oswald-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Roboto Condensed";
+  src: url("/fonts/pd2/roboto-condensed-cyrillic-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: "Roboto Condensed";
+  src: url("/fonts/pd2/roboto-condensed-cyrillic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Roboto Condensed";
+  src: url("/fonts/pd2/roboto-condensed-latin-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Roboto Condensed";
+  src: url("/fonts/pd2/roboto-condensed-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @theme {
@@ -24,22 +84,31 @@
   --color-neon: #54c8ff;
   --color-blue: #1d6fa8;
   --color-gold: #d9b45c;
-  --color-muted: #8ba0b4;
-  --font-sans: "D-DIN Condensed", "DIN Condensed", "Arial Narrow", system-ui, sans-serif;
+  --color-muted: #b0c4d8;
+  --font-sans: "Roboto Condensed", "Oswald", system-ui, sans-serif;
+  --font-body: "Roboto Condensed", system-ui, sans-serif;
 }
 
 :root {
   color-scheme: dark;
   --accent: #54c8ff;
-  --ink: #dfe9f2;
-  --dim: #8ba0b4;
-  --faint: #5d7183;
-  --frame: rgba(190, 214, 232, 0.28);
-  --frame-strong: rgba(214, 232, 245, 0.55);
+  --ink: #eaf2fa;
+  /*
+   * Secondary text. The old #8ba0b4 / #5d7183 pair sat far too close to the
+   * panel colour, so stat labels and section headings needed deliberate effort
+   * to read. Both now clear 7:1 against the panel backgrounds.
+   */
+  --dim: #b0c4d8;
+  --faint: #93a9c0;
+  --frame: rgba(190, 214, 232, 0.16);
+  --frame-strong: rgba(226, 240, 252, 0.72);
   --bg-0: #060a0f;
   --bg-1: #0a121b;
   --blue-glow: rgba(84, 200, 255, 0.55);
-  --font-display: "D-DIN Condensed", "DIN Condensed", "Arial Narrow", sans-serif;
+  --font-display: "Oswald", "Roboto Condensed", "D-DIN Condensed", sans-serif;
+  --font-body: "Roboto Condensed", "D-DIN Condensed", system-ui, sans-serif;
+  /* Bright plate used for the equipped perk cards only. */
+  --card-white: #f4f6f8;
 }
 
 html,
@@ -1891,7 +1960,16 @@ body {
   color: var(--faint);
 }
 
-/* Perk decks — PAYDAY 2 card wall */
+/* ------------------------------------------------------------------ */
+/*  Perk decks — PAYDAY 2 card wall                                    */
+/*                                                                     */
+/*  The deck name sits in a left column on the same row as its nine    */
+/*  cards, exactly like the in-game loadout screen, so a 720p viewport  */
+/*  fits five decks instead of three. Bright white plates are reserved  */
+/*  for the equipped deck's unlocked cards; everything else is a dark   */
+/*  translucent strip, which is what stopped this tab looking like a    */
+/*  traffic light.                                                     */
+/* ------------------------------------------------------------------ */
 
 .perks-layout {
   display: grid;
@@ -1907,7 +1985,8 @@ body {
   height: calc(100vh - 190px);
   min-height: 540px;
   padding: 6px 6px 0;
-  background: rgba(5, 10, 16, 0.4);
+  background: linear-gradient(180deg, rgba(13, 22, 33, 0.72), rgba(7, 12, 19, 0.72));
+  border: 1px solid var(--frame);
 }
 .perks-inspector {
   position: sticky;
@@ -1920,7 +1999,10 @@ body {
   min-height: 540px;
   overflow-y: auto;
   padding: 16px 18px 18px;
-  background: rgba(5, 10, 16, 0.45);
+  background: linear-gradient(180deg, rgba(13, 22, 33, 0.72), rgba(7, 12, 19, 0.72));
+  border: 1px solid var(--frame);
+  /* While the pointer is parked here the inspector is frozen on purpose. */
+  resize: none;
 }
 .perks-main::before,
 .perks-main::after,
@@ -1928,10 +2010,11 @@ body {
 .perks-inspector::after {
   content: "";
   position: absolute;
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.88);
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--frame-strong);
   pointer-events: none;
+  transition: border-color 140ms ease;
 }
 .perks-main::before,
 .perks-inspector::before {
@@ -1947,6 +2030,10 @@ body {
   border-left: 0;
   border-top: 0;
 }
+.perks-inspector.is-held::before,
+.perks-inspector.is-held::after {
+  border-color: #fff;
+}
 
 .perks-toolbar {
   display: flex;
@@ -1961,14 +2048,14 @@ body {
   gap: 8px;
   padding: 4px 0;
   border: 0;
-  border-bottom: 1px solid rgba(190, 214, 232, 0.28);
+  border-bottom: 1px solid rgba(190, 214, 232, 0.3);
   background: none;
 }
 .perks-search svg {
   width: 15px;
   height: 15px;
   flex: none;
-  color: rgba(216, 228, 242, 0.55);
+  color: var(--dim);
 }
 .perks-search input {
   flex: 1;
@@ -1978,14 +2065,31 @@ body {
   background: transparent;
   color: #fff;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 400;
   letter-spacing: 0.04em;
 }
 .perks-search input::placeholder {
-  color: rgba(216, 228, 242, 0.42);
+  color: var(--faint);
   text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+.perks-unpin {
+  flex: none;
+  padding: 4px 10px;
+  font-family: var(--font-display);
   font-size: 11px;
-  letter-spacing: 0.16em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0a121b;
+  background: var(--card-white);
+  border: 0;
+  cursor: pointer;
+}
+.perks-unpin:hover {
+  background: #fff;
 }
 
 .perks-scroll {
@@ -1995,7 +2099,7 @@ body {
   padding: 8px 10px 22px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 4px;
   scrollbar-color: #2a3b57 transparent;
   scrollbar-width: thin;
   mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
@@ -2009,122 +2113,213 @@ body {
   border-radius: 999px;
 }
 
+/* One deck = one compact row: identity column, then the nine cards. */
 .perk-row {
-  padding: 6px 4px 10px;
-  border: 0;
+  display: grid;
+  grid-template-columns: minmax(120px, 172px) minmax(0, auto);
+  align-items: center;
+  gap: 14px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-bottom: 1px solid rgba(190, 214, 232, 0.1);
   border-radius: 0;
   cursor: pointer;
-  opacity: 0.78;
-  transition: opacity 140ms ease;
+  background: rgba(255, 255, 255, 0.012);
+  opacity: 0.72;
+  transition: opacity 140ms ease, background 140ms ease;
 }
 .perk-row:hover {
   opacity: 1;
-  background: none;
+  background: rgba(84, 200, 255, 0.05);
 }
 .perk-row.is-active {
   opacity: 1;
-  background: none;
-  box-shadow: none;
+  background: rgba(9, 16, 25, 0.85);
+  border-bottom-color: rgba(190, 214, 232, 0.26);
 }
 
-.perk-row-head {
+.perk-row-id {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 8px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 .perk-row-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #f2f5f9;
+  color: var(--dim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .perk-row.is-active .perk-row-name {
+  color: #fff;
+  font-weight: 700;
+}
+.perk-star {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: #4ea6ff;
+  clip-path: polygon(
+    50% 0%,
+    61.8% 34.5%,
+    98% 34.5%,
+    68.2% 55.5%,
+    79.4% 90.5%,
+    50% 69.5%,
+    20.6% 90.5%,
+    31.8% 55.5%,
+    2% 34.5%,
+    38.2% 34.5%
+  );
+}
+.perk-row-equipped {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: #4ea6ff;
 }
 .perk-row-count {
-  flex: none;
   font-family: var(--font-display);
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.12em;
   color: #4ea6ff;
 }
 .perk-row-tag {
-  margin-left: auto;
-  flex: none;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 11px;
-  letter-spacing: 0.1em;
+  font-weight: 400;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #4ea6ff;
+  color: var(--faint);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.perk-row.is-active .perk-row-tag {
+  color: var(--dim);
 }
 
 .perk-row-cards {
-  display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
+/*
+ * Card plates.
+ *
+ * The sprite glyph is authored white, so it needs inverting to read as black on
+ * the bright equipped cards; on the dark plates it stays white and dims instead.
+ */
 .perk-play-card {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 2 / 3;
+  width: 60px;
+  height: 88px;
   padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: #f2f5f9;
+  border: 1px solid rgba(190, 214, 232, 0.16);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.04);
   cursor: pointer;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  box-shadow: none;
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
 }
 .perk-card-icon {
-  width: 62%;
+  width: 64%;
   aspect-ratio: 1 / 1;
   display: block;
   background-repeat: no-repeat;
-  /* White glyph sprite → black glyph on the light card. */
-  filter: invert(1);
+  opacity: 0.4;
+  transition: opacity 120ms ease;
 }
 .perk-play-card.is-locked .perk-card-icon {
+  opacity: 0.22;
+}
+/* Only the equipped deck's unlocked cards get the bright game plate. */
+.perk-play-card.is-unlocked {
+  background: var(--card-white);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.perk-play-card.is-unlocked .perk-card-icon {
+  /* White glyph → black, the game's own card ink. */
   filter: invert(1);
-  opacity: 0.55;
+  opacity: 1;
 }
 .perk-play-card:hover,
-.perk-play-card:focus-visible,
-.perk-play-card.is-preview {
+.perk-play-card:focus-visible {
   outline: none;
   transform: translateY(-2px);
-  box-shadow: 0 0 0 2px #4ea6ff, 0 8px 14px rgba(0, 0, 0, 0.45);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+.perk-play-card.is-preview,
+.perk-play-card.is-pinned {
+  transform: translateY(-2px);
+  border-color: transparent;
+}
+/* HUD corner ticks: ┌ ┐ └ ┘ around the focused card. */
+.perk-play-card.is-preview::before,
+.perk-play-card.is-pinned::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  background:
+    linear-gradient(#fff, #fff) 0 0 / 9px 2px no-repeat,
+    linear-gradient(#fff, #fff) 0 0 / 2px 9px no-repeat,
+    linear-gradient(#fff, #fff) 100% 0 / 9px 2px no-repeat,
+    linear-gradient(#fff, #fff) 100% 0 / 2px 9px no-repeat,
+    linear-gradient(#fff, #fff) 0 100% / 9px 2px no-repeat,
+    linear-gradient(#fff, #fff) 0 100% / 2px 9px no-repeat,
+    linear-gradient(#fff, #fff) 100% 100% / 9px 2px no-repeat,
+    linear-gradient(#fff, #fff) 100% 100% / 2px 9px no-repeat;
+}
+.perk-play-card.is-pinned::before {
+  background:
+    linear-gradient(#4ea6ff, #4ea6ff) 0 0 / 9px 2px no-repeat,
+    linear-gradient(#4ea6ff, #4ea6ff) 0 0 / 2px 9px no-repeat,
+    linear-gradient(#4ea6ff, #4ea6ff) 100% 0 / 9px 2px no-repeat,
+    linear-gradient(#4ea6ff, #4ea6ff) 100% 0 / 2px 9px no-repeat,
+    linear-gradient(#4ea6ff, #4ea6ff) 0 100% / 9px 2px no-repeat,
+    linear-gradient(#4ea6ff, #4ea6ff) 0 100% / 2px 9px no-repeat,
+    linear-gradient(#4ea6ff, #4ea6ff) 100% 100% / 9px 2px no-repeat,
+    linear-gradient(#4ea6ff, #4ea6ff) 100% 100% / 2px 9px no-repeat;
 }
 
 .perks-empty {
   margin: 24px 0;
   text-align: center;
-  font-size: 13px;
-  color: var(--faint);
+  font-size: 14px;
+  color: var(--dim);
 }
 
 .perks-insp-head .perks-insp-kicker {
   display: block;
   font-family: var(--font-display);
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.2em;
-  color: rgba(216, 228, 242, 0.55);
+  color: var(--dim);
 }
 .perks-insp-head h2 {
   margin: 6px 0 8px;
   font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #fff;
 }
@@ -2132,7 +2327,7 @@ body {
   margin: 0;
   font-size: 15px;
   line-height: 1.55;
-  color: #d8e4f2;
+  color: var(--dim);
 }
 
 .perks-card-preview {
@@ -2144,9 +2339,10 @@ body {
   display: block;
   font-family: var(--font-display);
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #4ea6ff;
+  color: #6cb8ff;
 }
 .perks-card-state {
   margin-left: 8px;
@@ -2156,17 +2352,17 @@ body {
   letter-spacing: 0.12em;
 }
 .perks-card-state.is-active {
-  color: #4ea6ff;
+  color: #6cb8ff;
 }
 .perks-card-state.is-locked {
-  color: rgba(216, 228, 242, 0.45);
+  color: var(--faint);
 }
 .perks-card-name {
   display: block;
   margin-top: 6px;
   font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
   letter-spacing: 0.06em;
   color: #fff;
 }
@@ -2174,14 +2370,21 @@ body {
   margin: 8px 0 0;
   font-size: 15px;
   line-height: 1.6;
-  color: #d8e4f2;
+  color: var(--ink);
   white-space: pre-line;
+}
+.perks-card-hint {
+  margin: 10px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
 }
 
 .perks-insp-stats {
   margin-top: auto;
   padding-top: 10px;
-  border-top: 0;
+  border-top: 1px solid rgba(190, 214, 232, 0.16);
 }
 .perks-insp-stats .stat-row {
   padding: 5px 0;
@@ -2189,12 +2392,14 @@ body {
 }
 .perks-insp-stats .stat-row dt {
   font-size: 12px;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(216, 228, 242, 0.72);
+  color: var(--dim);
 }
 .perks-insp-stats .stat-row dd {
   font-size: 14px;
+  font-weight: 600;
   color: #fff;
 }
 
@@ -3140,6 +3345,7 @@ html {
   background: rgba(4, 7, 11, 0.93);
   backdrop-filter: blur(3px);
   outline: none;
+  overscroll-behavior: contain;
 }
 .bm-overlay:focus-visible {
   outline: 1px solid rgba(84, 200, 255, 0.4);
@@ -3163,6 +3369,7 @@ html {
   gap: 12px;
   min-width: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .bm-head {
   display: flex;
@@ -3305,12 +3512,50 @@ html {
   gap: 8px;
   min-width: 0;
 }
+.bm-tabs-wrap {
+  position: relative;
+}
 .bm-tabs {
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: thin;
+  padding: 0 30px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  scroll-padding: 0 30px;
+}
+.bm-tabs::-webkit-scrollbar {
+  display: none;
+}
+.bm-tabs-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--frame);
+  background: rgba(9, 16, 25, 0.94);
+  color: #9ec7ea;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.bm-tabs-arrow:hover {
+  color: #fff;
+  border-color: var(--accent);
+}
+.bm-tabs-arrow.is-left {
+  left: 0;
+}
+.bm-tabs-arrow.is-right {
+  right: 0;
+}
+.bm-tabs-arrow.is-hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 .bm-tab {
   position: relative;
@@ -3354,6 +3599,7 @@ html {
   gap: 10px;
   max-height: clamp(180px, 34vh, 330px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 2px 4px 6px 2px;
   scrollbar-width: thin;
 }
@@ -3469,6 +3715,7 @@ html {
   padding-left: 22px;
   border-left: 1px solid var(--frame);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .bm-insp-kicker {
   font-family: var(--font-display);
@@ -3559,8 +3806,8 @@ html {
   gap: 10px;
   margin-top: 6px;
 }
-/* Game texture box is 64 px at 0.75 scale; rendered a touch larger while
- * keeping the exact SVG geometry (viewBox 64). */
+/* Game texture box is 64 px at 0.75 scale; we render it a touch larger for
+ * legibility while keeping the exact SVG geometry (viewBox 64). */
 .bm-ring {
   width: 68px;
   height: 68px;
@@ -3635,5 +3882,723 @@ html {
   .bm-presets,
   .bm-toggles {
     justify-content: flex-start;
+  }
+}
+
+/* ================================================================== */
+/*  Redesign layer: header, typography weight, panels, audio, mobile   */
+/* ================================================================== */
+
+/* Screen-reader-only label for icon-only controls. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Weight pass                                                        */
+/*                                                                     */
+/*  Oswald carries the display roles (headings, tabs, numbers) and     */
+/*  Roboto Condensed the reading roles. Labels and descriptions sit at */
+/*  400-500, anything you scan as a value sits at 600-700.             */
+/* ------------------------------------------------------------------ */
+
+body {
+  font-weight: 400;
+  letter-spacing: 0.006em;
+}
+
+.main-tab {
+  font-weight: 600;
+}
+.brand-title {
+  font-weight: 700;
+}
+.top-points strong {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.detail-name,
+.detail-tier h3,
+.loadout-title,
+.armor-insp-head h2,
+.equip-insp-head h2,
+.share-card h2,
+.col-name {
+  font-weight: 700;
+}
+.stats-title,
+.panel-head .points-left span,
+.equip-section-head h3,
+.equip-params h3,
+.melee-chip,
+.bm-tab {
+  font-weight: 600;
+}
+.stat-row dd,
+.armor-stat-total,
+.armor-stat-bonus,
+.bm-stat-total,
+.melee-live-row b,
+.equip-count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stat-row dt,
+.armor-stat-label,
+.equip-facts dt,
+.equip-cell-name,
+.pick-name,
+.detail-tier p,
+.equip-desc,
+.melee-cell-name,
+.weapon-cell-name {
+  font-weight: 500;
+}
+.loadout-hint,
+.equip-subnote,
+.equip-note,
+.param-caption,
+.perks-card-effect,
+.perks-insp-head p {
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Header: no truncated tabs, a real save affordance                  */
+/* ------------------------------------------------------------------ */
+
+.top-frame {
+  align-items: center;
+  row-gap: 0;
+}
+
+.brand-sub {
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 210px;
+}
+
+.main-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.main-tabs::-webkit-scrollbar {
+  display: none;
+}
+.main-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 9px 15px;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+}
+
+.top-points {
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  opacity: 0.62;
+  transition: opacity 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+.top-points span {
+  color: var(--dim);
+  font-weight: 500;
+}
+.top-points.is-focused {
+  opacity: 1;
+  background: rgba(84, 200, 255, 0.08);
+  border-color: rgba(84, 200, 255, 0.34);
+}
+
+.top-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #06121c;
+  background: linear-gradient(180deg, #f4f6f8, #cfdae6);
+  border: 0;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+}
+.top-save svg {
+  width: 14px;
+  height: 14px;
+}
+.top-save:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px #fff, 0 6px 18px rgba(84, 200, 255, 0.28);
+}
+.top-save:active {
+  transform: translateY(0);
+}
+
+.sound-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sound-control button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  color: var(--dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+.sound-control button:hover,
+.sound-control button[aria-pressed='true'] {
+  color: #fff;
+}
+.sound-control svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+.sound-control input[type='range'] {
+  width: 58px;
+  height: 3px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Jukebox                                                            */
+/* ------------------------------------------------------------------ */
+
+.jukebox {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  font-family: var(--font-display);
+}
+
+.jukebox-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px 4px 4px;
+  background: rgba(7, 12, 19, 0.86);
+  border: 1px solid rgba(190, 214, 232, 0.2);
+  backdrop-filter: blur(6px);
+}
+
+.jukebox-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 190px;
+  padding: 4px 6px;
+  color: var(--dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.jukebox-toggle:hover {
+  color: #fff;
+}
+.jukebox-toggle svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.jukebox-now {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jukebox-play,
+.jukebox-next,
+.jukebox-stop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: #cfe4f3;
+  background: rgba(84, 200, 255, 0.1);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.jukebox-play:hover,
+.jukebox-next:hover,
+.jukebox-stop:hover {
+  color: #fff;
+  background: rgba(84, 200, 255, 0.22);
+}
+.jukebox-play svg,
+.jukebox-next svg,
+.jukebox-stop svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.jukebox-panel {
+  width: 268px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 12px 12px 14px;
+  background: rgba(7, 12, 19, 0.95);
+  border: 1px solid rgba(190, 214, 232, 0.24);
+  scrollbar-width: thin;
+}
+.jukebox-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.jukebox-count {
+  color: var(--faint);
+}
+.jukebox-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.jukebox-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--dim);
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.jukebox-item:hover {
+  color: #fff;
+  background: rgba(84, 200, 255, 0.08);
+}
+.jukebox-item.is-active {
+  color: #fff;
+  border-left-color: var(--accent);
+}
+.jukebox-item-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jukebox-eq {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  animation: jukebox-eq 900ms ease-in-out infinite alternate;
+}
+@keyframes jukebox-eq {
+  from {
+    transform: scaleY(0.4);
+    opacity: 0.6;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.jukebox-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(190, 214, 232, 0.16);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.jukebox-volume input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  height: 3px;
+  accent-color: var(--accent);
+}
+.jukebox-error {
+  margin: 8px 0 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #f8a1a1;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Equipped weapon chips                                              */
+/* ------------------------------------------------------------------ */
+
+.weapon-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 10px;
+  min-width: 0;
+}
+.weapon-slot-body {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.weapon-slot-art {
+  flex: none;
+  width: 44px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+.weapon-slot-art.is-empty {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed rgba(190, 214, 232, 0.28);
+}
+.weapon-slot-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.weapon-slot-name {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.weapon-slot-meta {
+  display: flex;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.weapon-slot-meta .is-mods {
+  color: #6cb8ff;
+}
+.weapon-slot-find {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: var(--dim);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.weapon-slot-find:hover {
+  color: #06121c;
+  background: #fff;
+}
+.weapon-slot-find svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Small shared bits                                                  */
+/* ------------------------------------------------------------------ */
+
+.panel-release {
+  padding: 3px 9px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #06121c;
+  background: #6cb8ff;
+  border: 0;
+  cursor: pointer;
+}
+.panel-release:hover {
+  background: #8fd4ff;
+}
+
+.share-note {
+  margin: 8px 0 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+.btn {
+  font-weight: 600;
+}
+.btn.is-primary {
+  font-weight: 700;
+  padding: 9px 16px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 4px 16px rgba(84, 200, 255, 0.22);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Responsive                                                         */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Below 1400px the tab row genuinely cannot share a line with the brand, the
+ * point counter, the save button, the FX switch, the volume slider and the
+ * language pair. Letting a tab wrap mid-word is what produced "ПОДЕЛИ", so the
+ * nav takes its own full-width row instead.
+ */
+@media (max-width: 1400px) {
+  .top-frame {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .main-tabs {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+  }
+  .top-save span {
+    display: none;
+  }
+  .top-save {
+    padding: 7px 9px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .brand-sub {
+    max-width: 150px;
+    font-size: 9px;
+  }
+  .sound-control input[type='range'] {
+    width: 44px;
+  }
+}
+
+/* Perk rows collapse to a stacked card list once the nine plates no longer fit. */
+@media (max-width: 900px) {
+  .perk-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    align-items: start;
+  }
+  .perk-row-cards {
+    flex-wrap: wrap;
+  }
+  .perk-play-card {
+    width: 46px;
+    height: 68px;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-top {
+    padding: 8px 10px 0;
+  }
+  .top-frame {
+    gap: 6px;
+  }
+  .brand {
+    min-width: 0;
+  }
+  .brand-sub {
+    max-width: 46vw;
+  }
+  .top-tools {
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .main-tab {
+    padding: 8px 11px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .top-save span {
+    display: inline;
+  }
+  .top-save {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  /* Inspector columns stack, so nothing can overlap a button underneath it. */
+  .perks-main,
+  .perks-inspector {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .perks-inspector {
+    position: static;
+  }
+  .jukebox {
+    right: 10px;
+    bottom: 10px;
+  }
+  .jukebox-toggle {
+    max-width: 120px;
+  }
+  .armor-layout,
+  .equip-layout,
+  .skill-layout,
+  .share-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .btn {
+    width: 100%;
+  }
+  .share-actions,
+  .share-link {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Coarse pointers never run the directional blur — see supportsMotionFx(). */
+@media (pointer: coarse) {
+  .menu-backdrop-scanlines,
+  .menu-backdrop-map {
+    will-change: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perk-play-card,
+  .top-save,
+  .jukebox-eq {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Short desktop viewports: keep at least four perk decks on screen. */
+@media (max-height: 780px) and (min-width: 901px) {
+  .perk-play-card {
+    width: 52px;
+    height: 76px;
+  }
+  .perk-row {
+    padding: 4px 8px;
+  }
+  .perks-scroll {
+    gap: 2px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Narrow screens: stack the skill subtrees                           */
+/*                                                                     */
+/*  Three subgrid columns only make sense side by side. Below 620px the */
+/*  columns become blocks; .skill-column keeps `grid-template-rows:     */
+/*  subgrid`, which is simply ignored once its parent is no longer a    */
+/*  grid container, so the tiers fall into normal flow and the tier     */
+/*  fill overlay is switched off rather than left to guess a height.    */
+/* ------------------------------------------------------------------ */
+@media (max-width: 620px) {
+  .skill-columns {
+    display: block;
+    min-height: 0;
+    padding-top: 8px;
+  }
+  .skill-column {
+    grid-row: auto;
+    padding: 2px 6px 12px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(190, 214, 232, 0.16);
+  }
+  .skill-column:last-child {
+    border-bottom: 0;
+  }
+  .tier-stack {
+    grid-row: auto;
+  }
+  .column-fill {
+    display: none;
+  }
+  .skill-slot {
+    width: 104px;
+  }
+  .skill-badge {
+    width: 58px;
+    height: 58px;
+  }
+  .tree-tabs-row {
+    flex-wrap: wrap;
+  }
+  .perks-layout {
+    gap: 14px;
+  }
+  .perk-play-card {
+    width: 40px;
+    height: 60px;
+  }
+  .perk-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .top-points {
+    opacity: 0.85;
+  }
+}
+
+/* Keep the save affordance labelled wherever it physically fits. */
+@media (max-width: 1400px) and (min-width: 1121px) {
+  .top-save span {
+    display: inline;
   }
 }

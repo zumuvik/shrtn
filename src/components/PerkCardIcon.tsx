@@ -2,7 +2,7 @@ import { PERKS } from '../data/perks'
 
 /**
  * Native PAYDAY 2 perk-card icons, composited into one sprite atlas
- * (`public/assets/perks/perks.png`). The atlas has 9 columns (cards 1..9)
+ * (`public/assets/perks/perks.webp`). The atlas has 9 columns (cards 1..9)
  * and one row per deck, in `PERKS` order.
  */
 const COLS = 9
@@ -25,7 +25,7 @@ export function PerkCardIcon({
       aria-hidden="true"
       className={className ? `perk-card-icon ${className}` : 'perk-card-icon'}
       style={{
-        backgroundImage: "url('/assets/perks/perks.png')",
+        backgroundImage: "url('/assets/perks/perks.webp')",
         backgroundSize: `${COLS * 100}% ${ROWS * 100}%`,
         backgroundPosition: `${(col / (COLS - 1)) * 100}% ${(row / (ROWS - 1)) * 100}%`,
       }}

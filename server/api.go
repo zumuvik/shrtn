@@ -11,6 +11,7 @@ import (
 
 type api struct {
 	store *Store
+	links *LinkStore
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -231,4 +232,54 @@ func (a *api) view(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, build)
+}
+
+// shorten turns a full front-end build code into a small id. Sharing the same
+// build twice reuses the id, so repeated copies never grow the store.
+func (a *api) shorten(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 8<<10)
+	var in struct {
+		Code string `json:"code"`
+	}
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&in); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON body")
+		return
+	}
+	code := strings.TrimSpace(in.Code)
+	if len(code) > linkMaxCodeBytes || !validLinkCode(code) || code == "" {
+		writeError(w, http.StatusBadRequest, "invalid build code")
+		return
+	}
+	if a.links == nil {
+		writeError(w, http.StatusServiceUnavailable, "short links unavailable")
+		return
+	}
+	id, err := a.links.Put(code)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to persist short link")
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]string{"id": id, "path": "/s/" + id})
+}
+
+// resolve redirects a short id back to the app with the build in the hash. The
+// target is built from a fixed prefix plus the base64url code the store accepted,
+// so it can never point off-origin.
+func (a *api) resolve(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if a.links == nil || !validLinkID(id) {
+		http.NotFound(w, r)
+		return
+	}
+	code, ok := a.links.Get(id)
+	if !ok {
+		writeError(w, http.StatusNotFound, "short link not found")
+		return
+	}
+	// A short link always points at the same build, so caches may hold it forever.
+	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	http.Redirect(w, r, "/#b="+code, http.StatusFound)
 }

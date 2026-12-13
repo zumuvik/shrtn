@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { ARMORS, EQUIPMENT, PERK_BY_ID, PERKS, THROWABLES, THROWABLE_BY_ID, type PerkDef } from '../data/perks'
 import { MELEE_BY_ID, MELEE_WEAPONS } from '../data/melee'
 import { getLevel } from '../lib/build'
@@ -15,9 +15,10 @@ import {
   type Stats,
 } from '../lib/stats'
 import type { BuildState, Lang } from '../lib/types'
+import { useEscapeClear, useHoverIntent, useInspector } from '../lib/useInspector'
 import { PerkCardIcon } from './PerkCardIcon'
 import { StatsSummary } from './SkillTreeView'
-import { cx, tx } from './UI'
+import { cx, otherName, tx } from './UI'
 
 function deckTag(p: PerkDef, lang: Lang): string {
   if (p.armorToHp) return tx(lang, 'HP → БРОНЯ', 'HP → ARMOR')
@@ -40,7 +41,6 @@ export function PerksView({
   onChange: (perk: string, cards: number) => void
 }) {
   const [query, setQuery] = useState('')
-  const [preview, setPreview] = useState<{ deck: string; tier: number } | null>(null)
   const q = query.trim().toLowerCase()
   const decks = q
     ? PERKS.filter(
@@ -51,12 +51,16 @@ export function PerksView({
       )
     : PERKS
   const perk = PERKS.find((p) => p.id === state.perk) ?? PERKS[0]
-  const previewDeck = preview ? PERKS.find((p) => p.id === preview.deck) : null
-  const shownDeck = previewDeck ?? perk
-  const shownCard =
-    (preview ? shownDeck.cards.find((c) => c.tier === preview.tier) : undefined) ??
-    shownDeck.cards.find((c) => c.tier === 1) ??
-    shownDeck.cards[0]
+  // The inspector target is a deck+card pair, flattened to one string so the
+  // shared hover-intent hook can drive it.
+  const cardKey = (deck: string, tier: number) => `${deck}:${tier}`
+  const insp = useInspector<string>(cardKey(perk.id, 1))
+  useEscapeClear(insp.clear)
+  const shownKey = insp.shown
+  const [shownDeckId, shownTierText] = shownKey.split(':')
+  const shownDeck = PERKS.find((p) => p.id === shownDeckId) ?? perk
+  const shownTier = Number(shownTierText) || 1
+  const shownCard = shownDeck.cards.find((c) => c.tier === shownTier) ?? shownDeck.cards[0]
   const shownActive = shownDeck.id === state.perk && shownCard.tier <= state.perkCards
 
   return (
@@ -75,9 +79,19 @@ export function PerksView({
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
+          {insp.pinned && (
+            <button
+              type="button"
+              className="perks-unpin"
+              onClick={insp.clear}
+              title={tx(lang, 'Отпустить фиксацию', 'Release the pinned card')}
+            >
+              {tx(lang, 'Открепить', 'Unpin')}
+            </button>
+          )}
         </div>
 
-        <div className="perks-scroll" data-scroll-blur>
+        <div className="perks-scroll" data-scroll-blur onMouseLeave={insp.leaveList}>
           {decks.map((p) => {
             const active = p.id === state.perk
             return (
@@ -89,15 +103,21 @@ export function PerksView({
                   onChange(p.id, 9)
                 }}
               >
-                <div className="perk-row-head">
-                  <span className="perk-row-name">{lang === 'ru' ? p.name.ru : p.name.en}</span>
+                <div className="perk-row-id">
+                  <span className="perk-row-name">
+                    {active && <i className="perk-star" aria-hidden="true" />}
+                    {lang === 'ru' ? p.name.ru : p.name.en}
+                  </span>
                   {active && (
-                    <span className="perk-row-count">{state.perkCards} / 9</span>
+                    <span className="perk-row-equipped">
+                      {tx(lang, `(ВЫБРАНО ${state.perkCards}/9)`, `(EQUIPPED ${state.perkCards}/9)`)}
+                    </span>
                   )}
                   <span className="perk-row-tag">{deckTag(p, lang)}</span>
                 </div>
-                <div className="perk-row-cards" onMouseLeave={() => setPreview(null)}>
+                <div className="perk-row-cards">
                   {p.cards.map((card) => {
+                    const key = cardKey(p.id, card.tier)
                     const unlocked = active && card.tier <= state.perkCards
                     return (
                       <button
@@ -105,21 +125,22 @@ export function PerksView({
                         type="button"
                         className={cx(
                           'perk-play-card',
+                          active && 'is-owned-deck',
                           unlocked && 'is-unlocked',
                           !unlocked && 'is-locked',
-                          preview?.deck === p.id && preview.tier === card.tier && 'is-preview',
+                          shownKey === key && 'is-preview',
+                          insp.pinned === key && 'is-pinned',
                         )}
                         onMouseEnter={() => {
                           playSfx('hover')
-                          setPreview({ deck: p.id, tier: card.tier })
+                          insp.hover(key)
                         }}
-                        onFocus={() => setPreview({ deck: p.id, tier: card.tier })}
-                        onBlur={() => setPreview(null)}
+                        onFocus={() => insp.hover(key)}
                         onClick={(e) => {
                           e.stopPropagation()
                           playSfx('equip')
                           onChange(p.id, card.tier)
-                          setPreview({ deck: p.id, tier: card.tier })
+                          insp.pin(key)
                         }}
                         aria-label={`${tx(lang, 'Карта', 'Card')} ${card.tier}: ${
                           lang === 'ru' ? card.nameRu ?? card.name : card.name
@@ -143,11 +164,14 @@ export function PerksView({
         </div>
       </section>
 
-      <aside className="perks-inspector">
+      <aside
+        className={cx('perks-inspector', insp.held && 'is-held')}
+        {...insp.inspectorProps}
+      >
         <div className="perks-insp-head">
           <span className="perks-insp-kicker">{tx(lang, 'ПЕРК-ДЕК', 'PERK DECK')}</span>
-          <h2>{lang === 'ru' ? perk.name.ru : perk.name.en}</h2>
-          <p>{lang === 'ru' ? perk.summary.ru : perk.summary.en}</p>
+          <h2>{lang === 'ru' ? shownDeck.name.ru : shownDeck.name.en}</h2>
+          <p>{lang === 'ru' ? shownDeck.summary.ru : shownDeck.summary.en}</p>
         </div>
 
         <div className="perks-card-preview">
@@ -163,6 +187,11 @@ export function PerksView({
           </strong>
           <p className="perks-card-effect">
             {lang === 'ru' ? shownCard.effectRu ?? shownCard.effect : shownCard.effect}
+          </p>
+          <p className="perks-card-hint">
+            {insp.pinned
+              ? tx(lang, 'Закреплено — скролль свободно', 'Pinned — scroll freely')
+              : tx(lang, 'Клик закрепляет описание', 'Click to pin this description')}
           </p>
         </div>
 
@@ -211,13 +240,13 @@ export function ArmorView({
   lang: Lang
   onChange: (armor: string) => void
 }) {
-  const [hovered, setHovered] = useState<string | null>(null)
+  const insp = useInspector<string>(state.armor)
   const ironManAced = getLevel(state, 'iron-man') === 2
-  const shownId = hovered ?? state.armor
+  const shownId = insp.shown
   const shown = ARMORS.find((a) => a.id === shownId) ?? ARMORS[0]
   const breakdown = useMemo(() => armorBreakdown(state, shown), [state, shown])
   const shownName = lang === 'ru' ? shown.name.ru : shown.name.en
-  const altName = lang === 'ru' ? shown.name.en : shown.name.ru
+  const altName = otherName(lang, shown.name.ru, shown.name.en)
   const isSelected = shown.id === state.armor
 
   return (
@@ -254,14 +283,15 @@ export function ArmorView({
                     }
                     playSfx('equip')
                     onChange(a.id)
+                    insp.pin(a.id)
                   }}
                   onMouseEnter={() => {
                     playSfx('hover')
-                    setHovered(a.id)
+                    insp.hover(a.id)
                   }}
-                  onMouseLeave={() => setHovered(null)}
-                  onFocus={() => setHovered(a.id)}
-                  onBlur={() => setHovered(null)}
+                  onMouseLeave={insp.leaveList}
+                  onFocus={() => insp.hover(a.id)}
+                  onBlur={insp.leaveList}
                   aria-pressed={selected}
                   aria-disabled={locked}
                   aria-label={name}
@@ -282,11 +312,11 @@ export function ArmorView({
           </div>
         </div>
 
-        <aside className="armor-inspector">
+        <aside className="armor-inspector" {...insp.inspectorProps}>
           <div className="armor-insp-head">
             <span className="armor-insp-kicker">{tx(lang, 'Инспектор брони', 'Armor inspector')}</span>
             <h2>{shownName}</h2>
-            <p className="armor-insp-alt">{altName}</p>
+            {altName && <p className="armor-insp-alt">{altName}</p>}
             <span
               className={cx(
                 'armor-status',
@@ -405,15 +435,15 @@ export function MeleeView({
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<MeleeFilter>('all')
   const [sort, setSort] = useState<MeleeSort>('default')
-  const [hovered, setHovered] = useState<string | null>(null)
+  const insp = useInspector<string>(state.meleeId)
 
-  const shownId = hovered ?? state.meleeId
+  const shownId = insp.shown
   const shown = MELEE_BY_ID[shownId] ?? MELEE_BY_ID.weapon
   const breakdown = useMemo(() => meleeBreakdown(state, shown), [state, shown])
   const totalConc = totalConcealment(state)
   const isSelected = shown.id === state.meleeId
   const shownName = lang === 'ru' ? shown.name.ru : shown.name.en
-  const altName = lang === 'ru' ? shown.name.en : shown.name.ru
+  const altName = otherName(lang, shown.name.ru, shown.name.en)
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -545,14 +575,15 @@ export function MeleeView({
                       onClick={() => {
                         playSfx('equip')
                         onChange(w.id)
+                        insp.pin(w.id)
                       }}
                       onMouseEnter={() => {
                         playSfx('hover')
-                        setHovered(w.id)
+                        insp.hover(w.id)
                       }}
-                      onMouseLeave={() => setHovered(null)}
-                      onFocus={() => setHovered(w.id)}
-                      onBlur={() => setHovered(null)}
+                      onMouseLeave={insp.leaveList}
+                      onFocus={() => insp.hover(w.id)}
+                      onBlur={insp.leaveList}
                       aria-pressed={selected}
                       aria-label={name}
                     >
@@ -576,7 +607,7 @@ export function MeleeView({
           </div>
         </div>
 
-        <aside className="armor-inspector melee-inspector">
+        <aside className="armor-inspector melee-inspector" {...insp.inspectorProps}>
           <div className="melee-insp-icon">
             <img src={shown.image} alt={shownName} loading="lazy" draggable={false} />
           </div>
@@ -584,7 +615,7 @@ export function MeleeView({
           <div className="armor-insp-head">
             <span className="armor-insp-kicker">{tx(lang, 'Инспектор ближнего боя', 'Melee inspector')}</span>
             <h2>{shownName}</h2>
-            <p className="armor-insp-alt">{altName}</p>
+            {altName && <p className="armor-insp-alt">{altName}</p>}
             <div className="melee-insp-tags">
               <span className="armor-status is-available">
                 {shown.free ? tx(lang, 'Бесплатно', 'Free') : shown.dlc ? 'DLC' : tx(lang, 'Бесплатно', 'Free')}
@@ -671,10 +702,29 @@ export function EquipmentView({
   const [hovered, setHovered] = useState<{ kind: 'equipment' | 'throwable'; id: string } | null>(null)
   // Last item the player hovered or picked; the inspector keeps showing it after the cursor leaves.
   const [inspected, setInspected] = useState<{ kind: 'equipment' | 'throwable'; id: string } | null>(null)
+  // While the pointer sits over the side panel, previews are swallowed so that
+  // crossing a neighbouring tile cannot rewrite the text being read. A candidate
+  // must also survive the hover-intent delay, so a transit never commits.
+  const readingRef = useRef(false)
+  const intent = useHoverIntent((key) => {
+    const [kind, id] = key.split(':')
+    setHovered({ kind: kind as 'equipment' | 'throwable', id })
+    setInspected({ kind: kind as 'equipment' | 'throwable', id })
+  })
   const previewItem = (kind: 'equipment' | 'throwable', id: string) => {
     playSfx('hover')
-    setHovered({ kind, id })
-    setInspected({ kind, id })
+    if (readingRef.current) return
+    intent.schedule(`${kind}:${id}`)
+  }
+  const sideProps = {
+    onMouseEnter: () => {
+      intent.cancel()
+      readingRef.current = true
+    },
+    onMouseLeave: () => {
+      readingRef.current = false
+      setHovered(null)
+    },
   }
 
   const secondSlot = hasSecondSlot(state)
@@ -686,14 +736,14 @@ export function EquipmentView({
   const equipInfo = deployableStats(state, equipId, equipId === state.equipment2)
   const equipDef = equipInfo.def
   const equipName = lang === 'ru' ? equipDef.name.ru : equipDef.name.en
-  const equipAlt = lang === 'ru' ? equipDef.name.en : equipDef.name.ru
+  const equipAlt = otherName(lang, equipDef.name.ru, equipDef.name.en)
   const equipSelected = equipId === state.equipment
   const equipSecondary = equipId === state.equipment2
   const equipLocked = equipmentLocked(state, equipDef)
 
   const throwable = THROWABLE_BY_ID[throwId] ?? THROWABLE_BY_ID[state.throwable]
   const throwName = lang === 'ru' ? throwable.name.ru : throwable.name.en
-  const throwAlt = lang === 'ru' ? throwable.name.en : throwable.name.ru
+  const throwAlt = otherName(lang, throwable.name.ru, throwable.name.en)
   const throwLocked = Boolean(throwable.perk) && throwable.perk !== state.perk
   const requiredPerk = throwable.perk ? PERK_BY_ID[throwable.perk] : undefined
   const requiredPerkName = requiredPerk
@@ -941,7 +991,7 @@ export function EquipmentView({
           </div>
         </div>
 
-        <aside className="equip-panel equip-side">
+        <aside className="equip-panel equip-side" {...sideProps}>
           <div className="equip-scroll" data-scroll-blur>
           <section className="equip-panel equip-inspector">
             <span className="equip-kicker">
@@ -954,7 +1004,7 @@ export function EquipmentView({
                   <img className="equip-insp-render" src={deployableImage(state, equipDef)} alt={equipName} draggable={false} />
                   <div>
                     <h2>{equipName}</h2>
-                    <p className="equip-insp-alt">{equipAlt}</p>
+                    {equipAlt && <p className="equip-insp-alt">{equipAlt}</p>}
                     <span
                       className={cx(
                         'equip-status',
@@ -1015,7 +1065,7 @@ export function EquipmentView({
                   <img className="equip-insp-render" src={throwable.image} alt={throwName} draggable={false} />
                   <div>
                     <h2>{throwName}</h2>
-                    <p className="equip-insp-alt">{throwAlt}</p>
+                    {throwAlt && <p className="equip-insp-alt">{throwAlt}</p>}
                     <span
                       className={cx(
                         'equip-status',

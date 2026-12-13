@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   WEAPON_BY_ID,
   WEAPON_CATEGORIES,
@@ -17,6 +17,7 @@ import {
   type OptimizerPreset,
 } from '../lib/weaponOptimizer'
 import { computeWeaponStats, weaponSlots } from '../lib/weaponStats'
+import { useHoverIntent } from '../lib/useInspector'
 import type { BuildState, Lang } from '../lib/types'
 import WeaponCustomizeView from './WeaponCustomizeView'
 import {
@@ -27,7 +28,7 @@ import {
   formatStat,
 } from './weaponRows'
 import { StatsSummary } from './SkillTreeView'
-import { cx, tx } from './UI'
+import { cx, otherName, tx } from './UI'
 
 type Slot = 'primary' | 'secondary'
 
@@ -109,15 +110,42 @@ export default function WeaponsView({
   const [category, setCategory] = useState<string>('all')
   const [query, setQuery] = useState('')
   const [hovered, setHovered] = useState<string | null>(null)
+  // Last card the reader clicked: the inspector holds it while they scroll.
+  const [pinned, setPinned] = useState<string | null>(null)
+  const readingRef = useRef(false)
+  const gridRef = useRef<HTMLDivElement | null>(null)
   const [customizeOpen, setCustomizeOpen] = useState(false)
   const [requireSilencer, setRequireSilencer] = useState(false)
   const [includeBoost, setIncludeBoost] = useState(false)
 
+  const intent = useHoverIntent(setHovered)
+
+  const hoverWeapon = (id: string) => {
+    playSfx('hover')
+    if (readingRef.current) return
+    intent.schedule(id)
+  }
+  const leaveWeapon = () => {
+    // Drop an unsettled candidate but keep the committed one on screen, so the
+    // panel does not snap back to the equipped gun while the reader scrolls it.
+    intent.cancel()
+  }
+  const inspectorProps = {
+    onMouseEnter: () => {
+      intent.cancel()
+      readingRef.current = true
+    },
+    onMouseLeave: () => {
+      readingRef.current = false
+    },
+  }
+
   const selectedId = state[SLOT_ID[slot]] || (slot === 'primary' ? DEFAULT_PRIMARY_ID : DEFAULT_SECONDARY_ID)
   const selected = WEAPON_BY_ID[selectedId] ?? WEAPONS_BY_SLOT[slot][0]
-  const shown = (hovered && WEAPON_BY_ID[hovered]) || selected
+  const focusId = pinned ?? hovered
+  const shown = (focusId && WEAPON_BY_ID[focusId]) || selected
   const shownName = lang === 'ru' ? shown.name.ru : shown.name.en
-  const altName = lang === 'ru' ? shown.name.en : shown.name.ru
+  const altName = otherName(lang, shown.name.ru, shown.name.en)
   const shownCategory = WEAPON_CATEGORIES.find(
     (entry) => entry.key === shown.category && entry.slot === shown.slot,
   )
@@ -181,7 +209,9 @@ export default function WeaponsView({
     playSfx('hover')
     setSlot(next)
     setCategory('all')
+    setQuery('')
     setHovered(null)
+    setPinned(null)
     setCustomizeOpen(false)
   }
 
@@ -189,7 +219,33 @@ export default function WeaponsView({
     playSfx('equip')
     onChange(weapon.slot === 'primary' ? { primaryId: weapon.id } : { secondaryId: weapon.id })
     setHovered(null)
+    setPinned(null)
   }
+
+  const [revealNonce, setRevealNonce] = useState(0)
+
+  /**
+   * Jump the grid to the weapon equipped in the active slot. The list is long
+   * and filtered, so filters are cleared first — otherwise the target cell may
+   * not be in the DOM at the moment the scroll runs.
+   */
+  const revealSelected = () => {
+    setCategory('all')
+    setQuery('')
+    setPinned(null)
+    setHovered(selectedId)
+    setRevealNonce((n) => n + 1)
+  }
+
+  useEffect(() => {
+    if (!revealNonce) return
+    const cell = gridRef.current?.querySelector<HTMLElement>(`[data-weapon="${selectedId}"]`)
+    if (!cell) return
+    cell.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    cell.focus({ preventScroll: true })
+    // Reads selectedId from the render that scheduled the reveal, after the
+    // filter state has been flushed to the DOM.
+  }, [revealNonce, selectedId])
 
   return (
     <div className="loadout">
@@ -215,22 +271,76 @@ export default function WeaponsView({
                   ? equipped.name.ru
                   : equipped.name.en
                 : '—'
+              const equippedConcealment = equipped?.stats.concealment ?? 0
+              const equippedMods = state.weaponMods?.[id]?.length ?? 0
               return (
-                <button
+                <div
                   key={id}
-                  type="button"
                   role="tab"
                   aria-selected={active}
+                  tabIndex={0}
                   className={cx('weapon-slot', active && 'is-active')}
                   onClick={() => switchSlot(id)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      switchSlot(id)
+                    }
+                  }}
                 >
                   <span className="weapon-slot-label">
                     {id === 'primary'
                       ? tx(lang, 'Основное', 'Primary')
                       : tx(lang, 'Вторичное', 'Secondary')}
                   </span>
-                  <span className="weapon-slot-name">{name}</span>
-                </button>
+                  <span className="weapon-slot-body">
+                    {equipped ? (
+                      <img
+                        className="weapon-slot-art"
+                        src={equipped.image}
+                        alt=""
+                        draggable={false}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="weapon-slot-art is-empty" aria-hidden="true" />
+                    )}
+                    <span className="weapon-slot-text">
+                      <span className="weapon-slot-name">{name}</span>
+                      <span className="weapon-slot-meta">
+                        <span>
+                          {tx(lang, 'скрытность', 'conc')} {equippedConcealment}
+                        </span>
+                        {equippedMods > 0 && (
+                          <span className="is-mods">
+                            +{equippedMods} {tx(lang, 'мод', 'mods')}
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                  </span>
+                  {equipped && (
+                    <button
+                      type="button"
+                      className="weapon-slot-find"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        if (!active) setSlot(id)
+                        playSfx('tab')
+                        revealSelected()
+                      }}
+                      title={tx(lang, 'Показать в списке', 'Reveal in the list')}
+                    >
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                        <circle cx="7" cy="7" r="4.4" />
+                        <path d="M10.4 10.4 14 14M7 5.2v3.6M5.2 7h3.6" strokeLinecap="round" />
+                      </svg>
+                      <span className="sr-only">
+                        {tx(lang, 'Показать выбранное оружие в списке', 'Reveal the equipped weapon in the list')}
+                      </span>
+                    </button>
+                  )}
+                </div>
               )
             })}
           </div>
@@ -288,7 +398,7 @@ export default function WeaponsView({
                 {tx(lang, 'Ничего не найдено. Меняй фильтры.', 'Nothing found. Change the filters.')}
               </p>
             ) : (
-              <div className="melee-grid">
+              <div className="melee-grid" ref={gridRef}>
                 {items.map((weapon) => {
                   const equipped = weapon.id === state[SLOT_ID[slot]]
                   const active = weapon.id === shown.id
@@ -298,6 +408,7 @@ export default function WeaponsView({
                     <button
                       key={weapon.id}
                       type="button"
+                      data-weapon={weapon.id}
                       className={cx(
                         'melee-cell',
                         'weapon-cell',
@@ -325,13 +436,10 @@ export default function WeaponsView({
                           setCustomizeOpen(true)
                         }
                       }}
-                      onMouseEnter={() => {
-                        playSfx('hover')
-                        setHovered(weapon.id)
-                      }}
-                      onMouseLeave={() => setHovered(null)}
-                      onFocus={() => setHovered(weapon.id)}
-                      onBlur={() => setHovered(null)}
+                      onMouseEnter={() => hoverWeapon(weapon.id)}
+                      onMouseLeave={leaveWeapon}
+                      onFocus={() => hoverWeapon(weapon.id)}
+                      onBlur={leaveWeapon}
                       aria-pressed={equipped}
                       aria-label={name}
                       title={name}
@@ -365,7 +473,7 @@ export default function WeaponsView({
           </div>
         </div>
 
-        <aside className="armor-inspector melee-inspector">
+        <aside className="armor-inspector melee-inspector" {...inspectorProps}>
           <div
             className="melee-insp-icon"
             onDoubleClick={() => {
@@ -381,7 +489,7 @@ export default function WeaponsView({
           <div className="armor-insp-head">
             <span className="armor-insp-kicker">{tx(lang, 'Инспектор оружия', 'Weapon inspector')}</span>
             <h2>{shownName}</h2>
-            <p className="armor-insp-alt">{altName}</p>
+            {altName && <p className="armor-insp-alt">{altName}</p>}
             <div className="melee-insp-tags">
               {shown.legacy ? (
                 <span

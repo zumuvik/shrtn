@@ -29,7 +29,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 0,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/weapon.png",
+    image: "/assets/melee/weapon.webp",
   },
   {
     id: "kabar",
@@ -43,7 +43,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 30,
-    image: "/assets/melee/kabar.png",
+    image: "/assets/melee/kabar.webp",
   },
   {
     id: "rambo",
@@ -57,7 +57,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 200,
     concealment: 30,
-    image: "/assets/melee/rambo.png",
+    image: "/assets/melee/rambo.webp",
   },
   {
     id: "gerber",
@@ -71,7 +71,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 160,
     concealment: 29,
-    image: "/assets/melee/gerber.png",
+    image: "/assets/melee/gerber.webp",
   },
   {
     id: "kampfmesser",
@@ -85,7 +85,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 30,
-    image: "/assets/melee/kampfmesser.png",
+    image: "/assets/melee/kampfmesser.webp",
   },
   {
     id: "brass_knuckles",
@@ -99,7 +99,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/brass_knuckles.png",
+    image: "/assets/melee/brass_knuckles.webp",
   },
   {
     id: "tomahawk",
@@ -113,7 +113,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 225,
     concealment: 28,
-    image: "/assets/melee/tomahawk.png",
+    image: "/assets/melee/tomahawk.webp",
   },
   {
     id: "baton",
@@ -127,7 +127,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 250,
     concealment: 30,
-    image: "/assets/melee/baton.png",
+    image: "/assets/melee/baton.webp",
   },
   {
     id: "shovel",
@@ -141,7 +141,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 250,
     concealment: 27,
-    image: "/assets/melee/shovel.png",
+    image: "/assets/melee/shovel.webp",
   },
   {
     id: "becker",
@@ -155,7 +155,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 200,
     concealment: 27,
-    image: "/assets/melee/becker.png",
+    image: "/assets/melee/becker.webp",
   },
   {
     id: "moneybundle",
@@ -169,7 +169,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/moneybundle.png",
+    image: "/assets/melee/moneybundle.webp",
   },
   {
     id: "barbedwire",
@@ -183,7 +183,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 275,
     concealment: 27,
-    image: "/assets/melee/barbedwire.png",
+    image: "/assets/melee/barbedwire.webp",
   },
   {
     id: "x46",
@@ -197,7 +197,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 30,
-    image: "/assets/melee/x46.png",
+    image: "/assets/melee/x46.webp",
   },
   {
     id: "dingdong",
@@ -211,7 +211,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 275,
     concealment: 26,
-    image: "/assets/melee/dingdong.png",
+    image: "/assets/melee/dingdong.webp",
   },
   {
     id: "spoon",
@@ -225,7 +225,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 275,
     concealment: 26,
-    image: "/assets/melee/spoon.png",
+    image: "/assets/melee/spoon.webp",
   },
   {
     id: "spoon_gold",
@@ -240,7 +240,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 275,
     concealment: 27,
-    image: "/assets/melee/spoon_gold.png",
+    image: "/assets/melee/spoon_gold.webp",
   },
   {
     id: "bayonet",
@@ -254,7 +254,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 1.5,
     range: 185,
     concealment: 30,
-    image: "/assets/melee/bayonet.png",
+    image: "/assets/melee/bayonet.webp",
   },
   {
     id: "bullseye",
@@ -268,7 +268,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 29,
-    image: "/assets/melee/bullseye.png",
+    image: "/assets/melee/bullseye.webp",
   },
   {
     id: "baseballbat",
@@ -282,7 +282,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 250,
     concealment: 27,
-    image: "/assets/melee/baseballbat.png",
+    image: "/assets/melee/baseballbat.webp",
   },
   {
     id: "cleaver",
@@ -296,7 +296,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 29,
-    image: "/assets/melee/cleaver.png",
+    image: "/assets/melee/cleaver.webp",
   },
   {
     id: "fireaxe",
@@ -310,7 +310,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 275,
     concealment: 27,
-    image: "/assets/melee/fireaxe.png",
+    image: "/assets/melee/fireaxe.webp",
   },
   {
     id: "machete",
@@ -324,7 +324,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 225,
     concealment: 29,
-    image: "/assets/melee/machete.png",
+    image: "/assets/melee/machete.webp",
   },
   {
     id: "briefcase",
@@ -338,7 +338,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 30,
-    image: "/assets/melee/briefcase.png",
+    image: "/assets/melee/briefcase.webp",
   },
   {
     id: "kabartanto",
@@ -352,7 +352,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 30,
-    image: "/assets/melee/kabartanto.png",
+    image: "/assets/melee/kabartanto.webp",
   },
   {
     id: "toothbrush",
@@ -366,7 +366,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/toothbrush.png",
+    image: "/assets/melee/toothbrush.webp",
   },
   {
     id: "chef",
@@ -380,7 +380,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 29,
-    image: "/assets/melee/chef.png",
+    image: "/assets/melee/chef.webp",
   },
   {
     id: "fairbair",
@@ -394,7 +394,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 175,
     concealment: 30,
-    image: "/assets/melee/fairbair.png",
+    image: "/assets/melee/fairbair.webp",
   },
   {
     id: "freedom",
@@ -408,7 +408,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 275,
     concealment: 27,
-    image: "/assets/melee/freedom.png",
+    image: "/assets/melee/freedom.webp",
   },
   {
     id: "model24",
@@ -422,7 +422,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 185,
     concealment: 28,
-    image: "/assets/melee/model24.png",
+    image: "/assets/melee/model24.webp",
   },
   {
     id: "swagger",
@@ -436,7 +436,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 225,
     concealment: 28,
-    image: "/assets/melee/swagger.png",
+    image: "/assets/melee/swagger.webp",
   },
   {
     id: "alien_maul",
@@ -450,7 +450,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 275,
     concealment: 26,
-    image: "/assets/melee/alien_maul.png",
+    image: "/assets/melee/alien_maul.webp",
   },
   {
     id: "piggy_hammer",
@@ -464,7 +464,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 275,
     concealment: 26,
-    image: "/assets/melee/piggy_hammer.png",
+    image: "/assets/melee/piggy_hammer.webp",
   },
   {
     id: "shillelagh",
@@ -478,7 +478,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 185,
     concealment: 27,
-    image: "/assets/melee/shillelagh.png",
+    image: "/assets/melee/shillelagh.webp",
   },
   {
     id: "boxing_gloves",
@@ -492,7 +492,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/boxing_gloves.png",
+    image: "/assets/melee/boxing_gloves.webp",
   },
   {
     id: "meat_cleaver",
@@ -506,7 +506,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 195,
     concealment: 28,
-    image: "/assets/melee/meat_cleaver.png",
+    image: "/assets/melee/meat_cleaver.webp",
   },
   {
     id: "hammer",
@@ -520,7 +520,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 185,
     concealment: 28,
-    image: "/assets/melee/hammer.png",
+    image: "/assets/melee/hammer.webp",
   },
   {
     id: "whiskey",
@@ -534,7 +534,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 30,
-    image: "/assets/melee/whiskey.png",
+    image: "/assets/melee/whiskey.webp",
   },
   {
     id: "fork",
@@ -548,7 +548,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 28,
-    image: "/assets/melee/fork.png",
+    image: "/assets/melee/fork.webp",
   },
   {
     id: "poker",
@@ -562,7 +562,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 185,
     concealment: 28,
-    image: "/assets/melee/poker.png",
+    image: "/assets/melee/poker.webp",
   },
   {
     id: "spatula",
@@ -576,7 +576,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 29,
-    image: "/assets/melee/spatula.png",
+    image: "/assets/melee/spatula.webp",
   },
   {
     id: "tenderizer",
@@ -590,7 +590,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 185,
     concealment: 28,
-    image: "/assets/melee/tenderizer.png",
+    image: "/assets/melee/tenderizer.webp",
   },
   {
     id: "scalper",
@@ -604,7 +604,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 200,
     concealment: 28,
-    image: "/assets/melee/scalper.png",
+    image: "/assets/melee/scalper.webp",
   },
   {
     id: "mining_pick",
@@ -618,7 +618,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 225,
     concealment: 27,
-    image: "/assets/melee/mining_pick.png",
+    image: "/assets/melee/mining_pick.webp",
   },
   {
     id: "branding_iron",
@@ -632,7 +632,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 225,
     concealment: 27,
-    image: "/assets/melee/branding_iron.png",
+    image: "/assets/melee/branding_iron.webp",
   },
   {
     id: "bowie",
@@ -646,7 +646,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 225,
     concealment: 30,
-    image: "/assets/melee/bowie.png",
+    image: "/assets/melee/bowie.webp",
   },
   {
     id: "microphone",
@@ -660,7 +660,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/microphone.png",
+    image: "/assets/melee/microphone.webp",
   },
   {
     id: "detector",
@@ -674,7 +674,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 225,
     concealment: 29,
-    image: "/assets/melee/detector.png",
+    image: "/assets/melee/detector.webp",
   },
   {
     id: "micstand",
@@ -688,7 +688,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 250,
     concealment: 27,
-    image: "/assets/melee/micstand.png",
+    image: "/assets/melee/micstand.webp",
   },
   {
     id: "oldbaton",
@@ -702,7 +702,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 250,
     concealment: 28,
-    image: "/assets/melee/oldbaton.png",
+    image: "/assets/melee/oldbaton.webp",
   },
   {
     id: "hockey",
@@ -716,7 +716,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 250,
     concealment: 27,
-    image: "/assets/melee/hockey.png",
+    image: "/assets/melee/hockey.webp",
   },
   {
     id: "switchblade",
@@ -730,7 +730,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 175,
     concealment: 30,
-    image: "/assets/melee/switchblade.png",
+    image: "/assets/melee/switchblade.webp",
   },
   {
     id: "taser",
@@ -745,7 +745,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3.5,
     range: 200,
     concealment: 30,
-    image: "/assets/melee/taser.png",
+    image: "/assets/melee/taser.webp",
   },
   {
     id: "slot_lever",
@@ -759,7 +759,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 225,
     concealment: 28,
-    image: "/assets/melee/slot_lever.png",
+    image: "/assets/melee/slot_lever.webp",
   },
   {
     id: "croupier_rake",
@@ -773,7 +773,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 250,
     concealment: 28,
-    image: "/assets/melee/croupier_rake.png",
+    image: "/assets/melee/croupier_rake.webp",
   },
   {
     id: "fight",
@@ -787,7 +787,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/fight.png",
+    image: "/assets/melee/fight.webp",
   },
   {
     id: "tiger",
@@ -801,7 +801,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 28,
-    image: "/assets/melee/tiger.png",
+    image: "/assets/melee/tiger.webp",
   },
   {
     id: "cqc",
@@ -816,7 +816,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/cqc.png",
+    image: "/assets/melee/cqc.webp",
   },
   {
     id: "twins",
@@ -830,7 +830,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 200,
     concealment: 29,
-    image: "/assets/melee/twins.png",
+    image: "/assets/melee/twins.webp",
   },
   {
     id: "sandsteel",
@@ -844,7 +844,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 275,
     concealment: 27,
-    image: "/assets/melee/sandsteel.png",
+    image: "/assets/melee/sandsteel.webp",
   },
   {
     id: "great",
@@ -858,7 +858,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 275,
     concealment: 27,
-    image: "/assets/melee/great.png",
+    image: "/assets/melee/great.webp",
   },
   {
     id: "beardy",
@@ -872,7 +872,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 250,
     concealment: 26,
-    image: "/assets/melee/beardy.png",
+    image: "/assets/melee/beardy.webp",
   },
   {
     id: "buck",
@@ -886,7 +886,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 175,
     concealment: 28,
-    image: "/assets/melee/buck.png",
+    image: "/assets/melee/buck.webp",
   },
   {
     id: "morning",
@@ -900,7 +900,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 225,
     concealment: 26,
-    image: "/assets/melee/morning.png",
+    image: "/assets/melee/morning.webp",
   },
   {
     id: "cutters",
@@ -914,7 +914,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 275,
     concealment: 27,
-    image: "/assets/melee/cutters.png",
+    image: "/assets/melee/cutters.webp",
   },
   {
     id: "boxcutter",
@@ -928,7 +928,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 30,
-    image: "/assets/melee/boxcutter.png",
+    image: "/assets/melee/boxcutter.webp",
   },
   {
     id: "selfie",
@@ -942,7 +942,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 250,
     concealment: 30,
-    image: "/assets/melee/selfie.png",
+    image: "/assets/melee/selfie.webp",
   },
   {
     id: "iceaxe",
@@ -956,7 +956,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 250,
     concealment: 30,
-    image: "/assets/melee/iceaxe.png",
+    image: "/assets/melee/iceaxe.webp",
   },
   {
     id: "gator",
@@ -970,7 +970,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 225,
     concealment: 29,
-    image: "/assets/melee/gator.png",
+    image: "/assets/melee/gator.webp",
   },
   {
     id: "pugio",
@@ -984,7 +984,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 175,
     concealment: 29,
-    image: "/assets/melee/pugio.png",
+    image: "/assets/melee/pugio.webp",
   },
   {
     id: "shawn",
@@ -998,7 +998,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 29,
-    image: "/assets/melee/shawn.png",
+    image: "/assets/melee/shawn.webp",
   },
   {
     id: "stick",
@@ -1012,7 +1012,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 225,
     concealment: 27,
-    image: "/assets/melee/stick.png",
+    image: "/assets/melee/stick.webp",
   },
   {
     id: "pitchfork",
@@ -1026,7 +1026,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 225,
     concealment: 27,
-    image: "/assets/melee/pitchfork.png",
+    image: "/assets/melee/pitchfork.webp",
   },
   {
     id: "scoutknife",
@@ -1040,7 +1040,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 29,
-    image: "/assets/melee/scoutknife.png",
+    image: "/assets/melee/scoutknife.webp",
   },
   {
     id: "nin",
@@ -1054,7 +1054,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 185,
     concealment: 27,
-    image: "/assets/melee/nin.png",
+    image: "/assets/melee/nin.webp",
   },
   {
     id: "ballistic",
@@ -1068,7 +1068,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 200,
     concealment: 29,
-    image: "/assets/melee/ballistic.png",
+    image: "/assets/melee/ballistic.webp",
   },
   {
     id: "zeus",
@@ -1083,7 +1083,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 200,
     concealment: 30,
-    image: "/assets/melee/zeus.png",
+    image: "/assets/melee/zeus.webp",
   },
   {
     id: "wing",
@@ -1097,7 +1097,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 30,
-    image: "/assets/melee/wing.png",
+    image: "/assets/melee/wing.webp",
   },
   {
     id: "road",
@@ -1111,7 +1111,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 185,
     concealment: 29,
-    image: "/assets/melee/road.png",
+    image: "/assets/melee/road.webp",
   },
   {
     id: "cs",
@@ -1125,7 +1125,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 185,
     concealment: 25,
-    image: "/assets/melee/cs.png",
+    image: "/assets/melee/cs.webp",
   },
   {
     id: "brick",
@@ -1139,7 +1139,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 185,
     concealment: 30,
-    image: "/assets/melee/brick.png",
+    image: "/assets/melee/brick.webp",
   },
   {
     id: "ostry",
@@ -1153,7 +1153,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 200,
     concealment: 28,
-    image: "/assets/melee/ostry.png",
+    image: "/assets/melee/ostry.webp",
   },
   {
     id: "catch",
@@ -1167,7 +1167,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 200,
     concealment: 28,
-    image: "/assets/melee/catch.png",
+    image: "/assets/melee/catch.webp",
   },
   {
     id: "oxide",
@@ -1181,7 +1181,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 225,
     concealment: 29,
-    image: "/assets/melee/oxide.png",
+    image: "/assets/melee/oxide.webp",
   },
   {
     id: "sword",
@@ -1195,7 +1195,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/sword.png",
+    image: "/assets/melee/sword.webp",
   },
   {
     id: "agave",
@@ -1209,7 +1209,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 225,
     concealment: 29,
-    image: "/assets/melee/agave.png",
+    image: "/assets/melee/agave.webp",
   },
   {
     id: "happy",
@@ -1223,7 +1223,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 250,
     concealment: 30,
-    image: "/assets/melee/happy.png",
+    image: "/assets/melee/happy.webp",
   },
   {
     id: "push",
@@ -1237,7 +1237,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/push.png",
+    image: "/assets/melee/push.webp",
   },
   {
     id: "grip",
@@ -1251,7 +1251,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/grip.png",
+    image: "/assets/melee/grip.webp",
   },
   {
     id: "sap",
@@ -1265,7 +1265,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 200,
     concealment: 30,
-    image: "/assets/melee/sap.png",
+    image: "/assets/melee/sap.webp",
   },
   {
     id: "clean",
@@ -1279,7 +1279,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 29,
-    image: "/assets/melee/clean.png",
+    image: "/assets/melee/clean.webp",
   },
   {
     id: "meter",
@@ -1293,7 +1293,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 4,
     range: 275,
     concealment: 27,
-    image: "/assets/melee/meter.png",
+    image: "/assets/melee/meter.webp",
   },
   {
     id: "aziz",
@@ -1307,7 +1307,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 29,
-    image: "/assets/melee/aziz.png",
+    image: "/assets/melee/aziz.webp",
   },
   {
     id: "hauteur",
@@ -1321,7 +1321,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3.5,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/hauteur.png",
+    image: "/assets/melee/hauteur.webp",
   },
   {
     id: "shock",
@@ -1335,7 +1335,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 185,
     concealment: 28,
-    image: "/assets/melee/shock.png",
+    image: "/assets/melee/shock.webp",
   },
   {
     id: "fear",
@@ -1350,7 +1350,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 1.5,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/fear.png",
+    image: "/assets/melee/fear.webp",
   },
   {
     id: "chac",
@@ -1364,7 +1364,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 2,
     range: 150,
     concealment: 30,
-    image: "/assets/melee/chac.png",
+    image: "/assets/melee/chac.webp",
   },
   {
     id: "funder_strike",
@@ -1379,7 +1379,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3.5,
     range: 200,
     concealment: 30,
-    image: "/assets/melee/funder_strike.png",
+    image: "/assets/melee/funder_strike.webp",
   },
   {
     id: "bonk",
@@ -1393,7 +1393,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 175,
     concealment: 28,
-    image: "/assets/melee/bonk.png",
+    image: "/assets/melee/bonk.webp",
   },
   {
     id: "bonk2",
@@ -1407,7 +1407,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 175,
     concealment: 28,
-    image: "/assets/melee/bonk2.png",
+    image: "/assets/melee/bonk2.webp",
   },
   {
     id: "order",
@@ -1421,7 +1421,7 @@ export const MELEE_WEAPONS: MeleeWeapon[] = [
     chargeTime: 3,
     range: 275,
     concealment: 26,
-    image: "/assets/melee/order.png",
+    image: "/assets/melee/order.webp",
   },
 ]
 

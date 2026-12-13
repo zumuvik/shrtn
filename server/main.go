@@ -24,15 +24,25 @@ func envOr(key, fallback string) string {
 func main() {
 	addr := flag.String("addr", envOr("PD2_ADDR", ":8080"), "listen address")
 	dataPath := flag.String("data", envOr("PD2_DATA", "data/builds.json"), "path to the builds store")
+	linksPath := flag.String("links", envOr("PD2_LINKS", ""), "path to the short-link store (defaults to links.json next to -data)")
 	distDir := flag.String("dist", envOr("PD2_DIST", "dist"), "path to the built frontend")
 	flag.Parse()
+
+	// Production passes only -data, so the link store must land beside it.
+	if *linksPath == "" {
+		*linksPath = filepath.Join(filepath.Dir(*dataPath), "links.json")
+	}
 
 	store, err := NewStore(*dataPath)
 	if err != nil {
 		log.Fatalf("store: %v", err)
 	}
+	links, err := NewLinkStore(*linksPath)
+	if err != nil {
+		log.Fatalf("link store: %v", err)
+	}
 
-	a := &api{store: store}
+	a := &api{store: store, links: links}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "time": time.Now().UTC()})
@@ -41,6 +51,8 @@ func main() {
 	mux.HandleFunc("POST /api/builds", a.create)
 	mux.HandleFunc("POST /api/builds/{id}/like", a.like)
 	mux.HandleFunc("POST /api/builds/{id}/view", a.view)
+	mux.HandleFunc("POST /api/shorten", a.shorten)
+	mux.HandleFunc("GET /s/{id}", a.resolve)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "not found")
 	})

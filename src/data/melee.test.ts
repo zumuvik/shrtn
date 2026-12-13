@@ -1,32 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_MELEE_ID, MELEE_BY_ID, MELEE_WEAPONS } from './melee'
 import { normalizeLoadout, sanitizeBuild } from '../lib/build'
-import { decodeBuild, encodeBuild } from '../lib/codec'
+import { decodeBuild, encodeBuild, encodeLegacy } from '../lib/codec'
 import { detectionRisk, meleeBreakdown, totalConcealment } from '../lib/stats'
 import { EMPTY_BUILD } from '../lib/types'
 
 const iconFiles = new Set(
-  Object.keys(import.meta.glob('../../public/assets/melee/*.png', { eager: true })).map(
+  Object.keys(import.meta.glob('../../public/assets/melee/*.webp', { eager: true })).map(
     (path) => path.split('/').pop(),
   ),
 )
 
-/** Drop the melee + weapon bytes to emulate a share link from before melee. */
-function withoutMeleeByte(code: string): string {
-  const normalized = code.replace(/-/g, '+').replace(/_/g, '/')
-  const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4)
-  const binary = atob(padded)
-  const bytes: number[] = []
-  for (let i = 0; i < binary.length; i += 1) bytes.push(binary.charCodeAt(i))
-  bytes[0] = 1
-  bytes.pop()
-  bytes.pop()
-  bytes.pop()
-  return btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '')
-}
+/** Share links issued before the melee slot existed carried version 1 and stopped early. */
 
 describe('melee dataset', () => {
   it('matches the Kunai (cqc) reference values', () => {
@@ -74,7 +59,7 @@ describe('melee dataset', () => {
       ]) {
         expect(Number.isFinite(value), `${weapon.id} finite`).toBe(true)
       }
-      expect(iconFiles.has(`${weapon.id}.png`), `${weapon.id} icon`).toBe(true)
+      expect(iconFiles.has(`${weapon.id}.webp`), `${weapon.id} icon`).toBe(true)
     }
   })
 
@@ -96,11 +81,11 @@ describe('melee backwards compatibility', () => {
   })
 
   it('decodes share codes without the melee byte to the default weapon', () => {
-    const code = encodeBuild({ ...EMPTY_BUILD, meleeId: 'cqc' })
-    expect(decodeBuild(code)?.meleeId).toBe('cqc')
+    const state = { ...EMPTY_BUILD, meleeId: 'cqc' }
+    expect(decodeBuild(encodeBuild(state))?.meleeId).toBe('cqc')
 
-    const legacy = withoutMeleeByte(code)
-    const decoded = decodeBuild(legacy)
+    // v1 predates the melee field, so it must fall back to the default weapon.
+    const decoded = decodeBuild(encodeLegacy(state, 1))
     expect(decoded).not.toBeNull()
     expect(decoded?.meleeId).toBe(DEFAULT_MELEE_ID)
   })

@@ -217,6 +217,30 @@ export function SkillTreeView({
 }) {
   const [treeId, setTreeId] = useState(TREES[0].id)
   const [hovered, setHovered] = useState<string | null>(null)
+  // Clicking a skill pins its description; the pointer crossing other slots on
+  // the way to the panel used to rewrite the text being read.
+  const [pinned, setPinned] = useState<string | null>(null)
+  const [last, setLast] = useState<string | null>(null)
+  const readingRef = useRef(false)
+  const hoverSkill = (id: string | null) => {
+    if (readingRef.current) return
+    setHovered(id)
+    if (id) setLast(id)
+  }
+  const cyclePinned = (id: string) => {
+    setPinned((prev) => (prev === id ? null : id))
+    setLast(id)
+    onCycle(id)
+  }
+  const panelProps = {
+    onMouseEnter: () => {
+      readingRef.current = true
+    },
+    onMouseLeave: () => {
+      readingRef.current = false
+      setHovered(null)
+    },
+  }
   const stageRef = useRef<HTMLDivElement | null>(null)
   const firstTree = useRef(true)
   const treeIndex = useRef(TREES.findIndex((t) => t.id === TREES[0].id))
@@ -232,7 +256,8 @@ export function SkillTreeView({
     if (motion) nudgeStage(stageRef.current, dir)
   }, [treeId, motion])
   const tree = TREES.find((t) => t.id === treeId) ?? TREES[0]
-  const skill = hovered ? SKILL_BY_ID[hovered] : null
+  const focusId = pinned ?? hovered ?? last
+  const skill = focusId ? SKILL_BY_ID[focusId] ?? null : null
   const remaining = Math.max(0, 120 - points)
   const level = skill ? getLevel(state, skill.id) : 0
   const subtree = skill ? tree.subtrees.find((s) => s.id === SUBTREE_BY_SKILL[skill.id]) : null
@@ -256,6 +281,8 @@ export function SkillTreeView({
                   playSfx('tab')
                   setTreeId(t.id)
                   setHovered(null)
+                  setPinned(null)
+                  setLast(null)
                 }}
               >
                 {lang === 'ru' ? t.name.ru : t.name.en}
@@ -279,21 +306,31 @@ export function SkillTreeView({
               subtree={sub}
               state={state}
               lang={lang}
-              hovered={hovered}
-              setHovered={setHovered}
-              onCycle={onCycle}
+              hovered={focusId}
+              setHovered={hoverSkill}
+              onCycle={cyclePinned}
               onDowngrade={onDowngrade}
             />
           ))}
         </div>
       </section>
 
-      <aside className="skill-panel">
+      <aside className="skill-panel" {...panelProps}>
         <div className="panel-head">
           <div className="points-left">
             <span>{tx(lang, 'ОЧКОВ НАВЫКОВ ОСТАЛОСЬ:', 'SKILL POINTS LEFT:')}</span>
             <strong>{remaining}</strong>
           </div>
+          {pinned && (
+            <button
+              type="button"
+              className="panel-release"
+              onClick={() => setPinned(null)}
+              title={tx(lang, 'Отпустить описание', 'Release the pinned description')}
+            >
+              {tx(lang, 'Откреплено', 'Pinned')}
+            </button>
+          )}
           <label className="infamy-toggle">
             <input
               type="checkbox"

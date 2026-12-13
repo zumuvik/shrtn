@@ -44,3 +44,12 @@ export const publishBuild = (payload: PublishPayload) =>
   request<RemoteBuild>('/builds', { method: 'POST', body: JSON.stringify(payload) })
 export const likeBuild = (id: string) => request<RemoteBuild>(`/builds/${id}/like`, { method: 'POST' })
 export const viewBuild = (id: string) => request<RemoteBuild>(`/builds/${id}/view`, { method: 'POST' })
+
+export interface ShortLink {
+  id: string
+  path: string
+}
+
+/** Trades a full codec string for a short /s/<id> path. Throws when offline. */
+export const shortenBuild = (code: string) =>
+  request<ShortLink>('/shorten', { method: 'POST', body: JSON.stringify({ code }) })

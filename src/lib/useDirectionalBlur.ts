@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { prefersReducedMotion } from './motion'
+import { supportsMotionFx } from './motion'
 
 const FILTER_ID = 'pd2-scroll-blur'
 const MAX_BLUR = 3.5
@@ -32,11 +32,12 @@ function ensureFilter() {
  * Directional Y-only motion blur for real scrolling.
  *
  * The filter is attached to the scrolling content host only while it moves, so
- * fixed layers (backdrop, header, dialogs) and resting text stay crisp.
+ * fixed layers (backdrop, header, dialogs) and resting text stay crisp. Touch and
+ * reduced-motion devices skip it entirely — see supportsMotionFx.
  */
 export function useDirectionalBlur(enabled: boolean) {
   useEffect(() => {
-    if (!enabled || prefersReducedMotion()) return
+    if (!enabled || !supportsMotionFx()) return
     const blurNode = ensureFilter()
     if (!blurNode) return
 

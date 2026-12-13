@@ -26,7 +26,7 @@ import {
   formatDelta,
   formatStat,
 } from './weaponRows'
-import { cx, tx } from './UI'
+import { cx, otherName, tx } from './UI'
 
 /** Minimal per-slot silhouette for parts without a real icon texture. */
 const SLOT_SILHOUETTE: Record<string, string> = {
@@ -198,6 +198,52 @@ export default function WeaponCustomizeView({
   const [requireSilencer, setRequireSilencer] = useState(false)
   const [includeBoost, setIncludeBoost] = useState(false)
   const dialogRef = useRef<HTMLDivElement | null>(null)
+  const tabsRef = useRef<HTMLDivElement | null>(null)
+  const [tabsClipped, setTabsClipped] = useState({ left: false, right: false })
+
+  // Freeze the page behind the overlay while it is mounted (restored on
+  // unmount, whatever the previous value was).
+  useEffect(() => {
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [])
+
+  const refreshTabsArrows = () => {
+    const el = tabsRef.current
+    if (!el) return
+    setTabsClipped({
+      left: el.scrollLeft > 2,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
+    })
+  }
+  // Callback ref instead of an effect: measures the strip right after mount
+  // (rAF, once layout is known) without the set-state-in-effect pattern.
+  const attachTabs = (el: HTMLDivElement | null) => {
+    tabsRef.current = el
+    if (el) {
+      el.addEventListener('scroll', refreshTabsArrows, { passive: true })
+      requestAnimationFrame(refreshTabsArrows)
+    }
+  }
+
+  // Wheel over the slot-tab strip scrolls it horizontally (PD2-style), never
+  // the page behind. Native listener because React attaches wheel passively.
+  useEffect(() => {
+    const el = tabsRef.current
+    if (!el) return
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY === 0 || el.scrollWidth <= el.clientWidth) return
+      event.preventDefault()
+      // Firefox reports line (1) and page (2) delta modes.
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientWidth : 1
+      el.scrollLeft += event.deltaY * unit
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [slots])
 
   // The parent remounts this view via key={weapon.id}; a picked type that is
   // gone from the slots simply falls back to the first one on render instead
@@ -205,6 +251,12 @@ export default function WeaponCustomizeView({
   const activeType = slots.some((entry) => entry.type === pickedType)
     ? pickedType
     : (slots[0]?.type ?? '')
+
+  // Keep the active tab fully visible (click on a tab or an equipped chip).
+  useEffect(() => {
+    const el = tabsRef.current?.querySelector<HTMLElement>(`[data-slot="${activeType}"]`)
+    el?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+  }, [activeType])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -458,26 +510,49 @@ export default function WeaponCustomizeView({
           </div>
 
           <div className="bm-picker">
-            <div className="bm-tabs" role="tablist" aria-label={tx(lang, 'Слоты обвесов', 'Mod slots')}>
-              {slots.map((entry) => (
-                <button
-                  key={entry.type}
-                  type="button"
-                  role="tab"
-                  aria-selected={entry.type === activeType}
-                  className={cx('bm-tab', entry.type === activeType && 'is-active')}
-                  onClick={() => {
-                    playSfx('tab')
-                    setPickedType(entry.type)
-                    setHoveredMod(null)
-                  }}
-                >
-                  {slotName(entry.type).toUpperCase()}
-                  {installed.some((id) => WEAPON_MOD_PARTS[id]?.type === entry.type) && (
-                    <span className="bm-tab-dot" aria-hidden />
-                  )}
-                </button>
-              ))}
+            <div className="bm-tabs-wrap">
+              <button
+                type="button"
+                className={cx('bm-tabs-arrow', 'is-left', !tabsClipped.left && 'is-hidden')}
+                aria-label={tx(lang, 'Прокрутить слоты влево', 'Scroll slots left')}
+                tabIndex={tabsClipped.left ? 0 : -1}
+                onClick={() => tabsRef.current?.scrollBy({ left: -240, behavior: 'smooth' })}
+                aria-hidden={!tabsClipped.left}
+              >
+                ‹
+              </button>
+              <div className="bm-tabs" role="tablist" aria-label={tx(lang, 'Слоты обвесов', 'Mod slots')} ref={attachTabs}>
+                {slots.map((entry) => (
+                  <button
+                    key={entry.type}
+                    type="button"
+                    role="tab"
+                    data-slot={entry.type}
+                    aria-selected={entry.type === activeType}
+                    className={cx('bm-tab', entry.type === activeType && 'is-active')}
+                    onClick={() => {
+                      playSfx('tab')
+                      setPickedType(entry.type)
+                      setHoveredMod(null)
+                    }}
+                  >
+                    {slotName(entry.type).toUpperCase()}
+                    {installed.some((id) => WEAPON_MOD_PARTS[id]?.type === entry.type) && (
+                      <span className="bm-tab-dot" aria-hidden />
+                    )}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className={cx('bm-tabs-arrow', 'is-right', !tabsClipped.right && 'is-hidden')}
+                aria-label={tx(lang, 'Прокрутить слоты вправо', 'Scroll slots right')}
+                tabIndex={tabsClipped.right ? 0 : -1}
+                onClick={() => tabsRef.current?.scrollBy({ left: 240, behavior: 'smooth' })}
+                aria-hidden={!tabsClipped.right}
+              >
+                ›
+              </button>
             </div>
 
             <div className="bm-cards">
@@ -506,7 +581,9 @@ export default function WeaponCustomizeView({
                     title={
                       active
                         ? `${meta.name[lang]} · ${tx(lang, 'клик — снять', 'click to unequip')}`
-                        : `${meta.name.en} / ${meta.name.ru}`
+                        : [meta.name.en, otherName(lang, meta.name.ru, meta.name.en)]
+                            .filter(Boolean)
+                            .join(' / ')
                     }
                   >
                     <span className="bm-card-art">

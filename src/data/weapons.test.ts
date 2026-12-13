@@ -8,22 +8,17 @@ import {
   WEAPON_CONCEALMENT,
 } from './weaponIndex'
 import { normalizeLoadout, sanitizeBuild } from '../lib/build'
-import { decodeBuild, encodeBuild } from '../lib/codec'
+import { decodeBuild, encodeBuild, encodeLegacy } from '../lib/codec'
 import { sanitizeWeaponMods } from '../lib/weaponConcealment'
 import { WEAPON_MOD_CANDIDATES, WEAPON_MOD_IDS } from './weaponModIndex'
 import { detectionRisk, totalConcealment, weaponPairConcealment } from '../lib/stats'
 import { EMPTY_BUILD } from '../lib/types'
 
 const iconFiles = new Set(
-  Object.keys(import.meta.glob('../../public/assets/weapons/*.png', { eager: true })).map(
+  Object.keys(import.meta.glob('../../public/assets/weapons/*.webp', { eager: true })).map(
     (path) => path.split('/').pop(),
   ),
 )
-
-/** Rebuild an older share code: `bytesToDrop` tail bytes gone, version 1. */
-function legacyCode(code: string, bytesToDrop: number): string {
-  return withVersion(dropTail(code, bytesToDrop), 1)
-}
 
 function codeBytes(code: string): number[] {
   const normalized = code.replace(/-/g, '+').replace(/_/g, '/')
@@ -97,7 +92,7 @@ describe('weapon dataset', () => {
       for (const value of Object.values(weapon.stats)) {
         if (value !== null) expect(Number.isFinite(value), `${weapon.id} finite`).toBe(true)
       }
-      expect(iconFiles.has(`${weapon.id}.png`), `${weapon.id} icon`).toBe(true)
+      expect(iconFiles.has(`${weapon.id}.webp`), `${weapon.id} icon`).toBe(true)
     }
   })
 
@@ -223,17 +218,20 @@ describe('weapon backwards compatibility', () => {
   })
 
   it('decodes v1 codes without weapons to the stock loadout', () => {
-    const code = encodeBuild({ ...EMPTY_BUILD, primaryId: 'ak74', secondaryId: 'p226' })
-    const v1 = decodeBuild(legacyCode(code, 2))
+    const state = { ...EMPTY_BUILD, primaryId: 'ak74', secondaryId: 'p226' }
+    // v1 shipped no melee or weapon bytes at all.
+    const v1 = decodeBuild(encodeLegacy(state, 1))
     expect(v1).not.toBeNull()
+    expect(v1?.meleeId).toBe(EMPTY_BUILD.meleeId)
     expect(v1?.primaryId).toBe(DEFAULT_PRIMARY_ID)
     expect(v1?.secondaryId).toBe(DEFAULT_SECONDARY_ID)
 
-    const preMelee = decodeBuild(legacyCode(code, 3))
-    expect(preMelee).not.toBeNull()
-    expect(preMelee?.meleeId).toBe(EMPTY_BUILD.meleeId)
-    expect(preMelee?.primaryId).toBe(DEFAULT_PRIMARY_ID)
-    expect(preMelee?.secondaryId).toBe(DEFAULT_SECONDARY_ID)
+    // v2 knows the weapons but predates the mod section.
+    const v2 = decodeBuild(encodeLegacy(state, 2))
+    expect(v2).not.toBeNull()
+    expect(v2?.primaryId).toBe('ak74')
+    expect(v2?.secondaryId).toBe('p226')
+    expect(v2?.weaponMods).toBeUndefined()
   })
 
   it('sanitizes the reserved weaponMods field', () => {
@@ -265,21 +263,22 @@ describe('weapon backwards compatibility', () => {
 
   it('emits no mods bytes for a stock blueprint and decodes v2 codes', () => {
     const state = { ...EMPTY_BUILD, primaryId: 'ak74', secondaryId: 'p226' }
-    const code = encodeBuild(state)
     // A stock v3 code is byte-identical to its v2 form apart from the version.
-    const v2 = decodeBuild(withVersion(code, 2))
+    const v3 = encodeLegacy(state, 3)
+    const v2 = decodeBuild(encodeLegacy(state, 2))
     expect(v2).not.toBeNull()
     expect(v2?.primaryId).toBe('ak74')
     expect(v2?.secondaryId).toBe('p226')
     expect(v2?.weaponMods).toBeUndefined()
-    expect(codeBytes(code).length).toBe(codeBytes(encodeBuild(state)).length)
+    expect(codeBytes(v3).length).toBe(codeBytes(encodeLegacy(state, 3)).length)
+    expect(codeBytes(v3)).toEqual(codeBytes(withVersion(encodeLegacy(state, 2), 3)))
 
     const mods = sanitizeWeaponMods(
       'ak74',
       WEAPON_MOD_CANDIDATES.ak74.map((position) => WEAPON_MOD_IDS[position]),
     )
-    const withMods = encodeBuild({ ...state, weaponMods: { primary: mods } })
-    const extra = codeBytes(withMods).length - codeBytes(code).length
+    const withMods = encodeLegacy({ ...state, weaponMods: { primary: mods } }, 3)
+    const extra = codeBytes(withMods).length - codeBytes(v3).length
     expect(extra).toBeGreaterThan(0)
     // Truncating the mods section off a v3 code yields exactly its v2 form.
     const asV2 = decodeBuild(withVersion(dropTail(withMods, extra), 2))

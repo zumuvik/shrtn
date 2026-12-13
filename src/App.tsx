@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Jukebox, SoundControl } from './components/AudioControls'
 import { BuildsView } from './components/BuildsView'
 import { MenuBackdrop } from './components/MenuBackdrop'
 import { ArmorView, EquipmentView, MeleeView, PerksView } from './components/LoadoutViews'
@@ -20,9 +21,10 @@ import {
   subtreePointsBelow,
   totalPoints,
 } from './lib/build'
-import { buildShareUrl, encodeBuild, readBuildFromHash } from './lib/codec'
-import { nudgeStage } from './lib/motion'
-import { installAudioUnlock, isSfxEnabled, playSfx, setSfxEnabled } from './lib/sfx'
+import { encodeBuild, readBuildFromHash } from './lib/codec'
+import { nudgeStage, supportsMotionFx } from './lib/motion'
+import { installAudioUnlock, playSfx } from './lib/sfx'
+import { shareLinkFor } from './lib/share'
 import { computeStats } from './lib/stats'
 import { useDirectionalBlur } from './lib/useDirectionalBlur'
 import type { BuildState, Lang, SkillLevel } from './lib/types'
@@ -55,8 +57,9 @@ export default function App() {
   const [build, setBuild] = useState<BuildState>(() => sanitizeBuild(readBuildFromHash() ?? EMPTY_BUILD))
   const [tab, setTab] = useState<Tab>('skills')
   const [backdrop, setBackdrop] = useState({ key: 0, dir: 1 as 1 | -1 })
-  const [fx, setFx] = useState(() => localStorage.getItem(FX_KEY) !== '0')
-  const [sound, setSound] = useState(() => isSfxEnabled())
+  // Touch and reduced-motion devices never see the blur at all, so the switch
+  // must start off for them instead of promising an effect that will not run.
+  const [fx, setFx] = useState(() => supportsMotionFx() && localStorage.getItem(FX_KEY) !== '0')
   const stageRef = useRef<HTMLDivElement | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [remote, setRemote] = useState<RemoteBuild[]>([])
@@ -89,10 +92,6 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(FX_KEY, fx ? '1' : '0')
   }, [fx])
-
-  useEffect(() => {
-    setSfxEnabled(sound)
-  }, [sound])
 
   useEffect(() => installAudioUnlock(), [])
 
@@ -192,13 +191,14 @@ export default function App() {
     )
   }
 
-  const handleCopy = async () => {
-    const url = buildShareUrl(build)
+  const handleCopy = async (url?: string) => {
+    // Without an explicit url, ask for the short form and fall back to the hash.
+    const link = url ?? (await shareLinkFor(build)).url
     try {
-      await navigator.clipboard.writeText(url)
+      await navigator.clipboard.writeText(link)
       notify(tx(lang, 'Ссылка на билд скопирована.', 'Build link copied.'))
     } catch {
-      notify(url)
+      notify(link)
     }
   }
 
@@ -260,7 +260,9 @@ export default function App() {
           <button type="button" className="brand" onClick={() => changeTab('skills')}>
             <span>
               <span className="brand-title">S.H.R.T.N.</span>
-              <span className="brand-sub">PAYDAY 2</span>
+              <span className="brand-sub">
+                {tx(lang, 'Калькулятор билдов PAYDAY 2', 'PAYDAY 2 build calculator')}
+              </span>
             </span>
           </button>
 
@@ -280,12 +282,32 @@ export default function App() {
           </nav>
 
           <div className="top-tools">
-            <div className="top-points">
-              <span>{tx(lang, 'очки', 'points')}</span>
+            <div
+              className={cx('top-points', tab === 'skills' && 'is-focused')}
+              title={tx(lang, 'Очки навыков из 120', 'Skill points out of 120')}
+            >
+              <span>{tx(lang, 'навыки', 'skills')}</span>
               <strong>{points}</strong>
               <em>/120</em>
             </div>
-            <div className="fx-switch" role="group" aria-label={tx(lang, 'Эффекты и звук', 'Effects and sound')}>
+            <button
+              type="button"
+              className="top-save"
+              onClick={openPublish}
+              onMouseEnter={() => playSfx('hover')}
+              title={tx(
+                lang,
+                'Сохранить билд в каталоге и получить ссылку',
+                'Save this build to the catalog and get a link',
+              )}
+            >
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                <path d="M3 2.5h8l2 2v9H3z" />
+                <path d="M5.5 2.5v4h5v-4M5 13.5v-4h6v4" />
+              </svg>
+              <span>{tx(lang, 'Сохранить билд', 'Save build')}</span>
+            </button>
+            <div className="fx-switch" role="group" aria-label={tx(lang, 'Эффекты', 'Effects')}>
               <button
                 type="button"
                 aria-pressed={fx}
@@ -295,26 +317,8 @@ export default function App() {
               >
                 FX
               </button>
-              <button
-                type="button"
-                aria-pressed={sound}
-                aria-label={tx(lang, 'Звуки интерфейса', 'Interface sounds')}
-                title={tx(lang, 'Звуки интерфейса', 'Interface sounds')}
-                onClick={() => setSound((value) => !value)}
-              >
-                {sound ? (
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
-                    <path d="M3 6h2l3-2.5v9L5 10H3z" fill="currentColor" stroke="none" />
-                    <path d="M10.5 5.6a3 3 0 0 1 0 4.8M12.3 3.8a5.4 5.4 0 0 1 0 8.4" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
-                    <path d="M3 6h2l3-2.5v9L5 10H3z" fill="currentColor" stroke="none" />
-                    <path d="M10.4 6.2l4 3.6M14.4 6.2l-4 3.6" />
-                  </svg>
-                )}
-              </button>
             </div>
+            <SoundControl lang={lang} />
             <div className="lang-switch">
               {(['ru', 'en'] as const).map((l) => (
                 <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l}>
@@ -446,7 +450,7 @@ export default function App() {
             lang={lang}
             points={points}
             stats={stats}
-            onCopy={() => void handleCopy()}
+            onCopy={(url) => void handleCopy(url)}
             onPublish={openPublish}
             onResetSkills={() => {
               playSfx('refund')
@@ -474,6 +478,8 @@ export default function App() {
           error={publishError}
         />
       )}
+
+      <Jukebox lang={lang} />
 
       {toast && <Toast message={toast} onClose={() => setToast(null)} />}
 

@@ -3,7 +3,7 @@
 
 Read-only over the local game files. Produces:
   - src/data/melee.ts
-  - public/assets/melee/<id>.png
+  - public/assets/melee/<id>.webp
 
 Run with Pillow available, e.g.:
   nix shell nixpkgs#python3Packages.pillow -c python3 scripts/extract_melee.py
@@ -21,6 +21,11 @@ from copy import deepcopy
 from pathlib import Path
 
 MASK64 = 0xFFFFFFFFFFFFFFFF
+
+# Shared icon geometry. NOTE: extract_weapon_mod_icons.py deliberately renders
+# 128 px mod icons; these blackmarket weapon/melee icons are 256 px.
+ICON_SIZE = 256
+WEBP_QUALITY = 85
 
 
 def mix64(a, b, c):
@@ -426,25 +431,46 @@ def extract_texture(assets_dir: str, crate_name: str, entry) -> bytes:
         crate.close()
 
 
-def write_png(dds: bytes, dest: Path):
+def _icon_canvas(img, size: int):
+    """bbox crop -> scale long side to `size` -> centre on a transparent canvas.
+
+    Shared by write_png/write_webp so both encoders produce pixel-identical
+    geometry and only the container differs.
+    """
     from PIL import Image
 
-    img = Image.open(io.BytesIO(dds))
-    img.load()
-    img = img.convert("RGBA")
     bbox = img.getbbox()
     if bbox:
         img = img.crop(bbox)
-    # Square transparent canvas, icons scaled to 256 px on the long side.
-    size = 256
+    # Square transparent canvas, icons scaled to `size` px on the long side.
     w, h = img.size
     if w != size or h != size:
         scale = size / max(w, h)
         img = img.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS)
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     canvas.paste(img, ((size - img.width) // 2, (size - img.height) // 2))
+    return canvas
+
+
+def _decode_dds(dds: bytes):
+    from PIL import Image
+
+    img = Image.open(io.BytesIO(dds))
+    img.load()
+    return img.convert("RGBA")
+
+
+def write_png(dds: bytes, dest: Path):
+    canvas = _icon_canvas(_decode_dds(dds), ICON_SIZE)
     dest.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(dest, "PNG", optimize=True)
+
+
+def write_webp(dds: bytes, dest: Path, size: int = ICON_SIZE, quality: int = WEBP_QUALITY):
+    """Same crop/centre/pad as write_png, encoded as WEBP with alpha preserved."""
+    canvas = _icon_canvas(_decode_dds(dds), size)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(dest, "WEBP", quality=quality, method=6)
 
 
 # --------------------------------------------------------------------------
@@ -586,7 +612,7 @@ def main() -> int:
                 "chargeTime": round(float(stats.get("charge_time", 0) or 0), 4),
                 "range": round(float(stats.get("range", 0) or 0), 4),
                 "concealment": round(float(stats.get("concealment", 30) or 30), 4),
-                "image": f"/assets/melee/{wid}.png",
+                "image": f"/assets/melee/{wid}.webp",
             }
         )
 
@@ -638,7 +664,7 @@ def main() -> int:
             continue
         path, (crate_name, entry, found_path, is_outline) = chosen[wid]
         dds = extract_texture(assets_dir, crate_name, entry)
-        write_png(dds, icons_dir / f"{wid}.png")
+        write_webp(dds, icons_dir / f"{wid}.webp")
 
     # Generate TypeScript
     lines = [

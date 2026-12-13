@@ -6,14 +6,65 @@
     <meta name="theme-color" content="#0a0e14" />
     <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon.png?v=2" sizes="64x64" />
+
+    <title>S.H.R.T.N. — калькулятор билдов PAYDAY 2</title>
     <meta
       name="description"
-      content="S.H.R.T.N. — калькулятор навыков, перков и билдов PAYDAY 2."
+      content="S.H.R.T.N. — калькулятор навыков, перков, брони и билдов PAYDAY 2: 120 очков, 5 деревьев, 23 перк-деки, арсенал со скрытностью и риском обнаружения. Поделиться можно короткой ссылкой."
     />
-    <title>S.H.R.T.N.</title>
+    <meta name="author" content="S.H.R.T.N." />
+    <meta name="application-name" content="S.H.R.T.N." />
+    <link rel="canonical" href="https://shrtn.xyz/" />
+
+    <!-- Open Graph: what Telegram, Discord and VK unfold the link into. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="S.H.R.T.N." />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="https://shrtn.xyz/" />
+    <meta property="og:title" content="S.H.R.T.N. — калькулятор билдов PAYDAY 2" />
+    <meta
+      property="og:description"
+      content="Навыки, перк-деки, броня, снаряжение и арсенал PAYDAY 2 в одном калькуляторе. Считает скрытность и риск обнаружения, делится короткой ссылкой."
+    />
+    <meta property="og:image" content="https://shrtn.xyz/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="S.H.R.T.N. — калькулятор билдов PAYDAY 2" />
+
+    <!-- Discord prefers a summary card; Telegram falls back to og:* without this. -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="S.H.R.T.N. — калькулятор билдов PAYDAY 2" />
+    <meta
+      name="twitter:description"
+      content="Калькулятор навыков, перков и билдов PAYDAY 2 со скрытностью, риском обнаружения и короткими ссылками."
+    />
+    <meta name="twitter:image" content="https://shrtn.xyz/og.png" />
+
+    <!-- Preloaded so the first paint is not a fallback-font flash. -->
+    <link
+      rel="preload"
+      href="/fonts/pd2/oswald-cyrillic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/pd2/roboto-condensed-cyrillic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      S.H.R.T.N. — калькулятор билдов PAYDAY 2. Для работы нужен JavaScript.
+      <br />
+      S.H.R.T.N. — a PAYDAY 2 build calculator. Requires JavaScript.
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -9,3 +9,8 @@ __pycache__/
 .DS_Store
 
 logs/
+
+# Jukebox audio is user-supplied and far too big to commit; the folder itself
+# stays tracked through its README so the build glob has something to match.
+public/assets/music/*
+!public/assets/music/README.md
