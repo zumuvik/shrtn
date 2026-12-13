@@ -3299,9 +3299,6 @@ html {
   flex-wrap: wrap;
   gap: 12px;
 }
-.mod-toggle.is-disabled {
-  opacity: 0.4;
-}
 .mod-count {
   color: var(--accent);
   font-size: 14px;

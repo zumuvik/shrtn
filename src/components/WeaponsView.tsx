@@ -115,8 +115,6 @@ export default function WeaponsView({
   const readingRef = useRef(false)
   const gridRef = useRef<HTMLDivElement | null>(null)
   const [customizeOpen, setCustomizeOpen] = useState(false)
-  const [requireSilencer, setRequireSilencer] = useState(false)
-  const [includeBoost, setIncludeBoost] = useState(false)
 
   const intent = useHoverIntent(setHovered)
 
@@ -175,9 +173,11 @@ export default function WeaponsView({
   }
   const runPreset = (preset: OptimizerPreset) => {
     playSfx('equip')
+    // Both options are always on: presets keep a silencer when the gun has one
+    // and may use the weapon's legal boost parts.
     const result = optimizeForWeapon(selectedId, preset, {
-      requireSilencer: requireSilencer && silencerAvailable,
-      includeBoost,
+      requireSilencer: silencerAvailable,
+      includeBoost: true,
       opticalIllusions,
     })
     if (result) applyMods(result.mods)
@@ -618,38 +618,6 @@ export default function WeaponsView({
               </div>
 
               <div className="mod-toggles">
-                <label
-                  className={cx('infamy-toggle', 'mod-toggle', !silencerAvailable && 'is-disabled')}
-                  title={
-                    silencerAvailable
-                      ? undefined
-                      : tx(lang, 'У этого оружия нет глушителя', 'This weapon has no silencer option')
-                  }
-                >
-                  <input
-                    type="checkbox"
-                    checked={requireSilencer && silencerAvailable}
-                    disabled={!silencerAvailable}
-                    onChange={(e) => {
-                      playSfx('hover')
-                      setRequireSilencer(e.target.checked)
-                    }}
-                  />
-                  <span className="infamy-box" aria-hidden />
-                  <span>{tx(lang, 'С глушителем', 'Silenced')}</span>
-                </label>
-                <label className="infamy-toggle mod-toggle">
-                  <input
-                    type="checkbox"
-                    checked={includeBoost}
-                    onChange={(e) => {
-                      playSfx('hover')
-                      setIncludeBoost(e.target.checked)
-                    }}
-                  />
-                  <span className="infamy-box" aria-hidden />
-                  <span>{tx(lang, 'Усиление', 'Boost')}</span>
-                </label>
                 <button
                   type="button"
                   className="mod-reset"
