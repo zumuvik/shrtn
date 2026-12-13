@@ -602,13 +602,27 @@ def main() -> int:
     needed.update(hash64(key) for key in SLOT_FALLBACK)
     groups = read_strings_groups(str(assets_dir), needed)
     loc: dict[int, dict[str, str]] = {}
+    # Each crate stores one string table per language. Pick the Russian table
+    # by its overall Cyrillic density instead of guessing per string: some
+    # official RU names are Latin-only ("Polizei special", "La femme") and a
+    # per-string test would silently drop them.
     for entries in groups.values():
+        if not entries:
+            continue
+        for digest, text in entries[0].items():
+            loc.setdefault(digest, {}).setdefault("en", text)
+        scores = [
+            sum(1 for value in values.values() if cyrillic_ratio(value) > 0.2)
+            for values in entries
+        ]
+        ru_index = max(range(len(entries)), key=lambda idx: scores[idx])
+        for digest, text in entries[ru_index].items():
+            if text:
+                loc.setdefault(digest, {})["ru"] = text
         for values in entries:
             for digest, text in values.items():
                 if cyrillic_ratio(text) > 0.2:
                     loc.setdefault(digest, {})["ru"] = text
-                else:
-                    loc.setdefault(digest, {}).setdefault("en", text)
     etr = load_etr_overrides(str(etr_path))
 
     def localized(key: str) -> dict[str, str]:
